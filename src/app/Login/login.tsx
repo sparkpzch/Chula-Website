@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Mapping from "../ScoreMapping/mapping";
 
 export default function Login() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -16,6 +17,7 @@ export default function Login() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [showMapping, setShowMapping] = useState(false);
 
   const handleImageChange = async (
     event: React.ChangeEvent<HTMLInputElement>
@@ -135,8 +137,6 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        toast.success("Registration completed successfully! 🎉");
-        // Reset form
         setFormData({
           email: "",
           studentId: "",
@@ -153,16 +153,70 @@ export default function Login() {
         if (fileInput) {
           fileInput.value = "";
         }
+
+        // Navigate to mapping component after successful submission
+        setTimeout(() => {
+          toast.success("ลงชื่อเข้าใช้สำเร็จ!");
+          setShowMapping(true);
+        }, 1000);
       } else {
-        toast.error(data.error || "Registration failed. Please try again.");
+        // Show specific error message from server
+        if (data.error) {
+          switch (data.error) {
+            case "Email already exists":
+              toast.error("อีเมลนี้ถูกใช้งานแล้ว กรุณาใช้อีเมลอื่น");
+              break;
+            case "Student ID already exists":
+              toast.error(
+                "รหัสนักศึกษานี้ถูกใช้งานแล้ว กรุณาตรวจสอบรหัสนักศึกษา"
+              );
+              break;
+            case "Name already exists":
+              toast.error("กรุณาอย่าใช้ชื่อซ้ำ");
+              break;
+            case "Profile picture URL already exists":
+              toast.error("รูปโปรไฟล์นี้ถูกใช้งานแล้ว กรุณาเลือกรูปอื่น");
+              break;
+            case "Duplicate data detected. Please check your information.":
+              toast.error("พบข้อมูลที่ซ้ำกัน กรุณาตรวจสอบข้อมูลของคุณ");
+              break;
+            case "All required fields must be filled":
+              toast.error("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+              break;
+            case "Invalid email format":
+              toast.error("รูปแบบอีเมลไม่ถูกต้อง");
+              break;
+            case "Email must be 55 characters or less":
+              toast.error("อีเมลต้องมีความยาวไม่เกิน 55 ตัวอักษร");
+              break;
+            case "Student ID must be 10 characters or less":
+              toast.error("รหัสนักศึกษาต้องมีความยาวไม่เกิน 10 ตัวอักษร");
+              break;
+            case "Name fields must be 255 characters or less":
+              toast.error("ชื่อและนามสกุลต้องมีความยาวไม่เกิน 255 ตัวอักษร");
+              break;
+            case "Registration failed":
+              toast.error("การลงทะเบียนล้มเหลว กรุณาลองอีกครั้งในภายหลัง");
+              break;
+            default:
+              toast.error(data.error);
+          }
+        } else {
+          toast.error("ลงชื่อเข้าใช้ไม่สำเร็จ กรุณาลองอีกครั้ง...");
+        }
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      toast.error("Something went wrong. Please try again.");
+      toast.error("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง");
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  // If showMapping is true, render the Mapping component instead
+  if (showMapping) {
+    return <Mapping />;
+  }
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-8">
@@ -271,13 +325,6 @@ export default function Login() {
             {isUploading && (
               <p className="text-sm text-pink-600 mt-2">Uploading image...</p>
             )}
-          </div>
-
-          {/* Validation Messages */}
-          <div className="text-xs text-red-500 space-y-1">
-            <p>* Email must be valid and max 55 characters</p>
-            <p>* Student ID must be max 10 characters</p>
-            <p>* All fields are required except profile picture</p>
           </div>
 
           {/* Submit Button */}
