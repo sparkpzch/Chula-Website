@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import VideoControls from "../components/VideoControls";
 
 const Introduction: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(0);
@@ -11,7 +12,7 @@ const Introduction: React.FC = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null!);
 
   const handleSkip = () => {
     // Add your skip logic here (e.g., navigate to next page, hide component, etc.)
@@ -98,20 +99,6 @@ const Introduction: React.FC = () => {
     }
   };
 
-  const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
-
-  const getVolumeIcon = () => {
-    if (isMuted || volume === 0) return "🔇";
-    if (volume < 0.5) return "🔉";
-    return "🔊";
-  };
-
-  const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0;
-
   return (
     <div className="relative w-full h-screen overflow-hidden">
       {/* Background Video */}
@@ -147,79 +134,25 @@ const Introduction: React.FC = () => {
         )}
       </button>
 
-      {/* Video Controls */}
-      <div className="absolute bottom-20 left-8 right-8 z-10">
-        {/* Progress Bar */}
-        <div
-          ref={progressBarRef}
-          className="w-full bg-black bg-opacity-50 rounded-full h-2 mb-4 cursor-pointer relative"
-          onClick={handleProgressBarClick}
-          onMouseDown={handleProgressMouseDown}
-          onMouseUp={handleProgressMouseUp}
-          onMouseMove={handleProgressMouseMove}
-          onMouseLeave={handleProgressMouseUp}
-        >
-          <div
-            className="bg-red-600 h-2 rounded-full transition-all duration-100 relative"
-            style={{ width: `${progressPercentage}%` }}
-          >
-            {/* Progress handle */}
-            <div className="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-red-600 rounded-full opacity-0 hover:opacity-100 transition-opacity cursor-pointer"></div>
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="flex justify-between items-center text-white text-sm">
-          <div className="flex items-center space-x-4">
-            {/* Play/Pause Button */}
-            <button
-              onClick={togglePlayPause}
-              className="bg-black bg-opacity-50 text-white px-3 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300"
-            >
-              {isPlaying ? "⏸️" : "▶️"}
-            </button>
-
-            <span className="bg-black bg-opacity-50 px-2 py-1 rounded">
-              {formatTime(currentTime)} / {formatTime(duration)}
-            </span>
-          </div>
-
-          {/* Volume Controls */}
-          <div
-            className="flex items-center space-x-2 relative"
-            onMouseEnter={() => setShowVolumeSlider(true)}
-            onMouseLeave={() => setShowVolumeSlider(false)}
-          >
-            {/* Volume Slider */}
-            {showVolumeSlider && (
-              <div className="bg-black bg-opacity-70 px-3 py-2 rounded-lg">
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.1"
-                  value={volume}
-                  onChange={handleVolumeChange}
-                  className="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
-                  style={{
-                    background: `linear-gradient(to right, #fff 0%, #fff ${
-                      volume * 100
-                    }%, #666 ${volume * 100}%, #666 100%)`,
-                  }}
-                />
-              </div>
-            )}
-
-            {/* Sound Toggle Button */}
-            <button
-              onClick={toggleMute}
-              className="bg-black bg-opacity-50 text-white px-3 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300"
-            >
-              {getVolumeIcon()}
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* Video Controls Component */}
+      <VideoControls
+        currentTime={currentTime}
+        duration={duration}
+        isMuted={isMuted}
+        volume={volume}
+        showVolumeSlider={showVolumeSlider}
+        isDragging={isDragging}
+        isPlaying={isPlaying}
+        progressBarRef={progressBarRef}
+        onProgressBarClick={handleProgressBarClick}
+        onProgressMouseDown={handleProgressMouseDown}
+        onProgressMouseUp={handleProgressMouseUp}
+        onProgressMouseMove={handleProgressMouseMove}
+        onTogglePlayPause={togglePlayPause}
+        onToggleMute={toggleMute}
+        onVolumeChange={handleVolumeChange}
+        onVolumeSliderShow={setShowVolumeSlider}
+      />
 
       {/* Skip Button */}
       <button
@@ -228,28 +161,6 @@ const Introduction: React.FC = () => {
       >
         Skip
       </button>
-
-      {/* Custom styles for range slider */}
-      <style jsx>{`
-        .slider::-webkit-slider-thumb {
-          appearance: none;
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: #fff;
-          cursor: pointer;
-          border: 2px solid #000;
-        }
-
-        .slider::-moz-range-thumb {
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: #fff;
-          cursor: pointer;
-          border: 2px solid #000;
-        }
-      `}</style>
     </div>
   );
 };
