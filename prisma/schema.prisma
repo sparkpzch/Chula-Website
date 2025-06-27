@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  user_id         Int      @id @default(autoincrement())
+  email           String   @unique @db.VarChar(55)
+  student_id      String   @unique @db.VarChar(10)
+  firstname       String   @db.VarChar(255)
+  lastname        String   @db.VarChar(255)
+  profile_pic_url String?  @unique @db.VarChar(255)
+  score           Int?     @default(0)
+
+  @@map("users")
+}
+
+model Question {
+  question_id Int      @id @default(autoincrement())
+  title       String   @db.VarChar(255)
+  choices     Choice[]
+
+  @@map("questions")
+}
+
+model Choice {
+  choice_id   Int      @id @default(autoincrement())
+  question_id Int?
+  choice_text String   @db.VarChar(255)
+  score       Int
+  question    Question? @relation(fields: [question_id], references: [question_id])
+
+  @@map("choices")
+}
