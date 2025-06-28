@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
     const { email, studentId, firstName, lastName, profileImageUrl } =
       await request.json();
 
-    // Validation
+    // Validation - Do ALL validation before touching the database
     if (!email || !studentId || !firstName || !lastName) {
       return NextResponse.json(
         { error: "All required fields must be filled" },
@@ -46,7 +46,45 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Insert into database using Prisma
+    // Check for existing email
+    const existingEmail = await prisma.user.findUnique({
+      where: { email: email },
+    });
+
+    if (existingEmail) {
+      return NextResponse.json(
+        { error: "Email already exists" },
+        { status: 400 }
+      );
+    }
+
+    // Check for existing student ID
+    const existingStudentId = await prisma.user.findUnique({
+      where: { student_id: studentId },
+    });
+
+    if (existingStudentId) {
+      return NextResponse.json(
+        { error: "Student ID already exists" },
+        { status: 400 }
+      );
+    }
+
+    // Check for existing profile picture URL if provided
+    if (profileImageUrl) {
+      const existingProfilePic = await prisma.user.findFirst({
+        where: { profile_pic_url: profileImageUrl },
+      });
+
+      if (existingProfilePic) {
+        return NextResponse.json(
+          { error: "Profile picture URL already exists" },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Only create user if all validations pass and no duplicates exist
     const user = await prisma.user.create({
       data: {
         email,
@@ -69,44 +107,20 @@ export async function POST(request: NextRequest) {
   } catch (error: unknown) {
     console.error("Database error:", error);
 
-    // Handle Prisma unique constraint violations
+    // Handle any remaining Prisma errors (race conditions, etc.)
     if (
       error &&
       typeof error === "object" &&
       "code" in error &&
       error.code === "P2002"
     ) {
-      const target =
-        "meta" in error &&
-        error.meta &&
-        typeof error.meta === "object" &&
-        "target" in error.meta
-          ? error.meta.target
-          : null;
-      if (target && Array.isArray(target) && target.includes("email")) {
-        return NextResponse.json(
-          { error: "Email already exists" },
-          { status: 400 }
-        );
-      }
-      if (target && Array.isArray(target) && target.includes("student_id")) {
-        return NextResponse.json(
-          { error: "Student ID already exists" },
-          { status: 400 }
-        );
-      }
-      if (
-        target &&
-        Array.isArray(target) &&
-        target.includes("profile_pic_url")
-      ) {
-        return NextResponse.json(
-          { error: "Profile picture URL already exists" },
-          { status: 400 }
-        );
-      }
+      return NextResponse.json(
+        { error: "Duplicate data detected. Please check your information." },
+        { status: 400 }
+      );
     }
 
+    // For any other database errors, return a generic 500 error
     return NextResponse.json({ error: "Registration failed" }, { status: 500 });
   } finally {
     await prisma.$disconnect();
