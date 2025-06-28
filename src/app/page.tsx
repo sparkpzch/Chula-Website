@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState } from "react";
@@ -20,33 +21,20 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen w-full font-['Noto_Sans_Thai']">
-      {/* Background Video - Fixed */}
-      <div className="fixed inset-0 w-full h-full z-0">
-        <video
-          className="w-full h-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-        >
-          <source src="/Video/TOS.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
-        <div className="absolute inset-0 bg-black/30"></div>
-      </div>
-
       {/* Scrollable Content */}
       <div className="relative z-10 min-h-screen overflow-y-auto">
         <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
-            <div className="text-center text-white">
+            <div className="text-center" style={{ color: "#619b96" }}>
               {/* Terms of Service Section */}
               <div className="mb-8">
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6 font-['Noto_Sans_Thai']">
                   Term of Service
                 </h1>
-                <div className="font-['Noto_Sans_Thai'] text-xs sm:text-sm max-w-full mx-auto p-4 sm:p-6 mb-4 bg-black/50 rounded-lg overflow-y-auto max-h-64 sm:max-h-80 lg:max-h-96">
+                <div
+                  className="font-['Noto_Sans_Thai'] text-xs sm:text-sm max-w-full mx-auto p-4 sm:p-6 mb-4 rounded-lg overflow-y-auto max-h-64 sm:max-h-80 lg:max-h-96"
+                  style={{ backgroundColor: "#F2D4CC" }}
+                >
                   <p className="text-left leading-relaxed">
                     <strong>ข้อกำหนดและเงื่อนไขการใช้เกม Healthcare</strong>
                     <br />
@@ -181,13 +169,34 @@ export default function Home() {
                 {/* TOS Agreement Checkbox */}
                 <div className="flex items-center justify-center mb-6">
                   <label className="flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={tosAccepted}
-                      onChange={(e) => setTosAccepted(e.target.checked)}
-                      className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded flex-shrink-0"
-                    />
-                    <span className="text-white text-xs sm:text-sm text-left font-['Noto_Sans_Thai']">
+                    <div className="relative mr-3 h-4 w-4 flex-shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={tosAccepted}
+                        onChange={(e) => setTosAccepted(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div className="w-4 h-4 relative">
+                        <img
+                          src={"/picture/CheckBox.png"}
+                          alt="Checkbox"
+                          className="w-full h-full object-contain"
+                        />
+                        {tosAccepted && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <img
+                              src={"/picture/CheckMark.png"}
+                              alt="Checkmark"
+                              className="w-3 h-3 object-contain"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <span
+                      className="text-xs sm:text-sm text-left font-['Noto_Sans_Thai']"
+                      style={{ color: "#619b96" }}
+                    >
                       ฉันได้อ่านและยอมรับข้อกำหนดและเงื่อนไขการใช้งาน
                     </span>
                   </label>
@@ -199,7 +208,10 @@ export default function Home() {
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6 font-['Noto_Sans_Thai']">
                   Privacy Policy
                 </h1>
-                <div className="font-['Noto_Sans_Thai'] text-xs sm:text-sm max-w-full mx-auto p-4 sm:p-6 mb-4 bg-black/50 rounded-lg overflow-y-auto max-h-64 sm:max-h-80 lg:max-h-96">
+                <div
+                  className="font-['Noto_Sans_Thai'] text-xs sm:text-sm max-w-full mx-auto p-4 sm:p-6 mb-4 rounded-lg overflow-y-auto max-h-64 sm:max-h-80 lg:max-h-96"
+                  style={{ backgroundColor: "#F2D4CC" }}
+                >
                   <p className="text-left leading-relaxed">
                     <strong>1. ข้อมูลที่เราเก็บรวบรวม</strong>
                     <br />
@@ -401,13 +413,36 @@ export default function Home() {
                 {/* Privacy Policy Agreement Checkbox */}
                 <div className="flex items-center justify-center mb-8">
                   <label className="flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={privacyAccepted}
-                      onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                      className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded flex-shrink-0"
-                    />
-                    <span className="text-white text-xs sm:text-sm text-left font-['Noto_Sans_Thai']">
+                    <div className="relative mr-3 h-4 w-4 flex-shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={privacyAccepted}
+                        onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                        className="sr-only"
+                      />
+                      <div className="w-4 h-4 relative">
+                        <div className="w-4 h-4 relative">
+                          <img
+                            src={"/picture/CheckBox.png"}
+                            alt="Checkbox"
+                            className="w-full h-full object-contain"
+                          />
+                          {privacyAccepted && (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <img
+                                src={"/picture/CheckMark.png"}
+                                alt="Checkmark"
+                                className="w-3 h-3 object-contain"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className="text-xs sm:text-sm text-left font-['Noto_Sans_Thai']"
+                      style={{ color: "#619b96" }}
+                    >
                       ฉันได้อ่านและยอมรับนโยบายความเป็นส่วนตัว
                     </span>
                   </label>
@@ -426,7 +461,10 @@ export default function Home() {
                 )}
 
                 {!canProceed && (
-                  <div className="text-white-400 text-xs sm:text-sm max-w-md mx-auto font-['Noto_Sans_Thai']">
+                  <div
+                    className="text-xs sm:text-sm max-w-md mx-auto font-['Noto_Sans_Thai']"
+                    style={{ color: "#619b96" }}
+                  >
                     กรุณายอมรับข้อกำหนดและนโยบายความเป็นส่วนตัวเพื่อดำเนินการต่อ
                   </div>
                 )}

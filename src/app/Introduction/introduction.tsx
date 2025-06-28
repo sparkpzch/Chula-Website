@@ -2,6 +2,8 @@
 
 import React, { useState, useRef } from "react";
 import VideoControls from "../components/VideoControls";
+import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
+import { useOrientation } from "../hooks/useOrientation";
 import IntroductionAndGameStart from "./introductionandgamestart";
 
 const Introduction: React.FC = () => {
@@ -13,14 +15,14 @@ const Introduction: React.FC = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [showGameStart, setShowGameStart] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const { isPortrait } = useOrientation();
+  const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
   const handleSkip = () => {
     setShowGameStart(true);
   };
 
-  // If showGameStart is true, render the IntroductionAndGameStart component
   if (showGameStart) {
     return <IntroductionAndGameStart />;
   }
@@ -106,68 +108,104 @@ const Introduction: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full h-screen overflow-hidden">
-      {/* Background Video */}
-      <video
-        ref={videoRef}
-        className="absolute top-0 left-0 w-full h-full object-cover"
-        autoPlay
-        loop
-        playsInline
-        onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={handleLoadedMetadata}
-      >
-        <source
-          src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751045068/Introduction_rsojkw.mov"
-          type="video/mp4"
-        />
-        Your browser does not support the video tag.
-      </video>
-
-      {/* Play/Pause Button in Center */}
-      <button
-        onClick={togglePlayPause}
-        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-60 text-white p-4 rounded-full hover:bg-opacity-80 transition-all duration-300 z-20"
-      >
-        {isPlaying ? (
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-          </svg>
-        ) : (
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        )}
-      </button>
-
-      {/* Video Controls Component */}
-      <VideoControls
-        currentTime={currentTime}
-        duration={duration}
-        isMuted={isMuted}
-        volume={volume}
-        showVolumeSlider={showVolumeSlider}
-        isDragging={isDragging}
-        isPlaying={isPlaying}
-        progressBarRef={progressBarRef}
-        onProgressBarClick={handleProgressBarClick}
-        onProgressMouseDown={handleProgressMouseDown}
-        onProgressMouseUp={handleProgressMouseUp}
-        onProgressMouseMove={handleProgressMouseMove}
-        onTogglePlayPause={togglePlayPause}
-        onToggleMute={toggleMute}
-        onVolumeChange={handleVolumeChange}
-        onVolumeSliderShow={setShowVolumeSlider}
+    <>
+      <PortraitWarningOverlay
+        isVisible={isPortrait}
+        animationType="pulse"
+        title="Please rotate your device"
+        message="This content is optimized for landscape mode"
+        icon="📱"
       />
 
-      {/* Skip Button */}
-      <button
-        onClick={handleSkip}
-        className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+      <div
+        className={`relative w-full h-screen overflow-hidden ${
+          isPortrait ? "hidden-content" : ""
+        }`}
       >
-        Skip
-      </button>
-    </div>
+        <style jsx>{`
+          .hidden-content {
+            display: none;
+          }
+
+          /* Force landscape on mobile devices */
+          @media screen and (max-width: 768px) {
+            body {
+              overflow: hidden;
+            }
+          }
+
+          /* Ensure proper display in landscape */
+          @media screen and (max-width: 768px) and (orientation: landscape) {
+            .relative {
+              width: 100vw;
+              height: 100vh;
+            }
+          }
+        `}</style>
+
+        {/* Background Video */}
+        <video
+          ref={videoRef}
+          className="absolute top-0 left-0 w-full h-full object-cover"
+          autoPlay
+          loop
+          playsInline
+          onTimeUpdate={handleTimeUpdate}
+          onLoadedMetadata={handleLoadedMetadata}
+        >
+          <source
+            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751045068/Introduction_rsojkw.mov"
+            type="video/mp4"
+          />
+          Your browser does not support the video tag.
+        </video>
+
+        {/* Play/Pause Button in Center */}
+        <button
+          onClick={togglePlayPause}
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-60 text-white p-4 rounded-full hover:bg-opacity-80 transition-all duration-300 z-20"
+        >
+          {isPlaying ? (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+            </svg>
+          ) : (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          )}
+        </button>
+
+        {/* Video Controls Component */}
+        <VideoControls
+          currentTime={currentTime}
+          duration={duration}
+          isMuted={isMuted}
+          volume={volume}
+          showVolumeSlider={showVolumeSlider}
+          isDragging={isDragging}
+          isPlaying={isPlaying}
+          progressBarRef={progressBarRef}
+          videoRef={videoRef}
+          onProgressBarClick={handleProgressBarClick}
+          onProgressMouseDown={handleProgressMouseDown}
+          onProgressMouseUp={handleProgressMouseUp}
+          onProgressMouseMove={handleProgressMouseMove}
+          onTogglePlayPause={togglePlayPause}
+          onToggleMute={toggleMute}
+          onVolumeChange={handleVolumeChange}
+          onVolumeSliderShow={setShowVolumeSlider}
+        />
+
+        {/* Skip Button */}
+        <button
+          onClick={handleSkip}
+          className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+        >
+          Skip
+        </button>
+      </div>
+    </>
   );
 };
 

@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
@@ -11,6 +13,7 @@ interface VideoControlsProps {
   isDragging: boolean;
   isPlaying: boolean;
   progressBarRef: React.RefObject<HTMLDivElement>;
+  videoRef: React.RefObject<HTMLVideoElement>; // Add videoRef for fullscreen
   onProgressBarClick: (e: React.MouseEvent<HTMLDivElement>) => void;
   onProgressMouseDown: () => void;
   onProgressMouseUp: () => void;
@@ -29,6 +32,7 @@ const VideoControls: React.FC<VideoControlsProps> = ({
   showVolumeSlider,
   isPlaying,
   progressBarRef,
+  videoRef,
   onProgressBarClick,
   onProgressMouseDown,
   onProgressMouseUp,
@@ -38,6 +42,157 @@ const VideoControls: React.FC<VideoControlsProps> = ({
   onVolumeChange,
   onVolumeSliderShow,
 }) => {
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
+
+  // Check if fullscreen is supported
+  const isFullscreenSupported = () => {
+    // For mobile devices, we should always show the fullscreen button
+    // as they support video fullscreen even if document fullscreen isn't available
+    if (
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+      )
+    ) {
+      return true;
+    }
+
+    return !!(
+      document.fullscreenEnabled ||
+      (document as any).webkitFullscreenEnabled ||
+      (document as any).mozFullScreenEnabled ||
+      (document as any).msFullscreenEnabled
+    );
+  };
+
+  // Handle fullscreen toggle
+  const toggleFullscreen = async () => {
+    if (!videoRef.current) return;
+
+    try {
+      // For iOS Safari, use webkitEnterFullscreen directly on video element
+      if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        if (!isFullscreen && (videoRef.current as any).webkitEnterFullscreen) {
+          // iOS Safari video fullscreen
+          (videoRef.current as any).webkitEnterFullscreen();
+          return;
+        }
+        // iOS doesn't have a programmatic way to exit fullscreen
+        return;
+      }
+
+      if (!isFullscreen) {
+        // Enter fullscreen - try different methods
+        if (videoRef.current.requestFullscreen) {
+          await videoRef.current.requestFullscreen();
+        } else if ((videoRef.current as any).webkitRequestFullscreen) {
+          // Safari desktop
+          await (videoRef.current as any).webkitRequestFullscreen();
+        } else if ((videoRef.current as any).webkitEnterFullscreen) {
+          // Mobile Safari video fullscreen
+          (videoRef.current as any).webkitEnterFullscreen();
+        } else if ((videoRef.current as any).mozRequestFullScreen) {
+          // Firefox
+          await (videoRef.current as any).mozRequestFullScreen();
+        } else if ((videoRef.current as any).msRequestFullscreen) {
+          // IE/Edge
+          await (videoRef.current as any).msRequestFullscreen();
+        }
+      } else {
+        // Exit fullscreen
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+          (document as any).webkitExitFullscreen();
+        } else if ((document as any).webkitCancelFullScreen) {
+          (document as any).webkitCancelFullScreen();
+        } else if ((document as any).mozCancelFullScreen) {
+          (document as any).mozCancelFullScreen();
+        } else if ((document as any).msExitFullscreen) {
+          (document as any).msExitFullscreen();
+        }
+      }
+    } catch (error) {
+      console.warn("Fullscreen operation failed:", error);
+
+      // Fallback for iOS Safari - try webkitEnterFullscreen
+      if (/iPhone|iPad|iPod/i.test(navigator.userAgent) && videoRef.current) {
+        try {
+          (videoRef.current as any).webkitEnterFullscreen();
+        } catch (fallbackError) {
+          console.warn("Fallback fullscreen failed:", fallbackError);
+        }
+      }
+    }
+  };
+
+  // Listen for fullscreen changes
+  React.useEffect(() => {
+    const handleFullscreenChange = () => {
+      const isCurrentlyFullscreen = !!(
+        document.fullscreenElement ||
+        (document as any).webkitFullscreenElement ||
+        (document as any).mozFullScreenElement ||
+        (document as any).msFullscreenElement ||
+        (videoRef.current &&
+          (videoRef.current as any).webkitDisplayingFullscreen)
+      );
+      setIsFullscreen(isCurrentlyFullscreen);
+    };
+
+    const handleWebkitBeginFullscreen = () => {
+      setIsFullscreen(true);
+    };
+
+    const handleWebkitEndFullscreen = () => {
+      setIsFullscreen(false);
+    };
+
+    // Add event listeners for different browsers
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+
+    // iOS Safari specific events with separate handlers
+    if (videoRef.current) {
+      const video = videoRef.current;
+      video.addEventListener(
+        "webkitbeginfullscreen",
+        handleWebkitBeginFullscreen
+      );
+      video.addEventListener("webkitendfullscreen", handleWebkitEndFullscreen);
+    }
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener(
+        "webkitfullscreenchange",
+        handleFullscreenChange
+      );
+      document.removeEventListener(
+        "mozfullscreenchange",
+        handleFullscreenChange
+      );
+      document.removeEventListener(
+        "MSFullscreenChange",
+        handleFullscreenChange
+      );
+
+      // Cleanup iOS Safari events
+      if (videoRef.current) {
+        const video = videoRef.current;
+        video.removeEventListener(
+          "webkitbeginfullscreen",
+          handleWebkitBeginFullscreen
+        );
+        video.removeEventListener(
+          "webkitendfullscreen",
+          handleWebkitEndFullscreen
+        );
+      }
+    };
+  }, [videoRef]);
+
   const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
@@ -90,6 +245,42 @@ const VideoControls: React.FC<VideoControlsProps> = ({
         />
       </svg>
     );
+  };
+
+  const getFullscreenIcon = () => {
+    if (isFullscreen) {
+      // Exit fullscreen icon
+      return (
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          xmlns="http://www.w3.org/2000/svg"
+          className="text-white"
+        >
+          <path
+            fill="currentColor"
+            d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"
+          />
+        </svg>
+      );
+    } else {
+      // Enter fullscreen icon
+      return (
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          xmlns="http://www.w3.org/2000/svg"
+          className="text-white"
+        >
+          <path
+            fill="currentColor"
+            d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"
+          />
+        </svg>
+      );
+    }
   };
 
   const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0;
@@ -150,39 +341,75 @@ const VideoControls: React.FC<VideoControlsProps> = ({
             </span>
           </div>
 
-          {/* Volume Controls */}
-          <div
-            className="flex items-center space-x-2 relative"
-            onMouseEnter={() => onVolumeSliderShow(true)}
-            onMouseLeave={() => onVolumeSliderShow(false)}
-          >
-            {/* Volume Slider */}
-            {showVolumeSlider && (
-              <div className="bg-gray-800 bg-opacity-10 px-3 py-2 rounded-lg">
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.1"
-                  value={volume}
-                  onChange={onVolumeChange}
-                  className="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
-                  style={{
-                    background: `linear-gradient(to right, #fff 0%, #fff ${
-                      volume * 100
-                    }%, #666 ${volume * 100}%, #666 100%)`,
-                  }}
-                />
-              </div>
-            )}
-
-            {/* Sound Toggle Button */}
-            <button
-              onClick={onToggleMute}
-              className="text-white transition-opacity duration-300 bg-gray-800 bg-opacity-10 px-3 py-2 rounded-lg"
+          {/* Right side controls */}
+          <div className="flex items-center space-x-2">
+            {/* Volume Controls */}
+            <div
+              className="flex items-center space-x-2 relative"
+              onMouseEnter={() => onVolumeSliderShow(true)}
+              onMouseLeave={() => onVolumeSliderShow(false)}
             >
-              {getVolumeIcon()}
-            </button>
+              {/* Volume Slider */}
+              {showVolumeSlider && (
+                <div className="bg-gray-800 bg-opacity-10 px-3 py-2 rounded-lg">
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.1"
+                    value={volume}
+                    onChange={onVolumeChange}
+                    className="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
+                    style={{
+                      background: `linear-gradient(to right, #fff 0%, #fff ${
+                        volume * 100
+                      }%, #666 ${volume * 100}%, #666 100%)`,
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* Sound Toggle Button */}
+              <button
+                onClick={onToggleMute}
+                className="text-white transition-opacity duration-300 bg-gray-800 bg-opacity-10 px-3 py-2 rounded-lg"
+              >
+                {getVolumeIcon()}
+              </button>
+            </div>
+
+            {/* Fullscreen Button */}
+            {isFullscreenSupported() && (
+              <button
+                onClick={toggleFullscreen}
+                className="text-white hover:opacity-70 transition-opacity duration-300 bg-gray-800 bg-opacity-10 px-3 py-2 rounded-lg"
+                title={
+                  /iPhone|iPad|iPod/i.test(navigator.userAgent)
+                    ? "Enter fullscreen"
+                    : isFullscreen
+                    ? "Exit fullscreen"
+                    : "Enter fullscreen"
+                }
+              >
+                {/iPhone|iPad|iPod/i.test(navigator.userAgent) ? (
+                  // Always show enter fullscreen icon for iOS since exit is automatic
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="text-white"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"
+                    />
+                  </svg>
+                ) : (
+                  getFullscreenIcon()
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>

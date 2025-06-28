@@ -260,22 +260,12 @@ export default function Login() {
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4">
-      {/* Background Image */}
-      <div className="absolute inset-0 z-0">
-        <Image
-          src="/picture/LoginBG.png"
-          alt="Login Background"
-          fill
-          className="object-cover"
-          priority
-        />
-        {/* Optional overlay for better text readability */}
-        <div className="absolute inset-0 bg-black/20"></div>
-      </div>
-
       <div className="flex flex-col lg:flex-row gap-8 max-w-6xl w-full relative z-10">
         {/* Login Form Card */}
-        <div className="bg-pink-200/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 lg:p-12 flex-1 max-w-md mx-auto lg:mx-0 border-4 border-teal-400">
+        <div
+          className="backdrop-blur-sm rounded-3xl shadow-2xl p-8 lg:p-12 flex-1 max-w-md mx-auto lg:mx-0 border-4 border-teal-400"
+          style={{ backgroundColor: "#F2D4CD" }}
+        >
           <form className="space-y-6" onSubmit={handleSubmit}>
             {/* Email Field */}
             <div>
@@ -414,9 +404,12 @@ export default function Login() {
         </div>
 
         {/* Global Score Card */}
-        <div className="bg-pink-200/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 flex-1 max-w-md mx-auto lg:mx-0 border-4 border-teal-400">
+        <div
+          className="backdrop-blur-sm rounded-3xl shadow-2xl p-8 flex-1 max-w-md mx-auto lg:mx-0 border-4 border-teal-400"
+          style={{ backgroundColor: "#F2D4CD" }}
+        >
           <h2 className="text-teal-600 font-bold text-2xl mb-6 font-['Noto_Sans_Thai']">
-            Global Score
+            จัดอันดับ
           </h2>
 
           <div className="space-y-4 max-h-96 overflow-y-auto">

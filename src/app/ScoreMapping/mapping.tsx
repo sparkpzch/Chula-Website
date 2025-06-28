@@ -2,12 +2,14 @@
 
 import React, { useState } from "react";
 import Introduction from "../Introduction/introduction";
+import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
+import { useOrientation } from "../hooks/useOrientation";
 
 const Mapping = () => {
   const [showIntroduction, setShowIntroduction] = useState(false);
+  const { isPortrait } = useOrientation();
 
   const handleSkip = () => {
-    // Show introduction component without changing URL
     setShowIntroduction(true);
   };
 
@@ -16,28 +18,67 @@ const Mapping = () => {
   }
 
   return (
-    <div
-      className="mapping-container relative"
-      style={{
-        backgroundImage: 'url("/picture/mapping.png")',
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        minHeight: "100vh",
-        width: "100%",
-      }}
-    >
-      {/* Your mapping content goes here */}
-      <div className="content">{/* Add your component content */}</div>
+    <>
+      <PortraitWarningOverlay
+        isVisible={isPortrait}
+        animationType="rotate"
+        title="Please rotate your device"
+        message="This content is optimized for landscape mode"
+        icon="📱"
+      />
 
-      {/* Skip Button */}
-      <button
-        onClick={handleSkip}
-        className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+      <div
+        className={`mapping-container relative ${
+          isPortrait ? "hidden-content" : ""
+        }`}
+        style={{
+          backgroundImage: 'url("/picture/mapping.png")',
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          minHeight: "100vh",
+          width: "100%",
+        }}
       >
-        Skip
-      </button>
-    </div>
+        <style jsx>{`
+          .mapping-container {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+          }
+
+          .hidden-content {
+            display: none;
+          }
+
+          /* Force landscape on mobile devices */
+          @media screen and (max-width: 768px) {
+            body {
+              overflow: hidden;
+            }
+          }
+
+          /* Ensure proper display in landscape */
+          @media screen and (max-width: 768px) and (orientation: landscape) {
+            .mapping-container {
+              width: 100vw;
+              height: 100vh;
+            }
+          }
+        `}</style>
+
+        {/* Your mapping content goes here */}
+        <div className="content">{/* Add your component content */}</div>
+
+        {/* Skip Button */}
+        <button
+          onClick={handleSkip}
+          className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+        >
+          Skip
+        </button>
+      </div>
+    </>
   );
 };
 
