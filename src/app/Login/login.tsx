@@ -40,10 +40,10 @@ export default function Login() {
         const response = await fetch("/api/users");
         if (response.ok) {
           const users = await response.json();
-          // Sort by score descending and take top 3
+          // Sort by score descending and take top 10
           const sortedUsers = users
             .sort((a: User, b: User) => b.score - a.score)
-            .slice(0, 3);
+            .slice(0, 10);
           setTopUsers(sortedUsers);
         } else {
           console.error("Failed to fetch users");
@@ -416,7 +416,7 @@ export default function Login() {
             Global Score
           </h2>
 
-          <div className="space-y-4">
+          <div className="space-y-4 max-h-96 overflow-y-auto">
             {isLoadingUsers ? (
               // Loading state
               <div className="text-center py-8">
@@ -428,41 +428,46 @@ export default function Login() {
             ) : topUsers.length > 0 ? (
               // Display top users
               topUsers.map((user, index) => {
-                const rankColors = [
-                  "bg-yellow-400",
-                  "bg-gray-400",
-                  "bg-orange-400",
-                ];
-                const rankColor = rankColors[index] || "bg-blue-400";
+                const getRankColor = (rank: number) => {
+                  if (rank === 1) return "bg-yellow-400"; // Gold
+                  if (rank === 2) return "bg-gray-400"; // Silver
+                  if (rank === 3) return "bg-orange-400"; // Bronze
+                  return "bg-blue-400"; // Default for ranks 4-10
+                };
+
+                const rankColor = getRankColor(index + 1);
 
                 return (
-                  <div key={user.user_id} className="flex items-center gap-4">
+                  <div
+                    key={user.user_id}
+                    className="flex items-center gap-4 p-2 rounded-lg hover:bg-white/20 transition-colors"
+                  >
                     <div
-                      className={`w-12 h-12 ${rankColor} rounded-full flex items-center justify-center font-bold text-white text-lg`}
+                      className={`w-10 h-10 ${rankColor} rounded-full flex items-center justify-center font-bold text-white text-sm`}
                     >
                       {index + 1}
                     </div>
-                    <div className="flex-1">
-                      <div className="font-bold text-lg font-['Noto_Sans_Thai']">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-base font-['Noto_Sans_Thai']">
                         {user.score} คะแนน
                       </div>
-                      <div className="text-sm text-gray-600 font-['Noto_Sans_Thai']">
+                      <div className="text-sm text-gray-600 font-['Noto_Sans_Thai'] truncate">
                         {user.firstname} {user.lastname}
                       </div>
                     </div>
-                    <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-teal-400 bg-teal-100 flex-shrink-0">
+                    <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-teal-400 bg-teal-100 flex-shrink-0">
                       {user.profile_pic_url ? (
                         <Image
                           src={user.profile_pic_url}
                           alt={`${user.firstname} profile`}
-                          width={40}
-                          height={40}
+                          width={32}
+                          height={32}
                           className="object-cover w-full h-full"
                         />
                       ) : (
                         <div className="w-full h-full bg-teal-400 flex items-center justify-center">
                           <svg
-                            className="w-6 h-6 text-white"
+                            className="w-4 h-4 text-white"
                             fill="currentColor"
                             viewBox="0 0 20 20"
                           >

@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import VideoControls from "../components/VideoControls";
+import IntroductionAndGameStart from "./introductionandgamestart";
 
 const Introduction: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(0);
@@ -11,13 +12,18 @@ const Introduction: React.FC = () => {
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [showGameStart, setShowGameStart] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
   const handleSkip = () => {
-    // Add your skip logic here (e.g., navigate to next page, hide component, etc.)
-    console.log("Skip button clicked");
+    setShowGameStart(true);
   };
+
+  // If showGameStart is true, render the IntroductionAndGameStart component
+  if (showGameStart) {
+    return <IntroductionAndGameStart />;
+  }
 
   const togglePlayPause = () => {
     if (videoRef.current) {
