@@ -16,7 +16,7 @@ const Introduction: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [showGameStart, setShowGameStart] = useState(false);
   const { isPortrait } = useOrientation();
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
   const handleSkip = () => {
@@ -186,6 +186,7 @@ const Introduction: React.FC = () => {
           isDragging={isDragging}
           isPlaying={isPlaying}
           progressBarRef={progressBarRef}
+          videoRef={videoRef}
           onProgressBarClick={handleProgressBarClick}
           onProgressMouseDown={handleProgressMouseDown}
           onProgressMouseUp={handleProgressMouseUp}
