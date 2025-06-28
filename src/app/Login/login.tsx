@@ -158,7 +158,7 @@ export default function Login() {
         setTimeout(() => {
           toast.success("ลงชื่อเข้าใช้สำเร็จ!");
           setShowMapping(true);
-        }, 1000);
+        }, 500);
       } else {
         // Show specific error message from server
         if (data.error) {
