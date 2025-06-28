@@ -409,7 +409,7 @@ export default function Login() {
           style={{ backgroundColor: "#F2D4CD" }}
         >
           <h2 className="text-teal-600 font-bold text-2xl mb-6 font-['Noto_Sans_Thai']">
-            Global Score
+            จัดอันดับ
           </h2>
 
           <div className="space-y-4 max-h-96 overflow-y-auto">
