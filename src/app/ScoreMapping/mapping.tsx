@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Introduction from "../Introduction/introduction";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
@@ -8,6 +8,12 @@ import { useOrientation } from "../hooks/useOrientation";
 const Mapping = () => {
   const [showIntroduction, setShowIntroduction] = useState(false);
   const { isPortrait } = useOrientation();
+
+  // Reset score when mapping component mounts (start of game flow)
+  useEffect(() => {
+    localStorage.setItem("userScore", "0");
+    sessionStorage.setItem("gameSessionStarted", "true");
+  }, []);
 
   const handleSkip = () => {
     setShowIntroduction(true);

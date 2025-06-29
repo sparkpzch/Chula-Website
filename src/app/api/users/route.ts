@@ -155,3 +155,54 @@ export async function GET() {
     await prisma.$disconnect();
   }
 }
+
+// Add PATCH method to update user score
+export async function PATCH(request: NextRequest) {
+  try {
+    const { email, score } = await request.json();
+
+    if (!email || score === undefined) {
+      return NextResponse.json(
+        { error: "Email and score are required" },
+        { status: 400 }
+      );
+    }
+
+    // Find and update user score
+    const updatedUser = await prisma.user.update({
+      where: { email: email },
+      data: { score: score },
+      select: {
+        user_id: true,
+        email: true,
+        firstname: true,
+        lastname: true,
+        score: true,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Score updated successfully",
+      user: updatedUser,
+    });
+  } catch (error: unknown) {
+    console.error("Error updating score:", error);
+
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "P2025"
+    ) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(
+      { error: "Failed to update score" },
+      { status: 500 }
+    );
+  } finally {
+    await prisma.$disconnect();
+  }
+}

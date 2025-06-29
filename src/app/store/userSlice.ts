@@ -3,11 +3,13 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 interface UserState {
   firstName: string;
   lastName: string;
+  email: string;
 }
 
 const initialState: UserState = {
   firstName: "",
   lastName: "",
+  email: "",
 };
 
 const userSlice = createSlice({
@@ -16,10 +18,15 @@ const userSlice = createSlice({
   reducers: {
     setUser: (
       state,
-      action: PayloadAction<{ firstName: string; lastName: string }>
+      action: PayloadAction<{
+        firstName: string;
+        lastName: string;
+        email: string;
+      }>
     ) => {
       state.firstName = action.payload.firstName;
       state.lastName = action.payload.lastName;
+      state.email = action.payload.email;
       // Save to localStorage
       if (typeof window !== "undefined") {
         localStorage.setItem("userData", JSON.stringify(action.payload));
@@ -32,12 +39,14 @@ const userSlice = createSlice({
           const parsedData = JSON.parse(userData);
           state.firstName = parsedData.firstName;
           state.lastName = parsedData.lastName;
+          state.email = parsedData.email || "";
         }
       }
     },
     clearUser: (state) => {
       state.firstName = "";
       state.lastName = "";
+      state.email = "";
       if (typeof window !== "undefined") {
         localStorage.removeItem("userData");
       }
