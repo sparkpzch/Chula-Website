@@ -184,11 +184,15 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        // Save user data to Redux store and localStorage
+        // Reset score to 0 for new login
+        localStorage.setItem("userScore", "0");
+
+        // Save user data to Redux store and localStorage (including email)
         dispatch(
           setUser({
             firstName: formData.firstName,
             lastName: formData.lastName,
+            email: formData.email,
           })
         );
 

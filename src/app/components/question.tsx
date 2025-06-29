@@ -16,7 +16,12 @@ interface QuestionData {
 interface QuestionProps {
   questionNumber?: number;
   totalQuestions?: number;
-  onNext?: (selectedAnswer: string, score: number) => void;
+  onNext?: (
+    selectedAnswer: string,
+    score: number,
+    isCorrect: boolean,
+    isFirstTry: boolean
+  ) => void;
 }
 
 const Question: React.FC<QuestionProps> = ({
@@ -31,6 +36,29 @@ const Question: React.FC<QuestionProps> = ({
   const [questionData, setQuestionData] = useState<QuestionData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [attemptCount, setAttemptCount] = useState<number>(0);
+  const [showFeedback, setShowFeedback] = useState<boolean>(false);
+  const [feedbackMessage, setFeedbackMessage] = useState<string>("");
+  const [totalScore, setTotalScore] = useState<number>(0);
+
+  // Load score from localStorage on component mount
+  useEffect(() => {
+    // Check if this is a page refresh by looking for a session flag
+    const isNewSession = !sessionStorage.getItem("gameSessionStarted");
+
+    if (isNewSession) {
+      // Reset score for new session (page refresh or new visit)
+      localStorage.setItem("userScore", "0");
+      sessionStorage.setItem("gameSessionStarted", "true");
+      setTotalScore(0);
+    } else {
+      // Load existing score for ongoing session
+      const savedScore = localStorage.getItem("userScore");
+      if (savedScore) {
+        setTotalScore(parseInt(savedScore));
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const fetchQuestion = async () => {
@@ -80,14 +108,60 @@ const Question: React.FC<QuestionProps> = ({
     return (timeLeft / 300) * 100;
   };
 
+  const updateScore = (scoreChange: number) => {
+    const newScore = totalScore + scoreChange;
+    setTotalScore(newScore);
+    localStorage.setItem("userScore", newScore.toString());
+  };
+
+  const isCorrectAnswer = (score: number): boolean => {
+    return score === 10 || score === 5;
+  };
+
   const handleAnswerSelect = (choiceId: string, score: number) => {
     setSelectedAnswer(choiceId);
     setSelectedScore(score);
   };
 
   const handleNext = () => {
-    if (selectedAnswer && onNext) {
-      onNext(selectedAnswer, selectedScore);
+    if (!selectedAnswer || !questionData) return;
+
+    const isCorrect = isCorrectAnswer(selectedScore);
+    const isFirstTry = attemptCount === 0;
+
+    setAttemptCount((prev) => prev + 1);
+
+    if (isCorrect) {
+      // Correct answer
+      if (isFirstTry) {
+        // First try - award full points
+        updateScore(selectedScore);
+        setFeedbackMessage(`ถูกต้อง! คุณได้รับ ${selectedScore} คะแนน`);
+      } else {
+        // Not first try - no points awarded
+        setFeedbackMessage("ถูกต้อง! แต่ไม่ได้คะแนนเพราะไม่ใช่ครั้งแรก");
+      }
+
+      setShowFeedback(true);
+
+      // Move to next scene after showing feedback
+      setTimeout(() => {
+        if (onNext) {
+          onNext(selectedAnswer, selectedScore, true, isFirstTry);
+        }
+      }, 2000);
+    } else {
+      // Wrong answer - deduct 5 points
+      updateScore(-5);
+      setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
+      setShowFeedback(true);
+
+      // Reset for retry after showing feedback
+      setTimeout(() => {
+        setShowFeedback(false);
+        setSelectedAnswer("");
+        setSelectedScore(0);
+      }, 2000);
     }
   };
 
@@ -120,6 +194,28 @@ const Question: React.FC<QuestionProps> = ({
     );
   }
 
+  // Show feedback overlay
+  if (showFeedback) {
+    return (
+      <div className="min-h-screen bg-transparent p-4 flex items-center justify-center">
+        <div className="bg-white rounded-lg shadow-lg p-8 text-center max-w-md">
+          <div
+            className={`text-2xl mb-4 ${
+              isCorrectAnswer(selectedScore) ? "text-green-500" : "text-red-500"
+            }`}
+          >
+            {isCorrectAnswer(selectedScore) ? "✓" : "✗"}
+          </div>
+          <p className="text-lg mb-4">{feedbackMessage}</p>
+          <p className="text-sm text-gray-600">คะแนนรวม: {totalScore}</p>
+          <div className="mt-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-500 mx-auto"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Display user's name or fallback to default
   const displayName =
     firstName && lastName ? `${firstName} ${lastName}` : "ผู้สอบไม่ระบุชื่อ";
@@ -136,6 +232,11 @@ const Question: React.FC<QuestionProps> = ({
               </h1>
               <p className="text-sm text-gray-600">
                 Question {questionNumber} out of {totalQuestions}
+                {attemptCount > 0 && (
+                  <span className="text-orange-500 ml-2">
+                    (ครั้งที่ {attemptCount + 1})
+                  </span>
+                )}
               </p>
             </div>
 
@@ -156,6 +257,9 @@ const Question: React.FC<QuestionProps> = ({
             <div className="text-right">
               <div className="text-sm text-gray-600">
                 ชื่อผู้สอบ: {displayName}
+              </div>
+              <div className="text-sm text-blue-600 font-semibold">
+                คะแนน: {totalScore}
               </div>
             </div>
           </div>
@@ -197,8 +301,6 @@ const Question: React.FC<QuestionProps> = ({
                   className="w-4 h-4 text-pink-500 border-gray-300 focus:ring-pink-500"
                 />
                 <span className="ml-3 text-gray-700">{choice.choice_text}</span>
-                {/* Optional: Show score for debugging */}
-                {/* <span className="ml-auto text-xs text-gray-400">({choice.score} pts)</span> */}
               </label>
             ))}
           </div>

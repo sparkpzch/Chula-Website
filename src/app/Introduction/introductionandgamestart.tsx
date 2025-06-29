@@ -4,7 +4,13 @@ import React, { useState, useRef } from "react";
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import Question from "../components/question";
+import Feedback1_1 from "../quiz/feedback1_1";
+import ClipGame1_2 from "../quiz/clipgame1_2";
 import { useOrientation } from "../hooks/useOrientation";
+import { useAppSelector } from "../store/hooks";
+
+// Define flow states for better flow management
+type FlowState = "intro" | "question" | "feedback" | "clipgame" | "completed";
 
 const IntroductionAndGameStart: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(0);
@@ -14,29 +20,101 @@ const IntroductionAndGameStart: React.FC = () => {
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [showQuestion, setShowQuestion] = useState(false);
+
+  // Flow management using state machine
+  const [flowState, setFlowState] = useState<FlowState>("intro");
   const [currentQuestion, setCurrentQuestion] = useState(1);
+  const totalQuestions = 10;
+  const [isSavingScore, setIsSavingScore] = useState(false);
+
   const { isPortrait } = useOrientation();
+  const { email } = useAppSelector((state) => state.user);
   const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
   const handleStart = () => {
     console.log("Start button clicked");
-    setShowQuestion(true);
+    setFlowState("question");
   };
 
-  const handleNextQuestion = (selectedAnswer: string, score: number) => {
-    console.log("Answer selected:", selectedAnswer, "Score:", score);
-    // Handle the answer and move to next question
-    if (currentQuestion < 10) {
-      setCurrentQuestion(currentQuestion + 1);
-    } else {
-      // Quiz completed
-      console.log("Quiz completed!");
-      // You can add logic here to handle quiz completion
+  const handleNextQuestion = (
+    selectedAnswer: string,
+    score: number,
+    isCorrect: boolean,
+    isFirstTry: boolean
+  ) => {
+    console.log(
+      "Answer selected:",
+      selectedAnswer,
+      "Score:",
+      score,
+      "Correct:",
+      isCorrect,
+      "First try:",
+      isFirstTry
+    );
+
+    if (isCorrect) {
+      // CorrectAnswer -> Feedback1_1
+      setFlowState("feedback");
+    }
+    // If incorrect, stay on question (handled by question component)
+  };
+
+  const handleFeedbackComplete = () => {
+    // Feedback1_1 -> ClipGame1_2
+    setFlowState("clipgame");
+  };
+
+  const saveScoreToDatabase = async () => {
+    if (!email) {
+      console.error("No email found in user state");
+      return;
+    }
+
+    setIsSavingScore(true);
+    try {
+      const finalScore = localStorage.getItem("userScore") || "0";
+
+      const response = await fetch("/api/users", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email,
+          score: parseInt(finalScore),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        console.log("Score saved successfully:", data);
+      } else {
+        console.error("Failed to save score:", data.error);
+      }
+    } catch (error) {
+      console.error("Error saving score to database:", error);
+    } finally {
+      setIsSavingScore(false);
     }
   };
 
+  const handleClipGameComplete = async () => {
+    // ClipGame1_2 -> ShowNextQuestion
+    if (currentQuestion < totalQuestions) {
+      setCurrentQuestion(currentQuestion + 1);
+      setFlowState("question");
+    } else {
+      // Quiz completed - save score to database
+      await saveScoreToDatabase();
+      setFlowState("completed");
+      console.log("Quiz completed!");
+    }
+  };
+
+  // Video control functions
   const togglePlayPause = () => {
     if (videoRef.current) {
       if (isPlaying) {
@@ -117,117 +195,178 @@ const IntroductionAndGameStart: React.FC = () => {
     }
   };
 
-  // If question is shown, render the Question component
-  if (showQuestion) {
-    return (
-      <Question
-        questionNumber={currentQuestion}
-        totalQuestions={10}
-        onNext={handleNextQuestion}
-      />
-    );
-  }
-
-  return (
-    <>
-      <PortraitWarningOverlay
-        isVisible={isPortrait}
-        animationType="pulse"
-        title="Please rotate your device"
-        message="This content is optimized for landscape mode"
-        icon="📱"
-      />
-
-      <div
-        className={`relative w-full h-screen overflow-hidden ${
-          isPortrait ? "hidden-content" : ""
-        }`}
-      >
-        <style jsx>{`
-          .hidden-content {
-            display: none;
-          }
-
-          /* Force landscape on mobile devices */
-          @media screen and (max-width: 768px) {
-            body {
-              overflow: hidden;
-            }
-          }
-
-          /* Ensure proper display in landscape */
-          @media screen and (max-width: 768px) and (orientation: landscape) {
-            .relative {
-              width: 100vw;
-              height: 100vh;
-            }
-          }
-        `}</style>
-
-        {/* Background Video */}
-        <video
-          ref={videoRef}
-          className="absolute top-0 left-0 w-full h-full object-cover"
-          autoPlay
-          loop
-          playsInline
-          onTimeUpdate={handleTimeUpdate}
-          onLoadedMetadata={handleLoadedMetadata}
-        >
-          <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044821/Introduction_Game_dlg95a.mp4"
-            type="video/mp4"
-          />
-          Your browser does not support the video tag.
-        </video>
-
-        {/* Play/Pause Button in Center */}
-        <button
-          onClick={togglePlayPause}
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-60 text-white p-4 rounded-full hover:bg-opacity-80 transition-all duration-300 z-20"
-        >
-          {isPlaying ? (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-            </svg>
-          ) : (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
-        </button>
-
-        {/* Video Controls Component */}
-        <VideoControls
-          currentTime={currentTime}
-          duration={duration}
-          isMuted={isMuted}
-          volume={volume}
-          showVolumeSlider={showVolumeSlider}
-          isDragging={isDragging}
-          isPlaying={isPlaying}
-          progressBarRef={progressBarRef}
-          videoRef={videoRef}
-          onProgressBarClick={handleProgressBarClick}
-          onProgressMouseDown={handleProgressMouseDown}
-          onProgressMouseUp={handleProgressMouseUp}
-          onProgressMouseMove={handleProgressMouseMove}
-          onTogglePlayPause={togglePlayPause}
-          onToggleMute={toggleMute}
-          onVolumeChange={handleVolumeChange}
-          onVolumeSliderShow={setShowVolumeSlider}
+  // Render based on flow state
+  switch (flowState) {
+    case "question":
+      return (
+        <Question
+          questionNumber={currentQuestion}
+          totalQuestions={totalQuestions}
+          onNext={handleNextQuestion}
         />
+      );
 
-        {/* Start Button */}
-        <button
-          onClick={handleStart}
-          className="absolute bottom-8 right-8 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-all duration-300 transform hover:scale-105 z-10 shadow-lg"
-        >
-          Start
-        </button>
-      </div>
-    </>
-  );
+    case "feedback":
+      return (
+        <Feedback1_1
+          onComplete={handleFeedbackComplete}
+          onNavigateToClipGame1_2={handleFeedbackComplete}
+        />
+      );
+
+    case "clipgame":
+      return (
+        <ClipGame1_2
+          onComplete={handleClipGameComplete}
+          onNavigateToNextQuestion={handleClipGameComplete}
+          onNavigateToQuestion={handleClipGameComplete}
+        />
+      );
+
+    case "completed":
+      return (
+        <div className="flex items-center justify-center h-screen bg-gray-900 text-white">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold mb-4">Quiz Completed!</h1>
+            <p className="text-xl">
+              Congratulations! You have completed all {totalQuestions}{" "}
+              questions.
+            </p>
+            <p className="text-lg mt-4">
+              Final Score: {localStorage.getItem("userScore") || "0"}
+            </p>
+            {isSavingScore && (
+              <div className="mt-4">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto"></div>
+                <p className="mt-2">Saving your score...</p>
+              </div>
+            )}
+            {!isSavingScore && (
+              <button
+                onClick={() => window.location.reload()}
+                className="mt-6 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+              >
+                Play Again
+              </button>
+            )}
+          </div>
+        </div>
+      );
+
+    case "intro":
+    default:
+      return (
+        <>
+          <PortraitWarningOverlay
+            isVisible={isPortrait}
+            animationType="rotate"
+            title="Please rotate your device"
+            message="This content is optimized for landscape mode"
+            icon="📱"
+          />
+
+          <div
+            className={`relative w-full h-screen overflow-hidden ${
+              isPortrait ? "hidden-content" : ""
+            }`}
+          >
+            <style jsx>{`
+              .hidden-content {
+                display: none;
+              }
+
+              /* Force landscape on mobile devices */
+              @media screen and (max-width: 768px) {
+                body {
+                  overflow: hidden;
+                }
+              }
+
+              /* Ensure proper display in landscape */
+              @media screen and (max-width: 768px) and (orientation: landscape) {
+                .relative {
+                  width: 100vw;
+                  height: 100vh;
+                }
+              }
+            `}</style>
+
+            {/* Background Video */}
+            <video
+              ref={videoRef}
+              className="absolute top-0 left-0 w-full h-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              onTimeUpdate={handleTimeUpdate}
+              onLoadedMetadata={handleLoadedMetadata}
+            >
+              <source
+                src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044821/Introduction_Game_dlg95a.mp4"
+                type="video/mp4"
+              />
+              Your browser does not support the video tag.
+            </video>
+
+            {/* Play/Pause Button in Center */}
+            <button
+              onClick={togglePlayPause}
+              className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-60 text-white p-4 rounded-full hover:bg-opacity-80 transition-all duration-300 z-20"
+            >
+              {isPlaying ? (
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+                </svg>
+              ) : (
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              )}
+            </button>
+
+            {/* Video Controls Component */}
+            <VideoControls
+              currentTime={currentTime}
+              duration={duration}
+              isMuted={isMuted}
+              volume={volume}
+              showVolumeSlider={showVolumeSlider}
+              isDragging={isDragging}
+              isPlaying={isPlaying}
+              progressBarRef={progressBarRef}
+              videoRef={videoRef}
+              onProgressBarClick={handleProgressBarClick}
+              onProgressMouseDown={handleProgressMouseDown}
+              onProgressMouseUp={handleProgressMouseUp}
+              onProgressMouseMove={handleProgressMouseMove}
+              onTogglePlayPause={togglePlayPause}
+              onToggleMute={toggleMute}
+              onVolumeChange={handleVolumeChange}
+              onVolumeSliderShow={setShowVolumeSlider}
+            />
+
+            {/* Start Button */}
+            <button
+              onClick={handleStart}
+              className="absolute bottom-8 right-8 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-all duration-300 transform hover:scale-105 z-10 shadow-lg"
+            >
+              Start
+            </button>
+          </div>
+        </>
+      );
+  }
 };
 
 export default IntroductionAndGameStart;

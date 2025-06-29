@@ -5,7 +5,15 @@ import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
 
-const Feedback1_1: React.FC = () => {
+interface Feedback1_1Props {
+  onComplete?: () => void;
+  onNavigateToClipGame1_2?: () => void;
+}
+
+const Feedback1_1: React.FC<Feedback1_1Props> = ({
+  onComplete,
+  onNavigateToClipGame1_2,
+}) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
@@ -13,18 +21,26 @@ const Feedback1_1: React.FC = () => {
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [showNextComponent, setShowNextComponent] = useState(false);
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
   const handleSkip = () => {
-    setShowNextComponent(true);
+    if (onNavigateToClipGame1_2) {
+      onNavigateToClipGame1_2();
+    } else if (onComplete) {
+      onComplete();
+    }
   };
 
-  if (showNextComponent) {
-    return <div>Next Component Placeholder</div>;
-  }
+  const handleVideoEnd = () => {
+    // Auto-proceed to ClipGame1_2 when video ends
+    if (onNavigateToClipGame1_2) {
+      onNavigateToClipGame1_2();
+    } else if (onComplete) {
+      onComplete();
+    }
+  };
 
   const togglePlayPause = () => {
     if (videoRef.current) {
@@ -147,10 +163,10 @@ const Feedback1_1: React.FC = () => {
           ref={videoRef}
           className="absolute top-0 left-0 w-full h-full object-cover"
           autoPlay
-          loop
           playsInline
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
+          onEnded={handleVideoEnd}
         >
           <source
             src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044806/Feed_back_1.1_bikelt.mp4"
