@@ -6,7 +6,18 @@ import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import Question from "../components/question";
 import Feedback1_1 from "../quiz/feedback1_1";
 import Feedback1_2 from "../quiz/feedback1_2";
+import Feedback1_3 from "../quiz/feedback1_3";
+import Feedback1_4 from "../quiz/feedback1_4";
+import Feedback1_5 from "../quiz/feedback1_5";
+import Feedback1_6 from "../quiz/feedback1_6";
+import Feedback1_7 from "../quiz/feedback1_7";
+import Feedback1_8 from "../quiz/feedback1_8";
+import Feedback1_9 from "../quiz/feedback1_9";
 import ClipGame1_2 from "../quiz/clipgame1_2";
+import ClipGame1_6 from "../quiz/clipgame1_6";
+import ClipGame1_8 from "../quiz/clipgame1_8";
+import ClipGame1_9 from "../quiz/clipgame1_9";
+import ClipGame1_10 from "../quiz/clipgame1_10";
 import { useOrientation } from "../hooks/useOrientation";
 import { useAppSelector } from "../store/hooks";
 
@@ -16,7 +27,18 @@ type FlowState =
   | "question"
   | "feedback1_1"
   | "feedback1_2"
-  | "clipgame"
+  | "feedback1_3"
+  | "feedback1_4"
+  | "feedback1_5"
+  | "feedback1_6"
+  | "feedback1_7"
+  | "feedback1_8"
+  | "feedback1_9"
+  | "clipgame1_2"
+  | "clipgame1_6"
+  | "clipgame1_8"
+  | "clipgame1_9"
+  | "clipgame1_10"
   | "completed";
 
 const IntroductionAndGameStart: React.FC = () => {
@@ -47,48 +69,88 @@ const IntroductionAndGameStart: React.FC = () => {
   const handleNextQuestion = (
     selectedAnswer: string,
     score: number,
-    isCorrect: boolean,
-    isFirstTry: boolean
+    isCorrect: boolean
   ) => {
-    console.log(
-      "Answer selected:",
-      selectedAnswer,
-      "Score:",
-      score,
-      "Correct:",
-      isCorrect,
-      "First try:",
-      isFirstTry
-    );
-
-    if (isCorrect) {
-      // Show feedback1_1 for the first question, feedback1_2 for others
-      if (currentQuestion === 1) {
+    if (!isCorrect) return;
+    // Flow logic for correct answers
+    switch (currentQuestion) {
+      case 1:
         setFlowState("feedback1_1");
-      } else {
+        break;
+      case 2:
         setFlowState("feedback1_2");
-      }
+        break;
+      case 3:
+        setFlowState("feedback1_3");
+        break;
+      case 4:
+        setFlowState("feedback1_4");
+        break;
+      case 5:
+        setFlowState("feedback1_5");
+        break;
+      case 6:
+        setFlowState("feedback1_6");
+        break;
+      case 7:
+        setFlowState("feedback1_7");
+        break;
+      case 8:
+        setFlowState("feedback1_8");
+        break;
+      case 9:
+        setFlowState("feedback1_9");
+        break;
+      case 10:
+        saveScoreToDatabase();
+        setFlowState("completed");
+        break;
+      default:
+        setFlowState("completed");
     }
-    // If incorrect, stay on question (handled by question component)
   };
 
-  const handleFeedback1_1Complete = () => {
-    setFlowState("clipgame");
+  // Feedback and clipgame completion handlers
+  const handleFeedback1_1Complete = () => setFlowState("clipgame1_2");
+  const handleClipGame1_2Complete = () => {
+    setCurrentQuestion(2);
+    setFlowState("question");
   };
-
   const handleFeedback1_2Complete = () => {
-    setFlowState("clipgame");
+    setCurrentQuestion(3);
+    setFlowState("question");
   };
-
-  const handleClipGameComplete = async () => {
-    // After clipgame, go to next question or complete
-    if (currentQuestion < totalQuestions) {
-      setCurrentQuestion(currentQuestion + 1);
-      setFlowState("question");
-    } else {
-      await saveScoreToDatabase();
-      setFlowState("completed");
-    }
+  const handleFeedback1_3Complete = () => {
+    setCurrentQuestion(4);
+    setFlowState("question");
+  };
+  const handleFeedback1_4Complete = () => {
+    setCurrentQuestion(5);
+    setFlowState("question");
+  };
+  const handleFeedback1_5Complete = () => setFlowState("clipgame1_6");
+  const handleClipGame1_6Complete = () => {
+    setCurrentQuestion(6);
+    setFlowState("question");
+  };
+  const handleFeedback1_6Complete = () => {
+    setCurrentQuestion(7);
+    setFlowState("question");
+  };
+  const handleFeedback1_7Complete = () => setFlowState("clipgame1_8");
+  const handleClipGame1_8Complete = () => {
+    setCurrentQuestion(8);
+    setFlowState("question");
+  };
+  const handleFeedback1_8Complete = () => setFlowState("clipgame1_9");
+  const handleClipGame1_9Complete = () => {
+    setCurrentQuestion(9);
+    setFlowState("question");
+  };
+  const handleFeedback1_9Complete = () => setFlowState("clipgame1_10");
+  const handleClipGame1_10Complete = async () => {
+    setCurrentQuestion(10);
+    setFlowState("question");
   };
 
   const saveScoreToDatabase = async () => {
@@ -214,7 +276,9 @@ const IntroductionAndGameStart: React.FC = () => {
         <Question
           questionNumber={currentQuestion}
           totalQuestions={totalQuestions}
-          onNext={handleNextQuestion}
+          onNext={(selectedAnswer, score, isCorrect) =>
+            handleNextQuestion(selectedAnswer, score, isCorrect)
+          }
         />
       );
     case "feedback1_1":
@@ -224,6 +288,14 @@ const IntroductionAndGameStart: React.FC = () => {
           onNavigateToClipGame1_2={handleFeedback1_1Complete}
         />
       );
+    case "clipgame1_2":
+      return (
+        <ClipGame1_2
+          onComplete={handleClipGame1_2Complete}
+          onNavigateToNextQuestion={handleClipGame1_2Complete}
+          onNavigateToQuestion={handleClipGame1_2Complete}
+        />
+      );
     case "feedback1_2":
       return (
         <Feedback1_2
@@ -231,12 +303,85 @@ const IntroductionAndGameStart: React.FC = () => {
           onNavigateToClipGame1_2={handleFeedback1_2Complete}
         />
       );
-    case "clipgame":
+    case "feedback1_3":
       return (
-        <ClipGame1_2
-          onComplete={handleClipGameComplete}
-          onNavigateToNextQuestion={handleClipGameComplete}
-          onNavigateToQuestion={handleClipGameComplete}
+        <Feedback1_3
+          onComplete={handleFeedback1_3Complete}
+          onNavigateToClipGame1_3={handleFeedback1_3Complete}
+        />
+      );
+    case "feedback1_4":
+      return (
+        <Feedback1_4
+          onComplete={handleFeedback1_4Complete}
+          onNavigateToClipGame1_4={handleFeedback1_4Complete}
+        />
+      );
+    case "feedback1_5":
+      return (
+        <Feedback1_5
+          onComplete={handleFeedback1_5Complete}
+          onNavigateToClipGame1_5={handleFeedback1_5Complete}
+        />
+      );
+    case "clipgame1_6":
+      return (
+        <ClipGame1_6
+          onComplete={handleClipGame1_6Complete}
+          onNavigateToNextQuestion={handleClipGame1_6Complete}
+          onNavigateToQuestion={handleClipGame1_6Complete}
+        />
+      );
+    case "feedback1_6":
+      return (
+        <Feedback1_6
+          onComplete={handleFeedback1_6Complete}
+          onNavigateToClipGame1_6={handleFeedback1_6Complete}
+        />
+      );
+    case "feedback1_7":
+      return (
+        <Feedback1_7
+          onComplete={handleFeedback1_7Complete}
+          onNavigateToClipGame1_7={handleFeedback1_7Complete}
+        />
+      );
+    case "clipgame1_8":
+      return (
+        <ClipGame1_8
+          onComplete={handleClipGame1_8Complete}
+          onNavigateToNextQuestion={handleClipGame1_8Complete}
+          onNavigateToQuestion={handleClipGame1_8Complete}
+        />
+      );
+    case "feedback1_8":
+      return (
+        <Feedback1_8
+          onComplete={handleFeedback1_8Complete}
+          onNavigateToClipGame1_8={handleFeedback1_8Complete}
+        />
+      );
+    case "clipgame1_9":
+      return (
+        <ClipGame1_9
+          onComplete={handleClipGame1_9Complete}
+          onNavigateToNextQuestion={handleClipGame1_9Complete}
+          onNavigateToQuestion={handleClipGame1_9Complete}
+        />
+      );
+    case "feedback1_9":
+      return (
+        <Feedback1_9
+          onComplete={handleFeedback1_9Complete}
+          onNavigateToClipGame1_9={handleFeedback1_9Complete}
+        />
+      );
+    case "clipgame1_10":
+      return (
+        <ClipGame1_10
+          onComplete={handleClipGame1_10Complete}
+          onNavigateToNextQuestion={handleClipGame1_10Complete}
+          onNavigateToQuestion={handleClipGame1_10Complete}
         />
       );
     case "completed":
