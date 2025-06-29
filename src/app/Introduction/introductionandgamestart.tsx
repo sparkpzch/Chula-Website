@@ -3,6 +3,7 @@
 import React, { useState, useRef } from "react";
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
+import Question from "../components/question";
 import { useOrientation } from "../hooks/useOrientation";
 
 const IntroductionAndGameStart: React.FC = () => {
@@ -13,12 +14,27 @@ const IntroductionAndGameStart: React.FC = () => {
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [showQuestion, setShowQuestion] = useState(false);
+  const [currentQuestion, setCurrentQuestion] = useState(1);
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
   const handleStart = () => {
     console.log("Start button clicked");
+    setShowQuestion(true);
+  };
+
+  const handleNextQuestion = (selectedAnswer: string, score: number) => {
+    console.log("Answer selected:", selectedAnswer, "Score:", score);
+    // Handle the answer and move to next question
+    if (currentQuestion < 10) {
+      setCurrentQuestion(currentQuestion + 1);
+    } else {
+      // Quiz completed
+      console.log("Quiz completed!");
+      // You can add logic here to handle quiz completion
+    }
   };
 
   const togglePlayPause = () => {
@@ -100,6 +116,17 @@ const IntroductionAndGameStart: React.FC = () => {
       setCurrentTime(newTime);
     }
   };
+
+  // If question is shown, render the Question component
+  if (showQuestion) {
+    return (
+      <Question
+        questionNumber={currentQuestion}
+        totalQuestions={10}
+        onNext={handleNextQuestion}
+      />
+    );
+  }
 
   return (
     <>

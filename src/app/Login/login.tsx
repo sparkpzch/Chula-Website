@@ -5,6 +5,8 @@ import Image from "next/image";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Mapping from "../ScoreMapping/mapping";
+import { useAppDispatch } from "../store/hooks";
+import { setUser, loadUserFromStorage } from "../store/userSlice";
 
 // Add interface for user data
 interface User {
@@ -18,6 +20,7 @@ interface User {
 }
 
 export default function Login() {
+  const dispatch = useAppDispatch();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -32,6 +35,11 @@ export default function Login() {
   // Add state for top users
   const [topUsers, setTopUsers] = useState<User[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+
+  // Load user data from localStorage on component mount
+  useEffect(() => {
+    dispatch(loadUserFromStorage());
+  }, [dispatch]);
 
   // Add useEffect to fetch top users
   useEffect(() => {
@@ -176,6 +184,14 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
+        // Save user data to Redux store and localStorage
+        dispatch(
+          setUser({
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+          })
+        );
+
         setFormData({
           email: "",
           studentId: "",
