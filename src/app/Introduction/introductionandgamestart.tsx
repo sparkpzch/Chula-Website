@@ -5,12 +5,19 @@ import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import Question from "../components/question";
 import Feedback1_1 from "../quiz/feedback1_1";
+import Feedback1_2 from "../quiz/feedback1_2";
 import ClipGame1_2 from "../quiz/clipgame1_2";
 import { useOrientation } from "../hooks/useOrientation";
 import { useAppSelector } from "../store/hooks";
 
 // Define flow states for better flow management
-type FlowState = "intro" | "question" | "feedback" | "clipgame" | "completed";
+type FlowState =
+  | "intro"
+  | "question"
+  | "feedback1_1"
+  | "feedback1_2"
+  | "clipgame"
+  | "completed";
 
 const IntroductionAndGameStart: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(0);
@@ -55,15 +62,33 @@ const IntroductionAndGameStart: React.FC = () => {
     );
 
     if (isCorrect) {
-      // CorrectAnswer -> Feedback1_1
-      setFlowState("feedback");
+      // Show feedback1_1 for the first question, feedback1_2 for others
+      if (currentQuestion === 1) {
+        setFlowState("feedback1_1");
+      } else {
+        setFlowState("feedback1_2");
+      }
     }
     // If incorrect, stay on question (handled by question component)
   };
 
-  const handleFeedbackComplete = () => {
-    // Feedback1_1 -> ClipGame1_2
+  const handleFeedback1_1Complete = () => {
     setFlowState("clipgame");
+  };
+
+  const handleFeedback1_2Complete = () => {
+    setFlowState("clipgame");
+  };
+
+  const handleClipGameComplete = async () => {
+    // After clipgame, go to next question or complete
+    if (currentQuestion < totalQuestions) {
+      setCurrentQuestion(currentQuestion + 1);
+      setFlowState("question");
+    } else {
+      await saveScoreToDatabase();
+      setFlowState("completed");
+    }
   };
 
   const saveScoreToDatabase = async () => {
@@ -98,19 +123,6 @@ const IntroductionAndGameStart: React.FC = () => {
       console.error("Error saving score to database:", error);
     } finally {
       setIsSavingScore(false);
-    }
-  };
-
-  const handleClipGameComplete = async () => {
-    // ClipGame1_2 -> ShowNextQuestion
-    if (currentQuestion < totalQuestions) {
-      setCurrentQuestion(currentQuestion + 1);
-      setFlowState("question");
-    } else {
-      // Quiz completed - save score to database
-      await saveScoreToDatabase();
-      setFlowState("completed");
-      console.log("Quiz completed!");
     }
   };
 
@@ -205,15 +217,20 @@ const IntroductionAndGameStart: React.FC = () => {
           onNext={handleNextQuestion}
         />
       );
-
-    case "feedback":
+    case "feedback1_1":
       return (
         <Feedback1_1
-          onComplete={handleFeedbackComplete}
-          onNavigateToClipGame1_2={handleFeedbackComplete}
+          onComplete={handleFeedback1_1Complete}
+          onNavigateToClipGame1_2={handleFeedback1_1Complete}
         />
       );
-
+    case "feedback1_2":
+      return (
+        <Feedback1_2
+          onComplete={handleFeedback1_2Complete}
+          onNavigateToClipGame1_2={handleFeedback1_2Complete}
+        />
+      );
     case "clipgame":
       return (
         <ClipGame1_2
@@ -222,7 +239,6 @@ const IntroductionAndGameStart: React.FC = () => {
           onNavigateToQuestion={handleClipGameComplete}
         />
       );
-
     case "completed":
       return (
         <div className="flex items-center justify-center h-screen bg-gray-900 text-white">
@@ -252,7 +268,6 @@ const IntroductionAndGameStart: React.FC = () => {
           </div>
         </div>
       );
-
     case "intro":
     default:
       return (
