@@ -157,3 +157,12 @@ migrations/
 # Uploaded files (based on your upload API)
 uploads/
 public/uploads/
+Database-Psychiartist/docker-compose.yml
+Database-Psychiartist/dockerfile
+Database-Psychiartist/mydatabase.sql
+Database-Psychiartist/docker-compose.yml
+Database-Psychiartist/dockerfile
+Database-Psychiartist/mydatabase.sql
+Database-Psychiartist/docker-compose.yml
+Database-Psychiartist/dockerfile
+Database-Psychiartist/mydatabase.sql
