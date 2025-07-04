@@ -27,7 +27,7 @@ jobs:
 
         # Install dependencies and run checks
       - name: Install dependencies
-        run: npm ci
+        run: yarn install --frozen-lockfile
 
         # Run Lint
       - name: Lint code
