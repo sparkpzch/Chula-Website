@@ -12,6 +12,7 @@
     "db:pull": "prisma db pull"
   },
   "dependencies": {
+    "@babel/runtime": "7.27.6",
     "@prisma/client": "^6.10.1",
     "@reduxjs/toolkit": "^2.8.2",
     "html2canvas": "^1.4.1",
@@ -23,8 +24,7 @@
     "react-image": "^4.1.0",
     "react-native-orientation-locker": "^1.7.0",
     "react-redux": "^9.2.0",
-    "react-toastify": "^11.0.5",
-    "@babel/runtime": "^7.26.10"
+    "react-toastify": "^11.0.5"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
