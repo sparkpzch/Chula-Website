@@ -23,7 +23,8 @@
     "react-image": "^4.1.0",
     "react-native-orientation-locker": "^1.7.0",
     "react-redux": "^9.2.0",
-    "react-toastify": "^11.0.5"
+    "react-toastify": "^11.0.5",
+    "@babel/runtime": "^7.26.10"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
