@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [Development/DevSecOps]
   pull_request:
-    branches: [main]
+    branches: [Development/DevSecOps]
 
 jobs:
   build:
