@@ -10,26 +10,43 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # Checkout code
       - name: Checkout code
         uses: actions/checkout@v4
 
+        # CodeQL analysis
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript
+
+        # Perform CodeQL Analysis
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+        # Set up Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
+        # Install dependencies and run checks
       - name: Install dependencies
         run: npm ci
 
+        # Run Lint
       - name: Lint code
         run: npm run lint
 
+        # Run Tests
       - name: Run tests
         run: npm test || echo "No tests found"
 
+        # Security checks
       - name: Audit dependencies
         run: npm audit --audit-level=moderate || echo "Audit warnings"
 
+        # Build project
       - name: Build project
         run: npm run build
 
@@ -37,9 +54,11 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+        # Build Docker image
       - name: Build Docker image
         run: docker build -t myapp:latest .
 
+        # Run Trivy vulnerability scanner
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
         with:
