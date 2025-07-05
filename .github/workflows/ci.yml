@@ -59,9 +59,15 @@ jobs:
         with:
           image-ref: chula-project:latest
           format: table
-          exit-code: 0 # Bypass even if vulnerabilities are found
+          exit-code: 0 # Bypass even if vulnerabilities are found changing this to 1 will fail the job if vulnerabilities are found
           ignore-unfixed: true
           vuln-type: "os,library"
+
+        # Suppress Docker credential warning
+      - name: Suppress Docker credential warning
+        run: |
+          mkdir -p ~/.docker
+          echo '{ "credsStore": "desktop" }' > ~/.docker/config.json
 
       # Log in to Docker Hub
       - name: Log in to Docker Hub
