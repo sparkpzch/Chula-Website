@@ -95,6 +95,7 @@ jobs:
           fail_action: false
           rules_file_name: ".zap-rules.tsv"
           allow_issue_writing: false
+          artifact_name: "zap_scan"
 
       # Push Docker image to Docker Hub (moved to last)
       - name: Push Docker image
