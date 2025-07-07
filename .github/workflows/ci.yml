@@ -66,7 +66,7 @@ jobs:
       - name: Tag Docker image
         run: docker tag chula-project:latest apocalypsed/chula-project:latest
 
-      # SAST: Run CodeQL analysis (disabled until enable code scanning in repo settings)
+      # # TODO: SAST: Run CodeQL analysis (Enable when code scanning is enabled)
       # - name: Initialize CodeQL
       #   uses: github/codeql-action/init@v3
       #   with:
@@ -82,21 +82,21 @@ jobs:
           directory: ./Database-Psychiartist
           quiet: true
 
-      # DAST: Run OWASP ZAP Baseline Scan (against local dev server)
-      - name: Start Next.js app for DAST
-        run: |
-          yarn start &
-          sleep 30
+      # # TODO: DAST: Run OWASP ZAP Baseline Scan (enable when server is ready)
+      # - name: Start Next.js app for DAST
+      #   run: |
+      #     yarn start &
+      #     sleep 30
 
-      - name: Run OWASP ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.12.0
-        with:
-          target: "http://localhost:3000"
-          fail_action: false
-          rules_file_name: ".zap-rules.tsv"
-          allow_issue_writing: false
-          artifact_name: "zap_scan"
+      # - name: Run OWASP ZAP Baseline Scan
+      #   uses: zaproxy/action-baseline@v0.12.0
+      #   with:
+      #     target: "http://localhost:3000"
+      #     fail_action: false
+      #     rules_file_name: ".zap-rules.tsv"
+      #     allow_issue_writing: false
+      #     artifact_name: "zap_scan"
 
-      # Push Docker image to Docker Hub (moved to last)
+      # Push Docker image to Docker Hub
       - name: Push Docker image
         run: docker push apocalypsed/chula-project:latest
