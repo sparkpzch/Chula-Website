@@ -70,18 +70,14 @@ jobs:
       - name: Tag Docker image
         run: docker tag chula-project:latest apocalypsed/chula-project:latest
 
-      # Push Docker image to Docker Hub
-      - name: Push Docker image
-        run: docker push apocalypsed/chula-project:latest
+      # SAST: Run CodeQL analysis (disabled until enable code scanning in repo settings)
+      # - name: Initialize CodeQL
+      #   uses: github/codeql-action/init@v3
+      #   with:
+      #     languages: javascript
 
-      # SAST: Run CodeQL analysis
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: javascript
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+      # - name: Perform CodeQL Analysis
+      #   uses: github/codeql-action/analyze@v3
 
       # IaC: Scan Dockerfile and docker-compose.yml with Checkov
       - name: Run Checkov on Dockerfile and docker-compose.yml
@@ -107,3 +103,7 @@ jobs:
           fail_action: false
           rules_file_name: ".zap-rules.tsv"
           allow_issue_writing: false
+
+      # Push Docker image to Docker Hub (moved to last)
+      - name: Push Docker image
+        run: docker push apocalypsed/chula-project:latest
