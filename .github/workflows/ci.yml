@@ -85,12 +85,8 @@ jobs:
       # DAST: Run OWASP ZAP Baseline Scan (against local dev server)
       - name: Start Next.js app for DAST
         run: |
-          yarn install --frozen-lockfile
-          yarn build
           yarn start &
           sleep 30
-        env:
-          NODE_ENV: production
 
       - name: Run OWASP ZAP Baseline Scan
         uses: zaproxy/action-baseline@v0.12.0
