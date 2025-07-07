@@ -31,19 +31,19 @@ jobs:
 
         # Run Lint
       - name: Lint code
-        run: npm run lint
+        run: yarn lint
 
         # Run Tests
       - name: Run tests
-        run: npm test || echo "No tests found"
+        run: yarn test || echo "No tests found"
 
         # Security checks
       - name: Audit dependencies
-        run: npm audit --audit-level=moderate || echo "Audit warnings"
+        run: yarn audit --audit-level=moderate || echo "Audit warnings"
 
         # Build project
       - name: Build project
-        run: npm run build
+        run: yarn build
 
       # Docker build and scan
       - name: Set up Docker Buildx

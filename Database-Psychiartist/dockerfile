@@ -1,4 +1,4 @@
-FROM php:apache
+FROM php:8.3-apache
 
 # Install mysqli extension
 RUN docker-php-ext-install mysqli
@@ -6,3 +6,11 @@ RUN docker-php-ext-install mysqli
 COPY . /var/www/html
 
 RUN chmod -R 755 /var/www/html
+
+# Add a non-root user and switch to it
+RUN useradd -m appuser && chown -R appuser /var/www/html
+USER appuser
+
+# Add a HEALTHCHECK instruction
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost/ || exit 1
