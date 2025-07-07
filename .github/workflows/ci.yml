@@ -23,7 +23,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 23
 
         # Install dependencies and run checks
       - name: Install dependencies
@@ -33,10 +33,6 @@ jobs:
       - name: Lint code
         run: yarn lint
 
-        # Run Tests
-      - name: Run tests
-        run: yarn test || echo "No tests found"
-
         # Security checks
       - name: Audit dependencies
         run: yarn audit --audit-level=moderate || echo "Audit warnings"
@@ -44,6 +40,10 @@ jobs:
         # Build project
       - name: Build project
         run: yarn build
+
+      # Run tests
+      - name: Run tests
+        run: yarn test
 
       # Docker build and scan
       - name: Set up Docker Buildx
