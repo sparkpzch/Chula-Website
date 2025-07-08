@@ -12,6 +12,7 @@
     "db:pull": "prisma db pull"
   },
   "dependencies": {
+    "@babel/runtime": "^7.27.6",
     "@prisma/client": "^6.10.1",
     "@reduxjs/toolkit": "^2.8.2",
     "html2canvas": "^1.4.1",
@@ -27,14 +28,15 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/postcss": "^4.1.11",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "autoprefixer": "^10.4.21",
     "eslint": "^9",
     "eslint-config-next": "15.3.4",
     "prisma": "^6.10.1",
-    "tailwindcss": "^4",
+    "tailwindcss": "^4.1.11",
     "typescript": "^5"
   }
 }
