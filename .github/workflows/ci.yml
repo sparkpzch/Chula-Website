@@ -7,9 +7,9 @@ permissions:
 
 on:
   push:
-    branches: [Development/DevSecOps]
+    branches: [main]
   pull_request:
-    branches: [Development/DevSecOps]
+    branches: [main]
 
 jobs:
   build:
