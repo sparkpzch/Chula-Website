@@ -7,7 +7,6 @@ frontend:
         - . ~/.nvm/nvm.sh && nvm use 20
         - yarn install --frozen-lockfile || yarn install
         - npx prisma generate || true
-  environment:
     build:
       commands:
         - yarn db:generate || true
