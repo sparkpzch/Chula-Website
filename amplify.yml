@@ -8,8 +8,6 @@ frontend:
         - yarn install --frozen-lockfile || yarn install
         - npx prisma generate || true
   environment:
-    variables:
-      DATABASE_URL: "mysql://admin:pass12344@mydatabase.cpia4s4y2z7h.ap-southeast-1.rds.amazonaws.com:3306/mydatabase"
     build:
       commands:
         - yarn db:generate || true

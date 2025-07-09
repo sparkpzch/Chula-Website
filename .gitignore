@@ -172,3 +172,4 @@ public/picture/MockUpCert.png
 .amplify
 amplify_outputs*
 amplifyconfiguration*
+Database-Psychiartist/docker-compose.phpmyadmin.yml
