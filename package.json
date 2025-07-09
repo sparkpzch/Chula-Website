@@ -15,6 +15,7 @@
     "@babel/runtime": "^7.27.6",
     "@prisma/client": "^6.10.1",
     "@reduxjs/toolkit": "^2.8.2",
+    "aws-amplify": "^6.15.3",
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.1",
     "mysql2": "^3.14.1",
@@ -27,16 +28,22 @@
     "react-toastify": "^11.0.5"
   },
   "devDependencies": {
+    "@aws-amplify/backend": "^1.16.1",
+    "@aws-amplify/backend-cli": "^1.8.0",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4.1.11",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.21",
+    "aws-cdk-lib": "^2.189.1",
+    "constructs": "^10.4.2",
+    "esbuild": "^0.25.6",
     "eslint": "^9",
     "eslint-config-next": "15.3.4",
     "prisma": "^6.10.1",
     "tailwindcss": "^4.1.11",
-    "typescript": "^5"
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
   }
 }
