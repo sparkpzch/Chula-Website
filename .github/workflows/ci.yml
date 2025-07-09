@@ -49,15 +49,15 @@ jobs:
       - name: Build Docker image
         run: docker build -f Database-Psychiartist/dockerfile -t chula-project:latest .
 
-        # Run Trivy vulnerability scanner
-      - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: chula-project:latest
-          format: table
-          exit-code: 0 # Bypass even if vulnerabilities are found changing this to 1 will fail the job if vulnerabilities are found
-          ignore-unfixed: true
-          vuln-type: "os,library"
+      #   # Run Trivy vulnerability scanner
+      # - name: Run Trivy vulnerability scanner
+      #   uses: aquasecurity/trivy-action@master
+      #   with:
+      #     image-ref: chula-project:latest
+      #     format: table
+      #     exit-code: 0 # Bypass even if vulnerabilities are found changing this to 1 will fail the job if vulnerabilities are found
+      #     ignore-unfixed: true
+      #     vuln-type: "os,library"
 
       # Log in to Docker Hub
       - name: Log in to Docker Hub
