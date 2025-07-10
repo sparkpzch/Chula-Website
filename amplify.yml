@@ -1,0 +1,36 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - echo "Installing dependencies..."
+        - npm ci
+        - echo "Generating Prisma client..."
+        - npx prisma generate
+        - echo "Checking database connection..."
+        - npx prisma db pull --print
+    build:
+      commands:
+        - echo "Pushing database schema..."
+        - npx prisma db push --accept-data-loss
+        - echo "Building Next.js application..."
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - "**/*"
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*
+  environment:
+    variables:
+      # Enable serverless functions
+      NEXT_PUBLIC_AMPLIFY_SSR: "true"
+      # Node.js version
+      NODE_VERSION: "18"
+      # Build optimization
+      NEXT_BUILD_CACHE: "true"
+      # Prisma configuration
+      PRISMA_CLI_BINARY_TARGETS: "native,rhel-openssl-1.0.x"
+      PRISMA_GENERATE_SKIP_DOWNLOAD: "true"
