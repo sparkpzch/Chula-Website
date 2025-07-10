@@ -3,28 +3,11 @@ frontend:
   phases:
     preBuild:
       commands:
-        - echo "Setting Node.js version to 20..."
-        - export NVM_DIR="$HOME/.nvm"
-        - '[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"'
-        - nvm install 20.18.0
-        - nvm use 20.18.0
-        - nvm alias default 20.18.0
-        - echo "Verifying Node.js version..."
-        - node --version
-        - npm --version
-        - echo "Node.js version must be 20 or higher for this project"
-        - echo "Installing dependencies..."
+        - nvm install 20
+        - nvm use 20
         - yarn install --frozen-lockfile
-        - echo "Setting up environment..."
-        - export NODE_ENV=production
-        - export PRISMA_CLI_BINARY_TARGETS=native,rhel-openssl-1.0.x
-        - echo "Checking database connection..."
-        - yarn prisma db pull --print
     build:
       commands:
-        - echo "Pushing database schema..."
-        - yarn prisma db push --accept-data-loss
-        - echo "Building Next.js application (includes Prisma generate)..."
         - yarn build
   artifacts:
     baseDirectory: .next
@@ -34,19 +17,3 @@ frontend:
     paths:
       - node_modules/**/*
       - .next/cache/**/*
-      - .prisma/**/*
-      - .yarn/cache/**/*
-  environment:
-    variables:
-      # Node.js version - force version 20
-      NODE_VERSION: "20.18.0"
-      NODE_OPTIONS: "--max-old-space-size=8192"
-      # Environment
-      NODE_ENV: production
-      # Build optimization
-      NEXT_BUILD_CACHE: "true"
-      # Prisma configuration
-      PRISMA_CLI_BINARY_TARGETS: "native,rhel-openssl-1.0.x"
-      PRISMA_GENERATE_SKIP_DOWNLOAD: "true"
-      # Database configuration
-      PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK: "1"
