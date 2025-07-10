@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, studentId, firstName, lastName, profileImageUrl } =
-      await request.json();
+    const {
+      email,
+      studentId,
+      firstName,
+      lastName,
+      profileImageUrl,
+    } = await request.json();
 
     // Validation - Do ALL validation before touching the database
     if (!email || !studentId || !firstName || !lastName) {
@@ -104,7 +107,7 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (error: unknown) {
+  } catch (error) {
     console.error("Database error:", error);
 
     // Handle any remaining Prisma errors (race conditions, etc.)
@@ -186,7 +189,7 @@ export async function PATCH(request: NextRequest) {
       message: "Score updated successfully",
       user: updatedUser,
     });
-  } catch (error: unknown) {
+  } catch (error) {
     console.error("Error updating score:", error);
 
     if (
