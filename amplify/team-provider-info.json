@@ -1,0 +1,26 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-chulawebsite-dev-38f38-authRole",
+      "UnauthRoleArn": "arn:aws:iam::968380154095:role/amplify-chulawebsite-dev-38f38-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::968380154095:role/amplify-chulawebsite-dev-38f38-authRole",
+      "Region": "ap-southeast-1",
+      "DeploymentBucketName": "amplify-chulawebsite-dev-38f38-deployment",
+      "UnauthRoleName": "amplify-chulawebsite-dev-38f38-unauthRole",
+      "StackName": "amplify-chulawebsite-dev-38f38",
+      "StackId": "arn:aws:cloudformation:ap-southeast-1:968380154095:stack/amplify-chulawebsite-dev-38f38/1e8ac2d0-5da6-11f0-82b6-02ad3184b9f9",
+      "AmplifyAppId": "d20v4azkkaxd3f"
+    },
+    "categories": {
+      "function": {
+        "ChulaLambdaFunc": {
+          "deploymentBucketName": "amplify-chulawebsite-dev-38f38-deployment",
+          "s3Key": "amplify-builds/ChulaLambdaFunc-46436d6f506859456953-build.zip"
+        }
+      },
+      "api": {
+        "chulaApi": {}
+      }
+    }
+  }
+}
