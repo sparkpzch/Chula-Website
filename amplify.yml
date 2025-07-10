@@ -8,6 +8,8 @@ frontend:
         - yarn install --frozen-lockfile
     build:
       commands:
+        - DATABASE_URL=${DATABASE_URL}
+        - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
         - yarn prisma generate
         - yarn build
   artifacts:
