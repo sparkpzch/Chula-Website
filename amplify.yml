@@ -6,10 +6,8 @@ frontend:
         - nvm install 20
         - nvm use 20
         - yarn install --frozen-lockfile
-        - yarn prisma db pull --print
     build:
       commands:
-        - yarn prisma db push --accept-data-loss
         - yarn build
   artifacts:
     baseDirectory: .next
