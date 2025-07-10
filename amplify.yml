@@ -3,6 +3,16 @@ frontend:
   phases:
     preBuild:
       commands:
+        - echo "Setting Node.js version to 20..."
+        - export NVM_DIR="$HOME/.nvm"
+        - '[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"'
+        - nvm install 20.18.0
+        - nvm use 20.18.0
+        - nvm alias default 20.18.0
+        - echo "Verifying Node.js version..."
+        - node --version
+        - npm --version
+        - echo "Node.js version must be 20 or higher for this project"
         - echo "Installing dependencies..."
         - yarn install --frozen-lockfile
         - echo "Setting up environment..."
@@ -28,8 +38,9 @@ frontend:
       - .yarn/cache/**/*
   environment:
     variables:
-      # Node.js version
-      NODE_VERSION: "20"
+      # Node.js version - force version 20
+      NODE_VERSION: "20.18.0"
+      NODE_OPTIONS: "--max-old-space-size=8192"
       # Environment
       NODE_ENV: production
       # Build optimization
