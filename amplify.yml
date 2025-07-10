@@ -4,20 +4,18 @@ frontend:
     preBuild:
       commands:
         - echo "Installing dependencies..."
-        - npm ci
+        - yarn install --frozen-lockfile
         - echo "Setting up environment..."
         - export NODE_ENV=production
         - export PRISMA_CLI_BINARY_TARGETS=native,rhel-openssl-1.0.x
-        - echo "Generating Prisma client..."
-        - npx prisma generate
         - echo "Checking database connection..."
-        - npx prisma db pull --print
+        - yarn prisma db pull --print
     build:
       commands:
         - echo "Pushing database schema..."
-        - npx prisma db push --accept-data-loss
-        - echo "Building Next.js application..."
-        - npm run build
+        - yarn prisma db push --accept-data-loss
+        - echo "Building Next.js application (includes Prisma generate)..."
+        - yarn build
   artifacts:
     baseDirectory: .next
     files:
@@ -27,10 +25,11 @@ frontend:
       - node_modules/**/*
       - .next/cache/**/*
       - .prisma/**/*
+      - .yarn/cache/**/*
   environment:
     variables:
       # Node.js version
-      NODE_VERSION: "18"
+      NODE_VERSION: "20"
       # Environment
       NODE_ENV: production
       # Build optimization

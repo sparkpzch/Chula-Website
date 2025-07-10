@@ -182,7 +182,26 @@ When you update your Prisma schema:
 
 ### Common Issues
 
-1. **IAM Role Error: "Unable to assume specified IAM Role"**
+1. **Package Manager Error: "npm ci command can only install with existing package-lock.json"**
+
+   **Solution:**
+
+   - If your project uses Yarn (has `yarn.lock`), update `amplify.yml` to use `yarn install --frozen-lockfile`
+   - If your project uses npm (has `package-lock.json`), use `npm ci`
+   - Never mix package managers - stick with one
+   - Example for Yarn projects:
+     ```yaml
+     preBuild:
+       commands:
+         - yarn install --frozen-lockfile
+         - yarn prisma db pull --print
+     build:
+       commands:
+         - yarn prisma db push --accept-data-loss
+         - yarn build
+     ```
+
+2. **IAM Role Error: "Unable to assume specified IAM Role"**
 
    **Solution:**
 
@@ -191,27 +210,27 @@ When you update your Prisma schema:
    - Ensure the role has correct trust relationship with amplify.amazonaws.com
    - Verify the role has necessary permissions (see IAM Role Configuration section)
 
-2. **Database Connection Failed**
+3. **Database Connection Failed**
 
    - Verify `DATABASE_URL` format: `mysql://username:password@host:port/database`
    - Check database server status and accessibility
    - Verify security group/firewall rules allow connections on port 3306
    - Test connection locally first
 
-3. **Prisma Client Generation Failed**
+4. **Prisma Client Generation Failed**
 
    - Ensure `@prisma/client` is in package.json dependencies
    - Check Prisma schema syntax with `npx prisma validate`
    - Verify `PRISMA_CLI_BINARY_TARGETS` environment variable is set
 
-4. **Build Timeout**
+5. **Build Timeout**
 
    - Database operations might be slow
    - Check MySQL server performance
    - Consider using connection pooling
    - Verify network latency between Amplify and database
 
-5. **Environment Variables Not Set**
+6. **Environment Variables Not Set**
 
    - Check AWS Amplify Console > App Settings > Environment Variables
    - Ensure `DATABASE_URL` is correctly configured
