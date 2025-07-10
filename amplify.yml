@@ -8,6 +8,7 @@ frontend:
         - yarn install --frozen-lockfile
     build:
       commands:
+        - yarn prisma generate
         - yarn build
   artifacts:
     baseDirectory: .next
