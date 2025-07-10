@@ -73,6 +73,66 @@ Ensure your MySQL database allows connections from AWS Amplify:
 1. Configure firewall to allow AWS IP ranges
 2. Ensure MySQL user has proper permissions
 
+### 5. IAM Role Configuration
+
+**If you encounter "Unable to assume specified IAM Role" error, follow these steps:**
+
+#### Option 1: Use Amplify's Default Service Role
+
+1. Go to AWS Amplify Console
+2. Navigate to **App Settings > General**
+3. Under **Service Role**, select **Create new role**
+4. This will create a default service role with necessary permissions
+
+#### Option 2: Create Custom IAM Role
+
+1. Go to [IAM Console](https://console.aws.amazon.com/iam/)
+2. Click **Roles** > **Create role**
+3. Choose **AWS Service** > **Amplify**
+4. Attach the following policies:
+   - `AmplifyBackendDeployFullAccess`
+   - `AWSLambdaExecute` (if using API routes)
+   - `AmazonRDSEnhancedMonitoringRole` (if using RDS)
+
+#### Option 3: Fix Trust Relationship
+
+If using an existing role, update the trust policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "amplify.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+```
+
+**Required Permissions for Custom Role:**
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "amplify:*"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
 ## Deployment Process
 
 ### Automatic Deployment
@@ -122,20 +182,40 @@ When you update your Prisma schema:
 
 ### Common Issues
 
-1. **Database Connection Failed**
+1. **IAM Role Error: "Unable to assume specified IAM Role"**
 
-   - Verify `DATABASE_URL` format
-   - Check database server status
-   - Verify security group/firewall rules
+   **Solution:**
 
-2. **Prisma Client Generation Failed**
+   - Go to AWS Amplify Console > App Settings > General
+   - Under Service Role, click "Create new role" or select existing role
+   - Ensure the role has correct trust relationship with amplify.amazonaws.com
+   - Verify the role has necessary permissions (see IAM Role Configuration section)
 
-   - Ensure `@prisma/client` is in dependencies
-   - Check Prisma schema syntax
+2. **Database Connection Failed**
 
-3. **Build Timeout**
+   - Verify `DATABASE_URL` format: `mysql://username:password@host:port/database`
+   - Check database server status and accessibility
+   - Verify security group/firewall rules allow connections on port 3306
+   - Test connection locally first
+
+3. **Prisma Client Generation Failed**
+
+   - Ensure `@prisma/client` is in package.json dependencies
+   - Check Prisma schema syntax with `npx prisma validate`
+   - Verify `PRISMA_CLI_BINARY_TARGETS` environment variable is set
+
+4. **Build Timeout**
+
    - Database operations might be slow
    - Check MySQL server performance
+   - Consider using connection pooling
+   - Verify network latency between Amplify and database
+
+5. **Environment Variables Not Set**
+
+   - Check AWS Amplify Console > App Settings > Environment Variables
+   - Ensure `DATABASE_URL` is correctly configured
+   - Verify `NODE_ENV=production` is set
 
 ### Health Check
 
