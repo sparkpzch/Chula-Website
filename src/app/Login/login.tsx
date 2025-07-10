@@ -45,9 +45,7 @@ export default function Login() {
   useEffect(() => {
     const fetchTopUsers = async () => {
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/users`
-        );
+        const response = await fetch("/api/users");
         if (response.ok) {
           const users = await response.json();
           // Sort by score descending and take top 10
