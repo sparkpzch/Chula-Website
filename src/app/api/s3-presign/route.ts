@@ -10,11 +10,11 @@ const s3 = new S3Client({
     secretAccessKey: process.env.SECRET_ACCESS_KEY!,
   },
 });
-const BUCKET = process.env.S3_BUCKET_NAME;
-
+let BUCKET = process.env.S3_BUCKET_NAME;
 if (!BUCKET) {
-  console.error(
-    "[s3-presign] S3_BUCKET_NAME is undefined. Check your environment variables."
+  BUCKET = "stinsgprofile";
+  console.warn(
+    "[s3-presign] S3_BUCKET_NAME not found. Defaulting to 'stinsgprofile'."
   );
 }
 
