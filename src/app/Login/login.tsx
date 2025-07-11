@@ -22,7 +22,8 @@ interface User {
 export default function Login() {
   const dispatch = useAppDispatch();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null); // S3 URL after login
   const [formData, setFormData] = useState({
     email: "",
     studentId: "",
@@ -66,46 +67,16 @@ export default function Login() {
     fetchTopUsers();
   }, []);
 
-  const handleImageChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  // Only show preview, do not upload yet
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
-    // Show preview immediately
+    setSelectedFile(file);
     const reader = new FileReader();
     reader.onload = (e) => {
       setSelectedImage(e.target?.result as string);
     };
     reader.readAsDataURL(file);
-
-    // Upload file to server
-    setIsUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setUploadedImageUrl(data.url);
-        toast.success("Profile picture uploaded successfully!");
-      } else {
-        toast.error(data.error || "Failed to upload image");
-        setSelectedImage(null);
-      }
-    } catch (error) {
-      console.error("Error uploading image:", error);
-      toast.error("Failed to upload image");
-      setSelectedImage(null);
-    } finally {
-      setIsUploading(false);
-    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -162,32 +133,40 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
+    if (!validateForm()) return;
     setIsSubmitting(true);
-
+    let s3ImageUrl: string | null = null;
     try {
+      // 1. Upload to S3 if file selected
+      if (selectedFile) {
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        const uploadRes = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const uploadData = await uploadRes.json();
+        if (uploadRes.ok && uploadData.url) {
+          s3ImageUrl = uploadData.url;
+        } else {
+          toast.error(uploadData.error || "Failed to upload image");
+          setIsUploading(false);
+          setIsSubmitting(false);
+          return;
+        }
+        setIsUploading(false);
+      }
+      // 2. Register user with S3 image url
       const response = await fetch("/api/users", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          profileImageUrl: uploadedImageUrl,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, profileImageUrl: s3ImageUrl }),
       });
-
       const data = await response.json();
-
       if (response.ok) {
         // Reset score to 0 for new login
         localStorage.setItem("userScore", "0");
-
-        // Save user data to Redux store and localStorage (including email)
         dispatch(
           setUser({
             firstName: formData.firstName,
@@ -195,31 +174,40 @@ export default function Login() {
             email: formData.email,
           })
         );
-
-        setFormData({
-          email: "",
-          studentId: "",
-          firstName: "",
-          lastName: "",
-        });
+        setFormData({ email: "", studentId: "", firstName: "", lastName: "" });
         setSelectedImage(null);
-        setUploadedImageUrl(null);
-
+        setSelectedFile(null);
+        // setUploadedImageUrl(s3ImageUrl);
         // Reset file input
         const fileInput = document.querySelector(
           'input[type="file"]'
         ) as HTMLInputElement;
-        if (fileInput) {
-          fileInput.value = "";
+        if (fileInput) fileInput.value = "";
+        // 3. Check if user is in top 10, if not, delete S3 image
+        let keepImage = false;
+        try {
+          const usersRes = await fetch("/api/users");
+          if (usersRes.ok) {
+            const users = await usersRes.json();
+            const sorted = users
+              .sort((a: User, b: User) => b.score - a.score)
+              .slice(0, 10);
+            keepImage = sorted.some((u: User) => u.email === formData.email);
+          }
+        } catch {}
+        if (!keepImage && s3ImageUrl) {
+          // Call delete API
+          await fetch("/api/upload", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: s3ImageUrl }),
+          });
         }
-
-        // Navigate to mapping component after successful submission
         setTimeout(() => {
           toast.success("ลงชื่อเข้าใช้สำเร็จ!");
           setShowMapping(true);
         }, 500);
       } else {
-        // Show specific error message from server
         if (data.error) {
           switch (data.error) {
             case "Email already exists":
@@ -264,10 +252,26 @@ export default function Login() {
         } else {
           toast.error("ลงชื่อเข้าใช้ไม่สำเร็จ กรุณาลองอีกครั้ง...");
         }
+        // If registration failed, delete uploaded image
+        if (s3ImageUrl) {
+          await fetch("/api/upload", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: s3ImageUrl }),
+          });
+        }
       }
     } catch (error) {
       console.error("Error submitting form:", error);
       toast.error("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง");
+      // If error, delete uploaded image
+      if (s3ImageUrl) {
+        await fetch("/api/upload", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: s3ImageUrl }),
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
