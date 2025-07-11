@@ -4,17 +4,17 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { v4 as uuidv4 } from "uuid";
 
 const s3 = new S3Client({
-  region: process.env.AWS_REGION,
+  region: process.env.REGION,
   credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+    accessKeyId: process.env.ACCESS_KEY_ID!,
+    secretAccessKey: process.env.SECRET_ACCESS_KEY!,
   },
 });
-const BUCKET = process.env.AWS_S3_BUCKET_NAME;
+const BUCKET = process.env.S3_BUCKET_NAME;
 
 if (!BUCKET) {
   console.error(
-    "[s3-presign] AWS_S3_BUCKET_NAME is undefined. Check your environment variables."
+    "[s3-presign] S3_BUCKET_NAME is undefined. Check your environment variables."
   );
 }
 
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     const key = `profiles/${uuidv4()}.${ext}`;
     if (!BUCKET) {
       return NextResponse.json(
-        { error: "Server misconfiguration: AWS_S3_BUCKET_NAME is missing." },
+        { error: "Server misconfiguration: S3_BUCKET_NAME is missing." },
         { status: 500 }
       );
     }
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
       ACL: "public-read",
     });
     const url = await getSignedUrl(s3, command, { expiresIn: 60 });
-    const publicUrl = `https://${BUCKET}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`;
+    const publicUrl = `https://${BUCKET}.s3.${process.env.REGION}.amazonaws.com/${key}`;
     return NextResponse.json({ url, key, publicUrl });
   } catch (error) {
     console.error("Error generating presigned url:", error);
