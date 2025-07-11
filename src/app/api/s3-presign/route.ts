@@ -10,7 +10,13 @@ const s3 = new S3Client({
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
   },
 });
-const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
+const BUCKET = process.env.AWS_S3_BUCKET_NAME;
+
+if (!BUCKET) {
+  console.error(
+    "[s3-presign] AWS_S3_BUCKET_NAME is undefined. Check your environment variables."
+  );
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,6 +26,12 @@ export async function POST(request: NextRequest) {
     }
     const ext = fileType.split("/").pop();
     const key = `profiles/${uuidv4()}.${ext}`;
+    if (!BUCKET) {
+      return NextResponse.json(
+        { error: "Server misconfiguration: AWS_S3_BUCKET_NAME is missing." },
+        { status: 500 }
+      );
+    }
     const command = new PutObjectCommand({
       Bucket: BUCKET,
       Key: key,
