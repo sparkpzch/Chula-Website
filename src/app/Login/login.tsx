@@ -158,7 +158,6 @@ export default function Login() {
           method: "PUT",
           headers: {
             "Content-Type": selectedFile.type,
-            "x-amz-acl": "public-read",
           },
           body: selectedFile,
         });

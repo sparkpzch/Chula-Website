@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
       Bucket: BUCKET,
       Key: key,
       ContentType: fileType,
+      ACL: "public-read",
     });
     const url = await getSignedUrl(s3, command, { expiresIn: 60 });
     const publicUrl = `https://${BUCKET}.s3.${process.env.REGION}.amazonaws.com/${key}`;
