@@ -137,24 +137,35 @@ export default function Login() {
     setIsSubmitting(true);
     let s3ImageUrl: string | null = null;
     try {
-      // 1. Upload to S3 if file selected
+      // 1. Upload to S3 using presigned URL if file selected
       if (selectedFile) {
         setIsUploading(true);
-        const formData = new FormData();
-        formData.append("file", selectedFile);
-        const uploadRes = await fetch("/api/upload", {
+        // 1.1 Get presigned URL
+        const presignRes = await fetch("/api/s3-presign", {
           method: "POST",
-          body: formData,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileType: selectedFile.type }),
         });
-        const uploadData = await uploadRes.json();
-        if (uploadRes.ok && uploadData.url) {
-          s3ImageUrl = uploadData.url;
-        } else {
-          toast.error(uploadData.error || "Failed to upload image");
+        const presignData = await presignRes.json();
+        if (!presignRes.ok || !presignData.url || !presignData.publicUrl) {
+          toast.error(presignData.error || "Failed to get S3 upload URL");
           setIsUploading(false);
           setIsSubmitting(false);
           return;
         }
+        // 1.2 Upload file directly to S3
+        const s3Upload = await fetch(presignData.url, {
+          method: "PUT",
+          headers: { "Content-Type": selectedFile.type },
+          body: selectedFile,
+        });
+        if (!s3Upload.ok) {
+          toast.error("Failed to upload image to S3");
+          setIsUploading(false);
+          setIsSubmitting(false);
+          return;
+        }
+        s3ImageUrl = presignData.publicUrl;
         setIsUploading(false);
       }
       // 2. Register user with S3 image url
@@ -196,9 +207,9 @@ export default function Login() {
           }
         } catch {}
         if (!keepImage && s3ImageUrl) {
-          // Call delete API
-          await fetch("/api/upload", {
-            method: "DELETE",
+          // Call new S3 delete API
+          await fetch("/api/s3-delete", {
+            method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ url: s3ImageUrl }),
           });
@@ -254,8 +265,8 @@ export default function Login() {
         }
         // If registration failed, delete uploaded image
         if (s3ImageUrl) {
-          await fetch("/api/upload", {
-            method: "DELETE",
+          await fetch("/api/s3-delete", {
+            method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ url: s3ImageUrl }),
           });
@@ -266,8 +277,8 @@ export default function Login() {
       toast.error("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง");
       // If error, delete uploaded image
       if (s3ImageUrl) {
-        await fetch("/api/upload", {
-          method: "DELETE",
+        await fetch("/api/s3-delete", {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: s3ImageUrl }),
         });
