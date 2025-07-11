@@ -22,7 +22,8 @@ interface User {
 export default function Login() {
   const dispatch = useAppDispatch();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     email: "",
     studentId: "",
@@ -66,46 +67,16 @@ export default function Login() {
     fetchTopUsers();
   }, []);
 
-  const handleImageChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
+    setSelectedFile(file);
     // Show preview immediately
     const reader = new FileReader();
     reader.onload = (e) => {
       setSelectedImage(e.target?.result as string);
     };
     reader.readAsDataURL(file);
-
-    // Upload file to server
-    setIsUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setUploadedImageUrl(data.url);
-        toast.success("Profile picture uploaded successfully!");
-      } else {
-        toast.error(data.error || "Failed to upload image");
-        setSelectedImage(null);
-      }
-    } catch (error) {
-      console.error("Error uploading image:", error);
-      toast.error("Failed to upload image");
-      setSelectedImage(null);
-    } finally {
-      setIsUploading(false);
-    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -168,8 +139,37 @@ export default function Login() {
     }
 
     setIsSubmitting(true);
-
+    let imageUrl = null;
     try {
+      if (selectedFile) {
+        setIsUploading(true);
+        // 1. Get presigned URL
+        const presignRes = await fetch("/api/s3-presign", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileType: selectedFile.type }),
+        });
+        const presignData = await presignRes.json();
+        if (!presignRes.ok) {
+          throw new Error(presignData.error || "Failed to get presigned URL");
+        }
+        // 2. Upload to S3
+        const uploadRes = await fetch(presignData.url, {
+          method: "PUT",
+          headers: {
+            "Content-Type": selectedFile.type,
+            "x-amz-acl": "public-read",
+          },
+          body: selectedFile,
+        });
+        if (!uploadRes.ok) {
+          throw new Error("Failed to upload image to S3");
+        }
+        imageUrl = presignData.publicUrl;
+        // setUploadedImageUrl(imageUrl); // No longer needed
+      }
+
+      // 3. Submit user data
       const response = await fetch("/api/users", {
         method: "POST",
         headers: {
@@ -177,17 +177,14 @@ export default function Login() {
         },
         body: JSON.stringify({
           ...formData,
-          profileImageUrl: uploadedImageUrl,
+          profileImageUrl: imageUrl,
         }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        // Reset score to 0 for new login
         localStorage.setItem("userScore", "0");
-
-        // Save user data to Redux store and localStorage (including email)
         dispatch(
           setUser({
             firstName: formData.firstName,
@@ -195,7 +192,6 @@ export default function Login() {
             email: formData.email,
           })
         );
-
         setFormData({
           email: "",
           studentId: "",
@@ -203,23 +199,17 @@ export default function Login() {
           lastName: "",
         });
         setSelectedImage(null);
-        setUploadedImageUrl(null);
-
-        // Reset file input
+        setSelectedFile(null);
+        // setUploadedImageUrl(null); // No longer needed
         const fileInput = document.querySelector(
           'input[type="file"]'
         ) as HTMLInputElement;
-        if (fileInput) {
-          fileInput.value = "";
-        }
-
-        // Navigate to mapping component after successful submission
+        if (fileInput) fileInput.value = "";
         setTimeout(() => {
           toast.success("ลงชื่อเข้าใช้สำเร็จ!");
           setShowMapping(true);
         }, 500);
       } else {
-        // Show specific error message from server
         if (data.error) {
           switch (data.error) {
             case "Email already exists":
@@ -267,9 +257,14 @@ export default function Login() {
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      toast.error("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง");
+      const errMsg =
+        error instanceof Error && error.message
+          ? error.message
+          : "เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง";
+      toast.error(errMsg);
     } finally {
       setIsSubmitting(false);
+      setIsUploading(false);
     }
   };
 
