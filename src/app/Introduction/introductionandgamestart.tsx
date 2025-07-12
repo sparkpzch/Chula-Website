@@ -451,7 +451,13 @@ const IntroductionAndGameStart: React.FC = () => {
         />
       );
     case "completed":
-      // Certificate download UI
+      // Certificate download UI and Play Game 2 button
+      // Get userScore from localStorage (safe for SSR)
+      let userScore = 0;
+      if (typeof window !== "undefined") {
+        userScore = parseInt(localStorage.getItem("userScore") || "0");
+      }
+      const canPlayGame2 = userScore >= 10;
       return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-white">
           {/* Google Fonts import for Noto Sans Thai */}
@@ -477,6 +483,26 @@ const IntroductionAndGameStart: React.FC = () => {
             >
               คลิกที่นี่เพื่อดาวน์โหลดใบประกาศนียบัตร PDF
             </a>
+          )}
+          {/* Play Game 2 Button */}
+          <button
+            onClick={() => {
+              if (canPlayGame2)
+                window.location.href = "/flowgame2/introductiontogame2";
+            }}
+            disabled={!canPlayGame2}
+            className={`px-6 py-3 rounded-lg shadow-lg transition mb-4 mt-6 font-bold text-white ${
+              canPlayGame2
+                ? "bg-blue-600 hover:bg-blue-700"
+                : "bg-gray-400 cursor-not-allowed"
+            }`}
+          >
+            Play Game 2
+          </button>
+          {!canPlayGame2 && (
+            <div className="text-red-600 font-semibold mt-1">
+              คุณต้องได้คะแนนอย่างน้อย 10 คะแนนเพื่อเล่นเกมถัดไป
+            </div>
           )}
           <div className="mt-8 relative">
             <img
