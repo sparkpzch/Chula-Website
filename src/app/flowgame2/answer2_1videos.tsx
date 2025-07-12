@@ -32,8 +32,6 @@ interface VideoGridPageProps {
   canScore?: boolean;
 }
 
-import { useAppSelector } from "../store/hooks";
-
 const VideoGridPage: React.FC<VideoGridPageProps> = ({
   onVideoChoice,
   canScore = true,
@@ -49,7 +47,6 @@ const VideoGridPage: React.FC<VideoGridPageProps> = ({
     }
     return 0;
   });
-  const { email } = useAppSelector((state) => state.user);
 
   useEffect(() => {
     if (!showFBGame2_1_V2 && !showFBGame2_1_V3) {
@@ -66,20 +63,6 @@ const VideoGridPage: React.FC<VideoGridPageProps> = ({
 
   // Show overlay if not portrait on mobile, but do not block hooks or rest of page
   const showPortraitOverlay = isMobile && !isPortrait;
-
-  // Save score to database
-  const saveScoreToDatabase = async (score: number) => {
-    if (!email) return;
-    try {
-      await fetch("/api/users", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, score }),
-      });
-    } catch (error) {
-      console.error("Failed to save score to database", error);
-    }
-  };
 
   const handleVideoClick = async (videoIndex: number) => {
     const selected = videoChoices[videoIndex];
@@ -100,8 +83,7 @@ const VideoGridPage: React.FC<VideoGridPageProps> = ({
       updatedScore = updatedScore + selected.score;
       localStorage.setItem("userScore", String(updatedScore));
       setCurrentScore(updatedScore);
-      // Save to database
-      await saveScoreToDatabase(updatedScore);
+      // No database update
     } else {
       // If wrong answer (video 2 or 3), subtract 5 score and set retry flag
       if ((videoIndex === 1 || videoIndex === 2) && !isRetry) {
@@ -109,8 +91,7 @@ const VideoGridPage: React.FC<VideoGridPageProps> = ({
         localStorage.setItem("userScore", String(updatedScore));
         setIsRetry(true);
         setCurrentScore(updatedScore);
-        // Optionally, you can also update DB for penalty if needed
-        // await saveScoreToDatabase(updatedScore);
+        // No database update
       }
     }
     // If video 2 (index 1), show FBGame2_1_V2; if video 3 (index 2), show FBGame2_1_V3
