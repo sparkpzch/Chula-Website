@@ -4,6 +4,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import IntroductionToGame2 from "../flowgame2/introductiontogame2";
 // For certificate PDF generation
 // These will be dynamically imported when needed
 import VideoControls from "../components/VideoControls";
@@ -57,6 +58,7 @@ const IntroductionAndGameStart: React.FC = () => {
   const { firstName, lastName } = useAppSelector((state) => state.user);
   const [isGeneratingCert, setIsGeneratingCert] = useState(false);
   const [certUrl, setCertUrl] = useState<string | null>(null);
+  const [showGame2, setShowGame2] = useState(false);
 
   // Certificate generation logic
   const generateCertificate = async () => {
@@ -450,7 +452,7 @@ const IntroductionAndGameStart: React.FC = () => {
           onNavigateToQuestion={handleClipGame1_10Complete}
         />
       );
-    case "completed":
+    case "completed": {
       // Certificate download UI and Play Game 2 button
       // Get userScore from localStorage (safe for SSR)
       let userScore = 0;
@@ -458,6 +460,9 @@ const IntroductionAndGameStart: React.FC = () => {
         userScore = parseInt(localStorage.getItem("userScore") || "0");
       }
       const canPlayGame2 = userScore >= 10;
+      if (showGame2) {
+        return <IntroductionToGame2 />;
+      }
       return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-white">
           {/* Google Fonts import for Noto Sans Thai */}
@@ -487,8 +492,7 @@ const IntroductionAndGameStart: React.FC = () => {
           {/* Play Game 2 Button */}
           <button
             onClick={() => {
-              if (canPlayGame2)
-                window.location.href = "/flowgame2/introductiontogame2";
+              if (canPlayGame2) setShowGame2(true);
             }}
             disabled={!canPlayGame2}
             className={`px-6 py-3 rounded-lg shadow-lg transition mb-4 mt-6 font-bold text-white ${
@@ -531,6 +535,7 @@ const IntroductionAndGameStart: React.FC = () => {
           </div>
         </div>
       );
+    }
     case "intro":
     default:
       return (
@@ -574,7 +579,6 @@ const IntroductionAndGameStart: React.FC = () => {
               ref={videoRef}
               className="absolute top-0 left-0 w-full h-full object-cover"
               autoPlay
-              muted
               loop
               playsInline
               onTimeUpdate={handleTimeUpdate}

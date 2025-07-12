@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import React, { useState, useRef } from "react";
+import Question2_1 from "./question2_1";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import VideoControls from "../components/VideoControls";
 import { useOrientation } from "../hooks/useOrientation";
@@ -102,6 +102,9 @@ const IntroductionToGame2: React.FC = () => {
     setStarted(true);
   };
 
+  if (started) {
+    return <Question2_1 />;
+  }
   return (
     <>
       <PortraitWarningOverlay
@@ -139,7 +142,6 @@ const IntroductionToGame2: React.FC = () => {
           ref={videoRef}
           className="absolute top-0 left-0 w-full h-full object-cover"
           autoPlay
-          muted
           loop
           playsInline
           onTimeUpdate={handleTimeUpdate}

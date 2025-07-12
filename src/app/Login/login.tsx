@@ -8,7 +8,6 @@ import Mapping from "../ScoreMapping/mapping";
 import { useAppDispatch } from "../store/hooks";
 import { setUser, loadUserFromStorage } from "../store/userSlice";
 
-// Add interface for user data
 interface User {
   user_id: number;
   email: string;
@@ -267,7 +266,6 @@ export default function Login() {
     }
   };
 
-  // If showMapping is true, render the Mapping component instead
   if (showMapping) {
     return <Mapping />;
   }
