@@ -8,6 +8,7 @@ interface PortraitWarningOverlayProps {
   title?: string;
   message?: string;
   icon?: string;
+  forceVertical?: boolean;
 }
 
 const PortraitWarningOverlay: React.FC<PortraitWarningOverlayProps> = ({
@@ -16,17 +17,30 @@ const PortraitWarningOverlay: React.FC<PortraitWarningOverlayProps> = ({
   title = "Please rotate your device",
   message = "This content is optimized for landscape mode",
   icon = "📱",
+  forceVertical = false,
 }) => {
   if (!isVisible) return null;
+
+  // For mobile devices, force vertical orientation if forceVertical is true
+  const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;
+  const shouldShowVerticalMessage = forceVertical && isMobile;
+
+  const displayTitle = shouldShowVerticalMessage
+    ? "Please hold your device vertically"
+    : title;
+  const displayMessage = shouldShowVerticalMessage
+    ? "This content is optimized for portrait mode on mobile devices"
+    : message;
+  const displayIcon = shouldShowVerticalMessage ? "📱" : icon;
 
   return (
     <div className="portrait-overlay">
       <div className="portrait-message">
         <div className={`rotate-icon ${animationType}`}>
-          {animationType === "rotate" ? icon : `${icon} ↻`}
+          {animationType === "rotate" ? displayIcon : `${displayIcon} ↻`}
         </div>
-        <h3>{title}</h3>
-        <p>{message}</p>
+        <h3>{displayTitle}</h3>
+        <p>{displayMessage}</p>
       </div>
 
       <style jsx>{`
@@ -56,7 +70,10 @@ const PortraitWarningOverlay: React.FC<PortraitWarningOverlayProps> = ({
         }
 
         .rotate-icon.rotate {
-          animation: rotatePhone 2s ease-in-out infinite;
+          animation: ${shouldShowVerticalMessage
+              ? "rotateVertical"
+              : "rotatePhone"}
+            2s ease-in-out infinite;
         }
 
         .rotate-icon.pulse {
@@ -86,6 +103,21 @@ const PortraitWarningOverlay: React.FC<PortraitWarningOverlayProps> = ({
           }
           100% {
             transform: rotate(0deg);
+          }
+        }
+
+        @keyframes rotateVertical {
+          0% {
+            transform: rotate(90deg);
+          }
+          25% {
+            transform: rotate(0deg);
+          }
+          75% {
+            transform: rotate(0deg);
+          }
+          100% {
+            transform: rotate(90deg);
           }
         }
 

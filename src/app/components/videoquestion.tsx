@@ -296,13 +296,11 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                   preload="metadata"
                   onEnded={() => setPlayingVideo(null)}
                 />
-                <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                  {playingVideo === index ? (
-                    <div className="text-white text-sm">Playing...</div>
-                  ) : (
+                {playingVideo !== index && (
+                  <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                     <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
-                  )}
-                </div>
+                  </div>
+                )}
                 <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                   {video.duration}
                 </div>
@@ -358,13 +356,11 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                   preload="metadata"
                   onEnded={() => setPlayingVideo(null)}
                 />
-                <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                  {playingVideo === 2 ? (
-                    <div className="text-white text-sm">Playing...</div>
-                  ) : (
+                {playingVideo !== 2 && (
+                  <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                     <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
-                  )}
-                </div>
+                  </div>
+                )}
                 <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                   {videos[2].duration}
                 </div>
@@ -421,13 +417,11 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                   preload="metadata"
                   onEnded={() => setPlayingVideo(null)}
                 />
-                <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                  {playingVideo === index + 3 ? (
-                    <div className="text-white text-sm">Playing...</div>
-                  ) : (
+                {playingVideo !== index + 3 && (
+                  <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                     <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
-                  )}
-                </div>
+                  </div>
+                )}
                 <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                   {video.duration}
                 </div>
