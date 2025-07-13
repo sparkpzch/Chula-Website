@@ -298,9 +298,9 @@ export default function Login() {
     }
   };
 
-  // Show IntroductionGame2 after login
+  // Show Mapping after login
   if (showMapping) {
-    return <IntroductionGame2 />;
+    return <Mapping />;
   }
 
   return (
