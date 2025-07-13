@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 import PreQuestion2 from "../quiz/prequestion2";
@@ -45,11 +46,73 @@ const IntroductionGame2 = () => {
   const [isSavingScore, setIsSavingScore] = useState(false);
   const [scoreSaved, setScoreSaved] = useState(false);
   const [finalScore, setFinalScore] = useState<number | null>(null);
+  // Certificate generation state
+  const [isGeneratingCert, setIsGeneratingCert] = useState(false);
+  const [certUrl, setCertUrl] = useState<string | null>(null);
+  const [showGame2, setShowGame2] = useState(false); // for consistency, but not used here
 
-  // Save score to DB when completed
+  // Certificate generation logic (copied and adapted from introductionandgamestart.tsx)
+  const generateCertificate = async () => {
+    setIsGeneratingCert(true);
+    setCertUrl(null);
+    const jsPDF = (await import("jspdf")).jsPDF;
+    // Load the certificate image
+    const certImg = new window.Image();
+    certImg.src = "/picture/MockUpCert.png";
+    certImg.onload = async () => {
+      // Create a canvas to draw the image and text
+      const canvas = document.createElement("canvas");
+      canvas.width = certImg.width;
+      canvas.height = certImg.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(certImg, 0, 0, certImg.width, certImg.height);
+      // Draw the user's name in the center, 10px higher
+      const fontSize = 72; // Increased font size for bigger name
+      const name = `${firstName} ${lastName}`.trim() || "Anonymous";
+      // Load the font from Google Fonts
+      const notoFont = new FontFace(
+        "Noto Sans Thai",
+        "url(https://fonts.gstatic.com/s/notosansthai/v32/6xKhdSpbNNfDSE0r2C8FC3Q.woff2)"
+      );
+      try {
+        await notoFont.load();
+        (document.fonts as FontFaceSet).add(notoFont);
+        ctx.font = `bold ${fontSize}px 'Noto Sans Thai', sans-serif`;
+      } catch (e) {
+        ctx.font = `bold ${fontSize}px sans-serif`;
+      }
+      ctx.fillStyle = "#222";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        name,
+        certImg.width / 2,
+        certImg.height / 2 - 25 // Move up by 15px more (total 25px)
+      );
+      // Convert canvas to image
+      const dataUrl = canvas.toDataURL("image/png");
+      // Create PDF
+      const pdf = new jsPDF({
+        orientation: certImg.width > certImg.height ? "l" : "p",
+        unit: "px",
+        format: [certImg.width, certImg.height],
+      });
+      pdf.addImage(dataUrl, "PNG", 0, 0, certImg.width, certImg.height);
+      const pdfUrl = pdf.output("bloburl");
+      setCertUrl(typeof pdfUrl === "string" ? pdfUrl : pdfUrl.toString());
+      setIsGeneratingCert(false);
+    };
+    certImg.onerror = () => {
+      setIsGeneratingCert(false);
+      alert("Certificate image not found.");
+    };
+  };
+
+  // Save score to DB when completed or after question 18
   useEffect(() => {
-    if (flowState === "completed" && !scoreSaved) {
-      // Get score from localStorage
+    // Save score if flowState is 'completed' or just finished question 18
+    if ((flowState === "completed" || flowState === "clip20") && !scoreSaved) {
       let userScore = 0;
       if (typeof window !== "undefined") {
         userScore = parseInt(localStorage.getItem("userScore") || "0");
@@ -464,32 +527,79 @@ const IntroductionGame2 = () => {
       return <Clip20 onComplete={handleClip20Complete} />;
     case "clipteacher8":
       return <ClipTeacher8 onComplete={handleClipTeacher8Complete} />;
-    case "completed":
+    case "completed": {
+      // Certificate download UI and Play Game 2 button (no Play Game 3 yet)
+      // Get userScore from localStorage (safe for SSR)
+      let userScore = 0;
+      if (typeof window !== "undefined") {
+        userScore = parseInt(localStorage.getItem("userScore") || "0");
+      }
+      // const canPlayGame3 = userScore >= 10; // Not used yet
       return (
-        <div className="flex flex-col items-center justify-center h-screen">
-          <h2 className="text-2xl font-bold mb-4">Game 2 Completed!</h2>
+        <div className="min-h-screen flex flex-col items-center justify-center bg-white">
+          {/* Google Fonts import for Noto Sans Thai */}
+          <style>{`@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap');`}</style>
+          <h1 className="text-3xl font-bold mb-6">ขอแสดงความยินดี!</h1>
+          <p className="mb-4 text-lg">คุณได้ทำแบบทดสอบ Game 2 ครบทุกข้อแล้ว</p>
           {isSavingScore ? (
             <div className="mt-4 text-lg text-pink-600">
               กำลังบันทึกคะแนน...
             </div>
           ) : scoreSaved ? (
-            <>
-              <div className="mt-2 text-green-600 text-lg">
-                คะแนนของคุณถูกบันทึกแล้ว!
-              </div>
-              <div className="mt-2 text-lg">คะแนนรวม: {finalScore ?? 0}</div>
-              {/* Certificate download button placeholder */}
-              <div className="mt-6 text-center">
-                <span className="block text-lg font-bold">
-                  {firstName} {lastName}
-                </span>
-                <span className="block text-gray-500">{email}</span>
-                {/* TODO: Add certificate download logic here if needed */}
-              </div>
-            </>
+            <div className="mt-2 text-green-600 text-lg">
+              คะแนนของคุณถูกบันทึกแล้ว!
+            </div>
           ) : null}
+          <div className="mt-2 text-lg">คะแนนรวม: {finalScore ?? 0}</div>
+          {/* Certificate Download Button */}
+          <button
+            onClick={generateCertificate}
+            disabled={isGeneratingCert}
+            className="px-6 py-3 bg-pink-600 text-white rounded-lg shadow-lg hover:bg-pink-700 transition mb-4 mt-4"
+          >
+            {isGeneratingCert
+              ? "กำลังสร้างใบประกาศนียบัตร..."
+              : "ดาวน์โหลดใบประกาศนียบัตร"}
+          </button>
+          {certUrl && (
+            <a
+              href={certUrl}
+              download={`certificate_${firstName}_${lastName}.pdf`}
+              className="block mt-2 text-blue-600 underline text-lg"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              คลิกที่นี่เพื่อดาวน์โหลดใบประกาศนียบัตร PDF
+            </a>
+          )}
+          <div className="mt-8 relative">
+            <img
+              src="/picture/MockUpCert.png"
+              alt="Certificate Preview"
+              className="max-w-md w-full border shadow-lg rounded-lg"
+            />
+            {/* Name overlay, 10px higher, Noto Sans Thai */}
+            <div
+              className="absolute left-1/2"
+              style={{
+                top: "50%",
+                transform: "translate(-50%, calc(-50% - 10px))",
+                fontFamily: `'Noto Sans Thai', sans-serif`,
+                fontWeight: 700,
+                fontSize: 16, // Smaller preview font size
+                color: "#222",
+                width: "100%",
+                textAlign: "center",
+                pointerEvents: "none",
+                userSelect: "none",
+              }}
+            >
+              {firstName} {lastName}
+            </div>
+          </div>
         </div>
       );
+    }
     default:
       return null;
   }

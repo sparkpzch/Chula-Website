@@ -4,9 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-// TODO: Uncomment if production
-// import Mapping from "../ScoreMapping/mapping";
-import IntroductionGame2 from "../Introduction/introductiongame2";
+import Mapping from "../ScoreMapping/mapping";
 import { useAppDispatch } from "../store/hooks";
 import { setUser, loadUserFromStorage } from "../store/userSlice";
 
@@ -34,8 +32,8 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   // TODO: Uncomment if production
-  // const [showMapping, setShowMapping] = useState(false);
-  const [showIntroGame2, setShowIntroGame2] = useState(false);
+  const [showMapping, setShowMapping] = useState(false);
+  // const [showIntroGame2, setShowIntroGame2] = useState(false);
   // Add state for top users
   const [topUsers, setTopUsers] = useState<User[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
@@ -210,7 +208,7 @@ export default function Login() {
         if (fileInput) fileInput.value = "";
         toast.success("ลงชื่อเข้าใช้สำเร็จ!");
         setTimeout(() => {
-          setShowIntroGame2(true);
+          setShowMapping(true);
         }, 1000);
       } else {
         if (data.error) {
@@ -271,13 +269,14 @@ export default function Login() {
     }
   };
 
-  if (showIntroGame2) {
-    return <IntroductionGame2 />;
-  }
-  // TODO: Uncomment if production
-  // if (showMapping) {
-  //   return <Mapping />;
+  // TODO: Comment if production
+  // if (showIntroGame2) {
+  //   return <IntroductionGame2 />;
   // }
+  // TODO: Uncomment if production
+  if (showMapping) {
+    return <Mapping />;
+  }
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4">
