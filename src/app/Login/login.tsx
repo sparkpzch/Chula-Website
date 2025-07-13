@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import IntroductionGame2 from "../Introduction/introductiongame2";
+import Mapping from "../ScoreMapping/mapping";
 import Image from "next/image";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -34,7 +35,7 @@ export default function Login() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  // TODO: Uncomment if production
+  // Show Mapping after login
   const [showMapping, setShowMapping] = useState(false);
   const [showIntroGame2, setShowIntroGame2] = useState(false);
   // Add state for top users
@@ -236,7 +237,7 @@ export default function Login() {
         if (fileInput) fileInput.value = "";
         toast.success("ลงชื่อเข้าใช้สำเร็จ!");
         setTimeout(() => {
-          setShowIntroGame2(true);
+          setShowMapping(true);
         }, 1000);
       } else {
         if (data.error) {
@@ -297,6 +298,10 @@ export default function Login() {
     }
   };
 
+  // Show Mapping after login
+  if (showMapping) {
+    return <Mapping />;
+  }
   // Show IntroductionGame2 if requested
   if (showIntroGame2) {
     return <IntroductionGame2 />;
