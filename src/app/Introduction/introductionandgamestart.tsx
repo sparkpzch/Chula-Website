@@ -4,7 +4,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import IntroductionToGame2 from "../flowgame2/introductiontogame2";
+import IntroductionToGame2 from "./introductiongame2";
 // For certificate PDF generation
 // These will be dynamically imported when needed
 import VideoControls from "../components/VideoControls";

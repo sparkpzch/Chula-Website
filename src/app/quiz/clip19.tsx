@@ -1,30 +1,15 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import VideoGridPage from "./answer2_1videos";
-import FBGame2_1_V2 from "./fbgame2_1_v2";
+import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
-import VideoControls from "../components/VideoControls";
 
-interface Question2_1Props {
+interface Clip19Props {
   onComplete?: () => void;
-  onNavigateToNextQuestion?: () => void;
-  onNavigateToQuestion?: () => void;
 }
 
-type ViewState = "question" | "answer" | "feedback";
-
-const Question2_1: React.FC<Question2_1Props> = ({
-  onComplete,
-  onNavigateToNextQuestion,
-  onNavigateToQuestion,
-}) => {
-  const { isPortrait } = useOrientation();
-  const [view, setView] = useState<ViewState>("question");
-  const [canScore, setCanScore] = useState(true);
-
-  // Video control states
+const Clip19: React.FC<Clip19Props> = ({ onComplete }) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
@@ -32,26 +17,18 @@ const Question2_1: React.FC<Question2_1Props> = ({
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
-  // When user skips the question video, show answer grid
   const handleSkip = () => {
-    setView("answer");
+    if (onComplete) onComplete();
   };
 
-  // When question video ends, go to next question (if needed)
   const handleVideoEnd = () => {
-    if (onNavigateToQuestion) {
-      onNavigateToQuestion();
-    } else if (onNavigateToNextQuestion) {
-      onNavigateToNextQuestion();
-    } else if (onComplete) {
-      onComplete();
-    }
+    if (onComplete) onComplete();
   };
 
-  // Video control handlers
   const togglePlayPause = () => {
     if (videoRef.current) {
       if (isPlaying) {
@@ -130,30 +107,6 @@ const Question2_1: React.FC<Question2_1Props> = ({
     }
   };
 
-  // When user chooses a video in answer grid
-  const handleVideoChoice = (videoIndex: number) => {
-    if (videoIndex === 1) {
-      setView("feedback");
-    }
-  };
-
-  // After feedback, return to answer grid, but do not allow scoring again
-  const handleFeedbackSkip = () => {
-    setCanScore(false);
-    setView("answer");
-  };
-
-  // Render logic
-  if (view === "answer") {
-    return (
-      <VideoGridPage onVideoChoice={handleVideoChoice} canScore={canScore} />
-    );
-  }
-  if (view === "feedback") {
-    return <FBGame2_1_V2 onSkip={handleFeedbackSkip} />;
-  }
-
-  // Default: show question video
   return (
     <>
       <PortraitWarningOverlay
@@ -163,34 +116,11 @@ const Question2_1: React.FC<Question2_1Props> = ({
         message="This content is optimized for landscape mode"
         icon="📱"
       />
-
       <div
         className={`relative w-full h-screen overflow-hidden ${
           isPortrait ? "hidden-content" : ""
         }`}
       >
-        <style jsx>{`
-          .hidden-content {
-            display: none;
-          }
-
-          /* Force landscape on mobile devices */
-          @media screen and (max-width: 768px) {
-            body {
-              overflow: hidden;
-            }
-          }
-
-          /* Ensure proper display in landscape */
-          @media screen and (max-width: 768px) and (orientation: landscape) {
-            .relative {
-              width: 100vw;
-              height: 100vh;
-            }
-          }
-        `}</style>
-
-        {/* Background Video */}
         <video
           ref={videoRef}
           className="absolute top-0 left-0 w-full h-full object-cover"
@@ -199,16 +129,13 @@ const Question2_1: React.FC<Question2_1Props> = ({
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
-          muted={isMuted}
         >
           <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044879/Question_2.1_mmdxv0.mp4"
+            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751045290/%E0%B8%84%E0%B8%A5%E0%B8%B4%E0%B8%9B%E0%B8%97%E0%B8%B5%E0%B9%88_19_bjtcgh.mov"
             type="video/mp4"
           />
           Your browser does not support the video tag.
         </video>
-
-        {/* Video Controls Component */}
         <VideoControls
           currentTime={currentTime}
           duration={duration}
@@ -228,8 +155,6 @@ const Question2_1: React.FC<Question2_1Props> = ({
           onVolumeChange={handleVolumeChange}
           onVolumeSliderShow={setShowVolumeSlider}
         />
-
-        {/* Skip Button */}
         <button
           onClick={handleSkip}
           className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
@@ -241,4 +166,4 @@ const Question2_1: React.FC<Question2_1Props> = ({
   );
 };
 
-export default Question2_1;
+export default Clip19;

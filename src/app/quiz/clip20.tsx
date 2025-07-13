@@ -1,16 +1,15 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
 
-interface FBGame2_1_V2Props {
-  onSkip?: () => void;
+interface Clip20Props {
+  onComplete?: () => void;
 }
 
-const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
+const Clip20: React.FC<Clip20Props> = ({ onComplete }) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
@@ -21,24 +20,13 @@ const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
-  const router = useRouter();
 
-  // Always return to answer2_1videos.tsx for retry after feedback video
-  // Use shallow routing to avoid URL change
   const handleSkip = () => {
-    if (onSkip) {
-      onSkip();
-    } else {
-      router.replace("/flowgame2/answer2_1videos");
-    }
+    if (onComplete) onComplete();
   };
 
   const handleVideoEnd = () => {
-    if (onSkip) {
-      onSkip();
-    } else {
-      router.replace("/flowgame2/answer2_1videos");
-    }
+    if (onComplete) onComplete();
   };
 
   const togglePlayPause = () => {
@@ -61,8 +49,6 @@ const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
   const handleLoadedMetadata = () => {
     if (videoRef.current) {
       setDuration(videoRef.current.duration);
-      videoRef.current.muted = false;
-      videoRef.current.volume = volume;
     }
   };
 
@@ -94,7 +80,6 @@ const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
       const clickX = e.clientX - rect.left;
       const width = rect.width;
       const newTime = (clickX / width) * duration;
-
       videoRef.current.currentTime = newTime;
       setCurrentTime(newTime);
     }
@@ -117,7 +102,6 @@ const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
         0,
         Math.min(duration, (clickX / width) * duration)
       );
-
       videoRef.current.currentTime = newTime;
       setCurrentTime(newTime);
     }
@@ -132,31 +116,11 @@ const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
         message="This content is optimized for landscape mode"
         icon="📱"
       />
-
       <div
         className={`relative w-full h-screen overflow-hidden ${
           isPortrait ? "hidden-content" : ""
         }`}
       >
-        <style jsx>{`
-          .hidden-content {
-            display: none;
-          }
-
-          @media screen and (max-width: 768px) {
-            body {
-              overflow: hidden;
-            }
-          }
-
-          @media screen and (max-width: 768px) and (orientation: landscape) {
-            .relative {
-              width: 100vw;
-              height: 100vh;
-            }
-          }
-        `}</style>
-
         <video
           ref={videoRef}
           className="absolute top-0 left-0 w-full h-full object-cover"
@@ -167,27 +131,11 @@ const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
           onEnded={handleVideoEnd}
         >
           <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044895/FB_Game_2.1_Answer_2_hmvp3g.mp4"
+            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751045296/%E0%B8%84%E0%B8%A5%E0%B8%B4%E0%B8%9B%E0%B8%97%E0%B8%B5%E0%B9%88_20_nwbiwh.mov"
             type="video/mp4"
           />
           Your browser does not support the video tag.
         </video>
-
-        <button
-          onClick={togglePlayPause}
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-60 text-white p-4 rounded-full hover:bg-opacity-80 transition-all duration-300 z-20"
-        >
-          {isPlaying ? (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-            </svg>
-          ) : (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
-        </button>
-
         <VideoControls
           currentTime={currentTime}
           duration={duration}
@@ -207,7 +155,6 @@ const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
           onVolumeChange={handleVolumeChange}
           onVolumeSliderShow={setShowVolumeSlider}
         />
-
         <button
           onClick={handleSkip}
           className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
@@ -219,4 +166,4 @@ const FBGame2_1_V2: React.FC<FBGame2_1_V2Props> = ({ onSkip }) => {
   );
 };
 
-export default FBGame2_1_V2;
+export default Clip20;

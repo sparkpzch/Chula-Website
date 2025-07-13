@@ -1,12 +1,19 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import Question2_1 from "./question2_1";
+import React, { useRef, useState } from "react";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
-import VideoControls from "../components/VideoControls";
 import { useOrientation } from "../hooks/useOrientation";
+import VideoControls from "../components/VideoControls";
 
-const IntroductionToGame2: React.FC = () => {
+interface Feedback2_1_2Props {
+  onComplete?: () => void;
+  onRetry?: () => void;
+}
+
+const Feedback2_1_2: React.FC<Feedback2_1_2Props> = ({
+  onComplete,
+  onRetry,
+}) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
@@ -14,12 +21,26 @@ const IntroductionToGame2: React.FC = () => {
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [started, setStarted] = useState(false);
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
-  // Video control functions
+  const handleSkip = () => {
+    if (onRetry) {
+      onRetry();
+    } else if (onComplete) {
+      onComplete();
+    }
+  };
+
+  const handleVideoEnd = () => {
+    if (onRetry) {
+      onRetry();
+    } else if (onComplete) {
+      onComplete();
+    }
+  };
+
   const togglePlayPause = () => {
     if (videoRef.current) {
       if (isPlaying) {
@@ -98,79 +119,31 @@ const IntroductionToGame2: React.FC = () => {
     }
   };
 
-  const handleStart = () => {
-    setStarted(true);
-  };
-
-  if (started) {
-    return <Question2_1 />;
-  }
   return (
     <>
       <PortraitWarningOverlay
         isVisible={isPortrait}
-        animationType="rotate"
+        animationType="pulse"
         title="Please rotate your device"
         message="This content is optimized for landscape mode"
         icon="📱"
       />
-
       <div
         className={`relative w-full h-screen overflow-hidden ${
           isPortrait ? "hidden-content" : ""
         }`}
       >
-        <style jsx>{`
-          .hidden-content {
-            display: none;
-          }
-          @media screen and (max-width: 768px) {
-            body {
-              overflow: hidden;
-            }
-          }
-          @media screen and (max-width: 768px) and (orientation: landscape) {
-            .relative {
-              width: 100vw;
-              height: 100vh;
-            }
-          }
-        `}</style>
-
-        {/* Background Video */}
         <video
           ref={videoRef}
-          className="absolute top-0 left-0 w-full h-full object-cover"
+          className="w-full h-full object-cover"
+          src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044895/FB_Game_2.1_Answer_2_hmvp3g.mp4"
           autoPlay
-          loop
           playsInline
+          muted={isMuted}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
-        >
-          <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044900/Introduction_Game_2_ep8hqc.mp4"
-            type="video/mp4"
-          />
-          Your browser does not support the video tag.
-        </video>
-
-        {/* Play/Pause Button in Center */}
-        <button
-          onClick={togglePlayPause}
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-60 text-white p-4 rounded-full hover:bg-opacity-80 transition-all duration-300 z-20"
-        >
-          {isPlaying ? (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-            </svg>
-          ) : (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
-        </button>
-
-        {/* Video Controls Component */}
+          onEnded={handleVideoEnd}
+        />
         <VideoControls
           currentTime={currentTime}
           duration={duration}
@@ -190,17 +163,15 @@ const IntroductionToGame2: React.FC = () => {
           onVolumeChange={handleVolumeChange}
           onVolumeSliderShow={setShowVolumeSlider}
         />
-
-        {/* Start Button */}
         <button
-          onClick={handleStart}
-          className="absolute bottom-8 right-8 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-all duration-300 transform hover:scale-105 z-10 shadow-lg"
+          className="absolute top-4 right-4 bg-white bg-opacity-80 rounded px-4 py-2 text-black z-10"
+          onClick={handleSkip}
         >
-          Start
+          ข้าม
         </button>
       </div>
     </>
   );
 };
 
-export default IntroductionToGame2;
+export default Feedback2_1_2;
