@@ -16,6 +16,7 @@ export interface VideoData {
   id: number;
   title: string;
   thumbnail: string;
+  videoUrl: string;
   duration: string;
   choice_id: number;
   score: number;

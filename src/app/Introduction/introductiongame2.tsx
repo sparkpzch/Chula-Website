@@ -35,10 +35,13 @@ import Feedback2_2 from "../quiz/feedback2_2";
 import Feedback2_3 from "../quiz/feedback2_3";
 import Feedback2_4 from "../quiz/feedback2_4";
 import Question from "../components/question";
+import VideoQuestion from "../components/videoquestion";
+import type { Choice } from "../components/types/videoquestion.types";
 
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
+import { useCallback } from "react";
 
 const IntroductionGame2 = () => {
   const [flowState, setFlowState] = useState("intro");
@@ -147,11 +150,13 @@ const IntroductionGame2 = () => {
   const introVideoRef = React.useRef<HTMLVideoElement>(null!);
   const introProgressBarRef = React.useRef<HTMLDivElement>(null!);
   // Handler for Start button in intro
-  const handleStart = () => setFlowState("prequestion2");
+  const handleStart = useCallback(() => setFlowState("prequestion2"), []);
+  
   // Handler for PreQuestion2 complete
-  const handlePreQuestion2Complete = () => setFlowState("question11");
+  const handlePreQuestion2Complete = useCallback(() => setFlowState("question11"), []);
+  
   // Handler for Q11 next
-  const handleQ11Next = (
+  const handleQ11Next = useCallback((
     selectedAnswer: string,
     score: number,
     _isCorrect?: boolean
@@ -162,10 +167,17 @@ const IntroductionGame2 = () => {
     else if (score === -5 && selectedAnswer === "3")
       setFlowState("feedback2_1_3");
     else setFlowState("clipteacher1"); // fallback
-  };
+  }, []);
+  
+  // Handler for Q11 VideoQuestion choice selection
+  const handleQ11ChoiceSelect = useCallback((choice: Choice, questionId: number) => {
+    // Convert VideoQuestion format to match existing handleQ11Next logic
+    handleQ11Next(choice.choice_id.toString(), choice.score);
+  }, [handleQ11Next]);
+  
   // Retry handlers for Q11 feedback
-  const handleRetryQ11_2 = () => setFlowState("question11");
-  const handleRetryQ11_3 = () => setFlowState("question11");
+  const handleRetryQ11_2 = useCallback(() => setFlowState("question11"), []);
+  const handleRetryQ11_3 = useCallback(() => setFlowState("question11"), []);
 
   // Handlers for subsequent flow states (after prequestion2)
   const handleClipTeacher1Complete = () => setFlowState("question12");
@@ -271,7 +283,7 @@ const IntroductionGame2 = () => {
   const handleClipTeacher8Complete = () => setFlowState("completed");
   const { isPortrait } = useOrientation();
 
-  const introTogglePlayPause = () => {
+  const introTogglePlayPause = useCallback(() => {
     if (introVideoRef.current) {
       if (introIsPlaying) {
         introVideoRef.current.pause();
@@ -280,24 +292,28 @@ const IntroductionGame2 = () => {
       }
       setIntroIsPlaying(!introIsPlaying);
     }
-  };
-  const introHandleTimeUpdate = () => {
+  }, [introIsPlaying]);
+  
+  const introHandleTimeUpdate = useCallback(() => {
     if (introVideoRef.current && !introIsDragging) {
       setIntroCurrentTime(introVideoRef.current.currentTime);
     }
-  };
-  const introHandleLoadedMetadata = () => {
+  }, [introIsDragging]);
+  
+  const introHandleLoadedMetadata = useCallback(() => {
     if (introVideoRef.current) {
       setIntroDuration(introVideoRef.current.duration);
     }
-  };
-  const introToggleMute = () => {
+  }, []);
+  
+  const introToggleMute = useCallback(() => {
     if (introVideoRef.current) {
       introVideoRef.current.muted = !introVideoRef.current.muted;
       setIntroIsMuted(introVideoRef.current.muted);
     }
-  };
-  const introHandleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  }, []);
+  
+  const introHandleVolumeChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const newVolume = parseFloat(e.target.value);
     setIntroVolume(newVolume);
     if (introVideoRef.current) {
@@ -310,8 +326,9 @@ const IntroductionGame2 = () => {
         introVideoRef.current.muted = false;
       }
     }
-  };
-  const introHandleProgressBarClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  }, [introIsMuted]);
+  
+  const introHandleProgressBarClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (introProgressBarRef.current && introVideoRef.current) {
       const rect = introProgressBarRef.current.getBoundingClientRect();
       const clickX = e.clientX - rect.left;
@@ -320,10 +337,12 @@ const IntroductionGame2 = () => {
       introVideoRef.current.currentTime = newTime;
       setIntroCurrentTime(newTime);
     }
-  };
-  const introHandleProgressMouseDown = () => setIntroIsDragging(true);
-  const introHandleProgressMouseUp = () => setIntroIsDragging(false);
-  const introHandleProgressMouseMove = (
+  }, [introDuration]);
+  
+  const introHandleProgressMouseDown = useCallback(() => setIntroIsDragging(true), []);
+  const introHandleProgressMouseUp = useCallback(() => setIntroIsDragging(false), []);
+  
+  const introHandleProgressMouseMove = useCallback((
     e: React.MouseEvent<HTMLDivElement>
   ) => {
     if (
@@ -341,7 +360,7 @@ const IntroductionGame2 = () => {
       introVideoRef.current.currentTime = newTime;
       setIntroCurrentTime(newTime);
     }
-  };
+  }, [introIsDragging, introDuration]);
 
   // ...existing code...
 
@@ -452,7 +471,7 @@ const IntroductionGame2 = () => {
     case "prequestion2":
       return <PreQuestion2 onComplete={handlePreQuestion2Complete} />;
     case "question11":
-      return <Question questionNumber={11} onNext={handleQ11Next} />;
+      return <VideoQuestion questionId={11} onChoiceSelect={handleQ11ChoiceSelect} showScores={false} />;
     case "feedback2_1_2":
       return <Feedback2_1_2 onRetry={handleRetryQ11_2} />;
     case "feedback2_1_3":

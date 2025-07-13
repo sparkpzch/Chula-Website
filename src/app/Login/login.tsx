@@ -1,10 +1,13 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { useState, useEffect } from "react";
+import IntroductionGame2 from "../Introduction/introductiongame2";
 import Image from "next/image";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Mapping from "../ScoreMapping/mapping";
+// TODO: Uncomment if production
+// import Mapping from "../ScoreMapping/mapping";
 import { useAppDispatch } from "../store/hooks";
 import { setUser, loadUserFromStorage } from "../store/userSlice";
 
@@ -33,7 +36,7 @@ export default function Login() {
   const [isUploading, setIsUploading] = useState(false);
   // TODO: Uncomment if production
   const [showMapping, setShowMapping] = useState(false);
-  // const [showIntroGame2, setShowIntroGame2] = useState(false);
+  const [showIntroGame2, setShowIntroGame2] = useState(false);
   // Add state for top users
   const [topUsers, setTopUsers] = useState<User[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
@@ -233,7 +236,7 @@ export default function Login() {
         if (fileInput) fileInput.value = "";
         toast.success("ลงชื่อเข้าใช้สำเร็จ!");
         setTimeout(() => {
-          setShowMapping(true);
+          setShowIntroGame2(true);
         }, 1000);
       } else {
         if (data.error) {
@@ -294,13 +297,9 @@ export default function Login() {
     }
   };
 
-  // TODO: Comment if production
-  // if (showIntroGame2) {
-  //   return <IntroductionGame2 />;
-  // }
-  // TODO: Uncomment if production
-  if (showMapping) {
-    return <Mapping />;
+  // Show IntroductionGame2 if requested
+  if (showIntroGame2) {
+    return <IntroductionGame2 />;
   }
 
   return (

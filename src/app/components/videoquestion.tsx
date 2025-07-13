@@ -1,12 +1,14 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Play } from "lucide-react";
-import Image from "next/image";
 import type { 
   Choice, 
   QuestionData, 
   VideoData, 
   VideoQuestionProps 
 } from "./types/videoquestion.types";
+
+// Cache to store fetched question data
+const questionCache = new Map<number, QuestionData>();
 
 const VideoQuestion: React.FC<VideoQuestionProps> = ({
   questionId = 1,
@@ -20,45 +22,164 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
   const [videos, setVideos] = useState<VideoData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [processingChoice, setProcessingChoice] = useState(false);
+  const [playingVideo, setPlayingVideo] = useState<number | null>(null);
+  const lastFetchedQuestionId = useRef<number | null>(null);
+  const isFetchingRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const fetchPromiseRef = useRef<Promise<void> | null>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
   const fetchQuestionData = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`/api/questions?id=${questionId}`);
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch question data");
-      }
-
-      const data: QuestionData = await response.json();
-      setQuestionData(data);
-
-      // Transform choices into video data
-      const videoData: VideoData[] = data.choices.map((choice) => ({
+    // Check cache first
+    const cachedData = questionCache.get(questionId);
+    if (cachedData && lastFetchedQuestionId.current === questionId) {
+      console.log(`Using cached data for question ${questionId}`);
+      setQuestionData(cachedData);
+      const videoData: VideoData[] = cachedData.choices.map((choice) => ({
         id: choice.choice_id,
-        title: choice.choice_text,
-        thumbnail: customThumbnails[choice.choice_id] || `https://picsum.photos/400/225?random=${choice.choice_id}`,
+        title: `Video Choice ${choice.choice_id}`, // More descriptive title
+        thumbnail: customThumbnails[choice.choice_id] || choice.choice_text, // Use video URL as thumbnail
+        videoUrl: choice.choice_text, // Store the actual video URL
         duration: `${Math.floor(Math.random() * 5) + 2}:${String(
           Math.floor(Math.random() * 60)
         ).padStart(2, "0")}`,
         choice_id: choice.choice_id,
         score: choice.score,
       }));
-
       setVideos(videoData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
-    } finally {
       setLoading(false);
+      return;
     }
+
+    // Prevent duplicate API calls for the same question
+    if (
+      isFetchingRef.current || 
+      lastFetchedQuestionId.current === questionId
+    ) {
+      console.log(`Skipping fetch for question ${questionId} - already fetched or in progress`);
+      return;
+    }
+
+    // If there's an existing fetch promise for this question, return it
+    if (fetchPromiseRef.current) {
+      console.log(`Returning existing promise for question ${questionId}`);
+      return fetchPromiseRef.current;
+    }
+
+    // Cancel any previous request
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+
+    const fetchPromise = (async () => {
+      try {
+        isFetchingRef.current = true;
+        setLoading(true);
+        setError(null);
+        
+        console.log(`Fetching question data for question ${questionId}`);
+        
+        const response = await fetch(`/api/questions?id=${questionId}`, {
+          signal: abortController.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch question data");
+        }
+
+        const data: QuestionData = await response.json();
+        
+        // Check if component is still mounted and this is still the current request
+        if (abortController.signal.aborted) {
+          return;
+        }
+        
+        // Cache the data
+        questionCache.set(questionId, data);
+        
+        setQuestionData(data);
+        lastFetchedQuestionId.current = questionId;
+
+        // Transform choices into video data
+        const videoData: VideoData[] = data.choices.map((choice) => ({
+          id: choice.choice_id,
+          title: `Video Choice ${choice.choice_id}`, // More descriptive title
+          thumbnail: customThumbnails[choice.choice_id] || choice.choice_text, // Use video URL as thumbnail
+          videoUrl: choice.choice_text, // Store the actual video URL
+          duration: `${Math.floor(Math.random() * 5) + 2}:${String(
+            Math.floor(Math.random() * 60)
+          ).padStart(2, "0")}`,
+          choice_id: choice.choice_id,
+          score: choice.score,
+        }));
+
+        setVideos(videoData);
+        console.log(`Successfully fetched question data for question ${questionId}`);
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          console.log(`Fetch aborted for question ${questionId}`);
+          return;
+        }
+        setError(err instanceof Error ? err.message : "An error occurred");
+        console.error(`Error fetching question ${questionId}:`, err);
+      } finally {
+        setLoading(false);
+        isFetchingRef.current = false;
+        fetchPromiseRef.current = null;
+        if (abortControllerRef.current === abortController) {
+          abortControllerRef.current = null;
+        }
+      }
+    })();
+
+    fetchPromiseRef.current = fetchPromise;
+    return fetchPromise;
   }, [questionId, customThumbnails]);
 
   useEffect(() => {
-    fetchQuestionData();
-  }, [fetchQuestionData]);
+    // Only fetch if questionId has changed and we're not already loading
+    if (lastFetchedQuestionId.current !== questionId && !isFetchingRef.current) {
+      fetchQuestionData();
+    }
+  }, [questionId, fetchQuestionData]);
 
-  const handleVideoClick = (videoIndex: number) => {
+  // Cleanup effect
+  useEffect(() => {
+    return () => {
+      // Cancel any pending requests when component unmounts or questionId changes
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
+      fetchPromiseRef.current = null;
+    };
+  }, [questionId]);
+
+  const handleVideoClick = useCallback((videoIndex: number) => {
     const video = videos[videoIndex];
+    const videoElement = videoRefs.current[videoIndex];
+    
+    // Toggle video playback
+    if (videoElement) {
+      if (playingVideo === videoIndex && !videoElement.paused) {
+        videoElement.pause();
+        setPlayingVideo(null);
+      } else {
+        // Pause any currently playing video
+        videoRefs.current.forEach((ref, index) => {
+          if (ref && index !== videoIndex && !ref.paused) {
+            ref.pause();
+          }
+        });
+        
+        videoElement.play();
+        setPlayingVideo(videoIndex);
+      }
+    }
     
     // Call custom onClick handler if provided
     if (onVideoClick) {
@@ -68,13 +189,16 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
     console.log(
       `clicked video_${videoIndex}, choice_id: ${video.choice_id}, score: ${video.score}`
     );
-  };
+  }, [videos, onVideoClick, playingVideo]);
 
-  const handleChoiceSelect = async (videoIndex: number) => {
+  const handleChoiceSelect = useCallback(async (videoIndex: number) => {
+    // Prevent multiple choice selections
+    if (processingChoice) return;
+
     const video = videos[videoIndex];
     const choice: Choice = {
       choice_id: video.choice_id,
-      choice_text: video.title,
+      choice_text: video.videoUrl, // Use the video URL as choice_text since that's what's stored in DB
       score: video.score,
     };
     
@@ -82,9 +206,12 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
       `chose video_${videoIndex}, choice_id: ${video.choice_id}, score: ${video.score}`
     );
 
+    setProcessingChoice(true);
+
     // Call custom choice handler if provided
     if (onChoiceSelect && questionData) {
       onChoiceSelect(choice, questionData.question_id);
+      setProcessingChoice(false);
       return;
     }
 
@@ -110,8 +237,10 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
       }
     } catch (error) {
       console.error("Error submitting choice:", error);
+    } finally {
+      setProcessingChoice(false);
     }
-  };
+  }, [videos, onChoiceSelect, questionData, processingChoice]);
 
   if (loading) {
     return (
@@ -129,10 +258,12 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
     );
   }
 
-  if (!questionData || videos.length === 0) {
+  if (!questionData || videos.length === 0 || questionData.question_id !== questionId) {
     return (
       <div className="h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-xl text-gray-600">No videos available</div>
+        <div className="text-xl text-gray-600">
+          {loading ? "Loading videos..." : "No videos available"}
+        </div>
       </div>
     );
   }
@@ -154,15 +285,23 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
               onClick={() => handleVideoClick(index)}
             >
               <div className="relative flex-1">
-                <Image
-                  src={video.thumbnail}
-                  alt={video.title}
-                  width={400}
-                  height={225}
+                <video
+                  ref={(el) => {
+                    if (videoRefs.current) {
+                      videoRefs.current[index] = el;
+                    }
+                  }}
+                  src={video.videoUrl}
                   className="w-full h-full object-cover"
+                  preload="metadata"
+                  onEnded={() => setPlayingVideo(null)}
                 />
                 <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                  <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                  {playingVideo === index ? (
+                    <div className="text-white text-sm">Playing...</div>
+                  ) : (
+                    <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                  )}
                 </div>
                 <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                   {video.duration}
@@ -184,13 +323,18 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                   </p>
                 )}
                 <button
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded transition-colors"
+                  className={`w-full font-medium py-2 px-4 rounded transition-colors ${
+                    processingChoice 
+                      ? 'bg-gray-400 cursor-not-allowed text-white' 
+                      : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  }`}
+                  disabled={processingChoice}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleChoiceSelect(index);
                   }}
                 >
-                  Choose
+                  {processingChoice ? 'Processing...' : 'Choose'}
                 </button>
               </div>
             </div>
@@ -203,15 +347,23 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
               onClick={() => handleVideoClick(2)}
             >
               <div className="relative flex-1">
-                <Image
-                  src={videos[2].thumbnail}
-                  alt={videos[2].title}
-                  width={400}
-                  height={225}
+                <video
+                  ref={(el) => {
+                    if (videoRefs.current) {
+                      videoRefs.current[2] = el;
+                    }
+                  }}
+                  src={videos[2].videoUrl}
                   className="w-full h-full object-cover"
+                  preload="metadata"
+                  onEnded={() => setPlayingVideo(null)}
                 />
                 <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                  <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                  {playingVideo === 2 ? (
+                    <div className="text-white text-sm">Playing...</div>
+                  ) : (
+                    <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                  )}
                 </div>
                 <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                   {videos[2].duration}
@@ -233,13 +385,18 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                   </p>
                 )}
                 <button
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded transition-colors"
+                  className={`w-full font-medium py-2 px-4 rounded transition-colors ${
+                    processingChoice 
+                      ? 'bg-gray-400 cursor-not-allowed text-white' 
+                      : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  }`}
+                  disabled={processingChoice}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleChoiceSelect(2);
                   }}
                 >
-                  Choose
+                  {processingChoice ? 'Processing...' : 'Choose'}
                 </button>
               </div>
             </div>
@@ -253,15 +410,23 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
               onClick={() => handleVideoClick(index + 3)}
             >
               <div className="relative flex-1">
-                <Image
-                  src={video.thumbnail}
-                  alt={video.title}
-                  width={400}
-                  height={225}
+                <video
+                  ref={(el) => {
+                    if (videoRefs.current) {
+                      videoRefs.current[index + 3] = el;
+                    }
+                  }}
+                  src={video.videoUrl}
                   className="w-full h-full object-cover"
+                  preload="metadata"
+                  onEnded={() => setPlayingVideo(null)}
                 />
                 <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                  <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                  {playingVideo === index + 3 ? (
+                    <div className="text-white text-sm">Playing...</div>
+                  ) : (
+                    <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                  )}
                 </div>
                 <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                   {video.duration}
@@ -283,13 +448,18 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                   </p>
                 )}
                 <button
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded transition-colors"
+                  className={`w-full font-medium py-2 px-4 rounded transition-colors ${
+                    processingChoice 
+                      ? 'bg-gray-400 cursor-not-allowed text-white' 
+                      : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  }`}
+                  disabled={processingChoice}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleChoiceSelect(index + 3);
                   }}
                 >
-                  Choose
+                  {processingChoice ? 'Processing...' : 'Choose'}
                 </button>
               </div>
             </div>
@@ -300,4 +470,4 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
   );
 };
 
-export default VideoQuestion;
+export default React.memo(VideoQuestion);

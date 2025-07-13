@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
         hostname: 'stinsgprofile.s3.ap-southeast-1.amazonaws.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'picsum.photos',
+        pathname: '/**',
+      },
     ],
   },
   env: {
