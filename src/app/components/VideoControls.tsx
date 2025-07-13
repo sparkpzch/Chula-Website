@@ -14,6 +14,7 @@ interface VideoControlsProps {
   isPlaying: boolean;
   progressBarRef: React.RefObject<HTMLDivElement>;
   videoRef: React.RefObject<HTMLVideoElement>; // Add videoRef for fullscreen
+  choiceLabel?: string; // Optional choice label to display instead of timestamp
   onProgressBarClick: (e: React.MouseEvent<HTMLDivElement>) => void;
   onProgressMouseDown: () => void;
   onProgressMouseUp: () => void;
@@ -33,6 +34,7 @@ const VideoControls: React.FC<VideoControlsProps> = ({
   isPlaying,
   progressBarRef,
   videoRef,
+  choiceLabel,
   onProgressBarClick,
   onProgressMouseDown,
   onProgressMouseUp,
@@ -337,7 +339,8 @@ const VideoControls: React.FC<VideoControlsProps> = ({
             </button>
 
             <span className="text-white bg-gray-800 bg-opacity-10 px-2 py-1 rounded">
-              {formatTime(currentTime)} / {formatTime(duration)}
+              {choiceLabel ||
+                `${formatTime(currentTime)} / ${formatTime(duration)}`}
             </span>
           </div>
 
@@ -361,9 +364,8 @@ const VideoControls: React.FC<VideoControlsProps> = ({
                     onChange={onVolumeChange}
                     className="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
                     style={{
-                      background: `linear-gradient(to right, #fff 0%, #fff ${
-                        volume * 100
-                      }%, #666 ${volume * 100}%, #666 100%)`,
+                      background: `linear-gradient(to right, #fff 0%, #fff ${volume *
+                        100}%, #666 ${volume * 100}%, #666 100%)`,
                     }}
                   />
                 </div>

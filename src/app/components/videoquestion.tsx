@@ -38,7 +38,7 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
       setQuestionData(cachedData);
       const videoData: VideoData[] = cachedData.choices.map((choice) => ({
         id: choice.choice_id,
-        title: `Video Choice ${choice.choice_id}`, // More descriptive title
+        title: getChoiceLabel(choice.choice_id), // Use simplified choice label
         thumbnail: customThumbnails[choice.choice_id] || choice.choice_text, // Use video URL as thumbnail
         videoUrl: choice.choice_text, // Store the actual video URL
         duration: `${Math.floor(Math.random() * 5) + 2}:${String(
@@ -107,7 +107,7 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
         // Transform choices into video data
         const videoData: VideoData[] = data.choices.map((choice) => ({
           id: choice.choice_id,
-          title: `Video Choice ${choice.choice_id}`, // More descriptive title
+          title: getChoiceLabel(choice.choice_id), // Use simplified choice label
           thumbnail: customThumbnails[choice.choice_id] || choice.choice_text, // Use video URL as thumbnail
           videoUrl: choice.choice_text, // Store the actual video URL
           duration: `${Math.floor(Math.random() * 5) + 2}:${String(
@@ -242,6 +242,16 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
     }
   }, [videos, onChoiceSelect, questionData, processingChoice]);
 
+  // Helper function to get simplified choice label
+  const getChoiceLabel = (choiceId: number): string => {
+    const choiceMap: { [key: number]: string } = {
+      31: "Choice 1",
+      32: "Choice 2", 
+      33: "Choice 3"
+    };
+    return choiceMap[choiceId] || `Choice ${choiceId}`;
+  };
+
   if (loading) {
     return (
       <div className="h-screen bg-gray-100 flex items-center justify-center">
@@ -284,25 +294,31 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
               className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition-transform hover:scale-105 hover:shadow-lg flex flex-col"
               onClick={() => handleVideoClick(index)}
             >
-              <div className="relative flex-1">
-                <video
-                  ref={(el) => {
-                    if (videoRefs.current) {
-                      videoRefs.current[index] = el;
-                    }
-                  }}
-                  src={video.videoUrl}
-                  className="w-full h-full object-cover"
-                  preload="metadata"
-                  onEnded={() => setPlayingVideo(null)}
-                />
-                {playingVideo !== index && (
-                  <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                    <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+              <div className="relative flex-1 flex flex-col">
+                <div className="relative flex-1">
+                  <video
+                    ref={(el) => {
+                      if (videoRefs.current) {
+                        videoRefs.current[index] = el;
+                      }
+                    }}
+                    src={video.videoUrl}
+                    className="w-full h-full object-cover"
+                    preload="metadata"
+                    onEnded={() => setPlayingVideo(null)}
+                  />
+                  {playingVideo !== index && (
+                    <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                      <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                    </div>
+                  )}
+                  <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
+                    {getChoiceLabel(video.choice_id)}
                   </div>
-                )}
-                <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-                  {video.duration}
+                </div>
+                {/* Text under video */}
+                <div className="flex items-center justify-center py-2 text-gray-600 text-sm md:text-base font-medium">
+                  กดเพื่อดูวิดีโอ
                 </div>
               </div>
 
@@ -312,12 +328,12 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                 </h3>
                 {showScores && (
                   <p className="text-xs md:text-sm text-gray-600 mb-2">
-                    Choice {index + 1} (Score: {video.score})
+                    {getChoiceLabel(video.choice_id)} (Score: {video.score})
                   </p>
                 )}
                 {!showScores && (
                   <p className="text-xs md:text-sm text-gray-600 mb-2">
-                    Choice {index + 1}
+                    {getChoiceLabel(video.choice_id)}
                   </p>
                 )}
                 <button
@@ -344,25 +360,31 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
               className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition-transform hover:scale-105 hover:shadow-lg flex flex-col md:col-span-2"
               onClick={() => handleVideoClick(2)}
             >
-              <div className="relative flex-1">
-                <video
-                  ref={(el) => {
-                    if (videoRefs.current) {
-                      videoRefs.current[2] = el;
-                    }
-                  }}
-                  src={videos[2].videoUrl}
-                  className="w-full h-full object-cover"
-                  preload="metadata"
-                  onEnded={() => setPlayingVideo(null)}
-                />
-                {playingVideo !== 2 && (
-                  <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                    <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+              <div className="relative flex-1 flex flex-col">
+                <div className="relative flex-1">
+                  <video
+                    ref={(el) => {
+                      if (videoRefs.current) {
+                        videoRefs.current[2] = el;
+                      }
+                    }}
+                    src={videos[2].videoUrl}
+                    className="w-full h-full object-cover"
+                    preload="metadata"
+                    onEnded={() => setPlayingVideo(null)}
+                  />
+                  {playingVideo !== 2 && (
+                    <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                      <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                    </div>
+                  )}
+                  <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
+                    {videos[2].duration}
                   </div>
-                )}
-                <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-                  {videos[2].duration}
+                </div>
+                {/* Text under video */}
+                <div className="flex items-center justify-center py-2 text-gray-600 text-sm md:text-base font-medium">
+                  กดเพื่อดูวิดีโอ
                 </div>
               </div>
 
@@ -405,25 +427,31 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
               className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition-transform hover:scale-105 hover:shadow-lg flex flex-col"
               onClick={() => handleVideoClick(index + 3)}
             >
-              <div className="relative flex-1">
-                <video
-                  ref={(el) => {
-                    if (videoRefs.current) {
-                      videoRefs.current[index + 3] = el;
-                    }
-                  }}
-                  src={video.videoUrl}
-                  className="w-full h-full object-cover"
-                  preload="metadata"
-                  onEnded={() => setPlayingVideo(null)}
-                />
-                {playingVideo !== index + 3 && (
-                  <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                    <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+              <div className="relative flex-1 flex flex-col">
+                <div className="relative flex-1">
+                  <video
+                    ref={(el) => {
+                      if (videoRefs.current) {
+                        videoRefs.current[index + 3] = el;
+                      }
+                    }}
+                    src={video.videoUrl}
+                    className="w-full h-full object-cover"
+                    preload="metadata"
+                    onEnded={() => setPlayingVideo(null)}
+                  />
+                  {playingVideo !== index + 3 && (
+                    <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                      <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
+                    </div>
+                  )}
+                  <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
+                    {getChoiceLabel(video.choice_id)}
                   </div>
-                )}
-                <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-                  {video.duration}
+                </div>
+                {/* Text under video */}
+                <div className="flex items-center justify-center py-2 text-gray-600 text-sm md:text-base font-medium">
+                  กดเพื่อดูวิดีโอ
                 </div>
               </div>
 

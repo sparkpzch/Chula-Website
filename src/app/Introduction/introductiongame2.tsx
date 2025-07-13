@@ -140,9 +140,11 @@ const IntroductionGame2 = () => {
   }, [flowState, email, scoreSaved]);
 
   // --- Video background logic for intro state (moved hooks to top level) ---
+  // Orientation hook for portrait/landscape detection (used in intro and question11)
+  const { isPortrait } = useOrientation();
   const [introCurrentTime, setIntroCurrentTime] = useState(0);
   const [introDuration, setIntroDuration] = useState(0);
-  const [introIsMuted, setIntroIsMuted] = useState(false);
+  const [introIsMuted, setIntroIsMuted] = useState(true); // Start muted for mobile autoplay
   const [introVolume, setIntroVolume] = useState(1);
   const [introShowVolumeSlider, setIntroShowVolumeSlider] = useState(false);
   const [introIsDragging, setIntroIsDragging] = useState(false);
@@ -281,7 +283,6 @@ const IntroductionGame2 = () => {
   const handleClip20Complete = () => setFlowState("clipteacher8");
   const handleRetryQ18 = () => setFlowState("question18");
   const handleClipTeacher8Complete = () => setFlowState("completed");
-  const { isPortrait } = useOrientation();
 
   const introTogglePlayPause = useCallback(() => {
     if (introVideoRef.current) {
@@ -362,6 +363,13 @@ const IntroductionGame2 = () => {
     }
   }, [introIsDragging, introDuration]);
 
+  // Keep video element's muted property in sync with state
+  useEffect(() => {
+    if (introVideoRef.current) {
+      introVideoRef.current.muted = introIsMuted;
+    }
+  }, [introIsMuted]);
+
   // ...existing code...
 
   switch (flowState) {
@@ -403,6 +411,7 @@ const IntroductionGame2 = () => {
               autoPlay
               loop
               playsInline
+              muted
               onTimeUpdate={introHandleTimeUpdate}
               onLoadedMetadata={introHandleLoadedMetadata}
             >
@@ -471,7 +480,13 @@ const IntroductionGame2 = () => {
     case "prequestion2":
       return <PreQuestion2 onComplete={handlePreQuestion2Complete} />;
     case "question11":
-      return <VideoQuestion questionId={11} onChoiceSelect={handleQ11ChoiceSelect} showScores={false} />;
+      // Show overlay only if NOT portrait, force vertical
+      return (
+        <>
+          <PortraitWarningOverlay isVisible={!isPortrait} forceVertical={true} />
+          <VideoQuestion questionId={11} onChoiceSelect={handleQ11ChoiceSelect} showScores={false} />
+        </>
+      );
     case "feedback2_1_2":
       return <Feedback2_1_2 onRetry={handleRetryQ11_2} />;
     case "feedback2_1_3":
