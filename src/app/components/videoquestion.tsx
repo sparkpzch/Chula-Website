@@ -24,11 +24,37 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [processingChoice, setProcessingChoice] = useState(false);
   const [playingVideo, setPlayingVideo] = useState<number | null>(null);
+  const [totalScore, setTotalScore] = useState<number>(0);
   const lastFetchedQuestionId = useRef<number | null>(null);
   const isFetchingRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const fetchPromiseRef = useRef<Promise<void> | null>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+
+  // Load score from localStorage on component mount
+  useEffect(() => {
+    // Check if this is a page refresh by looking for a session flag
+    const isNewSession = !sessionStorage.getItem("gameSessionStarted");
+
+    if (isNewSession) {
+      // Reset score for new session (page refresh or new visit)
+      localStorage.setItem("userScore", "0");
+      sessionStorage.setItem("gameSessionStarted", "true");
+      setTotalScore(0);
+    } else {
+      // Load existing score for ongoing session
+      const savedScore = localStorage.getItem("userScore");
+      if (savedScore) {
+        setTotalScore(parseInt(savedScore));
+      }
+    }
+  }, []);
+
+  const updateScore = useCallback((scoreChange: number) => {
+    const newScore = totalScore + scoreChange;
+    setTotalScore(newScore);
+    localStorage.setItem("userScore", newScore.toString());
+  }, [totalScore]);
 
   const fetchQuestionData = useCallback(async () => {
     // Check cache first
@@ -206,6 +232,9 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
       `chose video_${videoIndex}, choice_id: ${video.choice_id}, score: ${video.score}`
     );
 
+    // Update the score in localStorage
+    updateScore(choice.score);
+
     setProcessingChoice(true);
 
     // Call custom choice handler if provided
@@ -240,7 +269,7 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
     } finally {
       setProcessingChoice(false);
     }
-  }, [videos, onChoiceSelect, questionData, processingChoice]);
+  }, [videos, onChoiceSelect, questionData, processingChoice, updateScore]);
 
   // Helper function to get simplified choice label
   const getChoiceLabel = (choiceId: number): string => {

@@ -298,12 +298,8 @@ export default function Login() {
     }
   };
 
-  // Show Mapping after login
+  // Show IntroductionGame2 after login
   if (showMapping) {
-    return <Mapping />;
-  }
-  // Show IntroductionGame2 if requested
-  if (showIntroGame2) {
     return <IntroductionGame2 />;
   }
 

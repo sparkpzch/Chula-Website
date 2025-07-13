@@ -163,18 +163,22 @@ const IntroductionGame2 = () => {
     score: number,
     _isCorrect?: boolean
   ) => {
-    if (score === 10) setFlowState("clipteacher1");
-    else if (score === -5 && selectedAnswer === "2")
-      setFlowState("feedback2_1_2");
-    else if (score === -5 && selectedAnswer === "3")
-      setFlowState("feedback2_1_3");
+    if (selectedAnswer === "1") setFlowState("clipteacher1");
+    else if (selectedAnswer === "2") setFlowState("feedback2_1_2");
+    else if (selectedAnswer === "3") setFlowState("feedback2_1_3");
     else setFlowState("clipteacher1"); // fallback
   }, []);
   
   // Handler for Q11 VideoQuestion choice selection
   const handleQ11ChoiceSelect = useCallback((choice: Choice, questionId: number) => {
-    // Convert VideoQuestion format to match existing handleQ11Next logic
-    handleQ11Next(choice.choice_id.toString(), choice.score);
+    // Map choice_id to answer number for the flow logic
+    let answerNumber: string;
+    if (choice.choice_id === 31) answerNumber = "1";
+    else if (choice.choice_id === 32) answerNumber = "2"; 
+    else if (choice.choice_id === 33) answerNumber = "3";
+    else answerNumber = choice.choice_id.toString(); // fallback
+    
+    handleQ11Next(answerNumber, choice.score);
   }, [handleQ11Next]);
   
   // Retry handlers for Q11 feedback
@@ -480,10 +484,10 @@ const IntroductionGame2 = () => {
     case "prequestion2":
       return <PreQuestion2 onComplete={handlePreQuestion2Complete} />;
     case "question11":
-      // Show overlay only if NOT portrait, force vertical
+      // Show overlay only if in portrait mode
       return (
         <>
-          <PortraitWarningOverlay isVisible={!isPortrait} forceVertical={true} />
+          <PortraitWarningOverlay isVisible={isPortrait} />
           <VideoQuestion questionId={11} onChoiceSelect={handleQ11ChoiceSelect} showScores={false} />
         </>
       );
