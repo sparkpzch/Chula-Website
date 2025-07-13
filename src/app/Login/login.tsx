@@ -144,30 +144,55 @@ export default function Login() {
     try {
       if (selectedFile) {
         setIsUploading(true);
-        // 1. Get presigned URL
-        const presignRes = await fetch("/api/s3-presign", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fileType: selectedFile.type }),
-        });
-        const presignData = await presignRes.json();
-        if (!presignRes.ok) {
-          throw new Error(presignData.error || "Failed to get presigned URL");
+        try {
+          // Try presigned URL upload first
+          const presignRes = await fetch("/api/s3-presign", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ fileType: selectedFile.type }),
+          });
+          const presignData = await presignRes.json();
+
+          if (!presignRes.ok) {
+            throw new Error(presignData.error || "Failed to get presigned URL");
+          }
+
+          const uploadRes = await fetch(presignData.url, {
+            method: "PUT",
+            headers: {
+              "Content-Type": selectedFile.type,
+            },
+            body: selectedFile,
+          });
+
+          if (!uploadRes.ok) {
+            throw new Error(`Presigned upload failed: ${uploadRes.status}`);
+          }
+
+          imageUrl = presignData.publicUrl;
+        } catch (presignError) {
+          console.warn(
+            "Presigned upload failed, trying server-side upload:",
+            presignError
+          );
+
+          // Fallback to server-side upload
+          const formData = new FormData();
+          formData.append("file", selectedFile);
+
+          const serverUploadRes = await fetch("/api/s3-upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!serverUploadRes.ok) {
+            const errorData = await serverUploadRes.json();
+            throw new Error(errorData.error || "Server-side upload failed");
+          }
+
+          const serverUploadData = await serverUploadRes.json();
+          imageUrl = serverUploadData.publicUrl;
         }
-        // 2. Upload to S3
-        const uploadRes = await fetch(presignData.url, {
-          method: "PUT",
-          headers: {
-            "Content-Type": selectedFile.type,
-            "x-amz-acl": "public-read",
-          },
-          body: selectedFile,
-        });
-        if (!uploadRes.ok) {
-          throw new Error("Failed to upload image to S3");
-        }
-        imageUrl = presignData.publicUrl;
-        // setUploadedImageUrl(imageUrl); // No longer needed
       }
 
       // 3. Submit user data
