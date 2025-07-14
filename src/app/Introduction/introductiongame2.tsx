@@ -191,6 +191,9 @@ const IntroductionGame2 = () => {
   // Handler for Start button in intro
   const handleStart = useCallback(() => setFlowState("prequestion2"), []);
   
+  // Handler for Skip button in intro
+  const handleSkip = useCallback(() => setFlowState("prequestion2"), []);
+  
   // Handler for PreQuestion2 complete
   const handlePreQuestion2Complete = useCallback(() => setFlowState("question11"), []);
   
@@ -428,8 +431,6 @@ const IntroductionGame2 = () => {
     }
   }, [introIsMuted]);
 
-  // ...existing code...
-
   switch (flowState) {
     case "intro":
       return (
@@ -523,6 +524,13 @@ const IntroductionGame2 = () => {
               onVolumeChange={introHandleVolumeChange}
               onVolumeSliderShow={setIntroShowVolumeSlider}
             />
+            {/* Skip Button */}
+            <button
+              onClick={handleSkip}
+              className="absolute bottom-8 left-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+            >
+              Skip
+            </button>
             {/* Start Button */}
             <button
               className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"

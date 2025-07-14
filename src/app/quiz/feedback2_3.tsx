@@ -161,10 +161,10 @@ const Feedback2_3: React.FC<Feedback2_3Props> = ({ onComplete, onRetry }) => {
           onVolumeSliderShow={setShowVolumeSlider}
         />
         <button
-          className="absolute top-4 right-4 bg-white bg-opacity-80 rounded px-4 py-2 text-black z-10"
           onClick={handleSkip}
+          className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
         >
-          ข้าม
+          Skip
         </button>
       </div>
     </>
