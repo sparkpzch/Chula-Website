@@ -137,10 +137,17 @@ const IntroductionAndGameStart: React.FC = () => {
   const handleNextQuestion = (
     selectedAnswer: string,
     score: number,
-    isCorrect: boolean
+    isCorrect: boolean,
+    isFirstTry: boolean
   ) => {
-    if (!isCorrect) return;
-    // Flow logic for correct answers
+    // For wrong answers, stay on the same question to allow retry
+    if (!isCorrect) {
+      // The Question component handles the feedback display and retry logic
+      // We don't need to change the flow state here
+      return;
+    }
+
+    // Flow logic for correct answers only
     switch (currentQuestion) {
       case 1:
         setFlowState("feedback1_1");
@@ -344,8 +351,8 @@ const IntroductionAndGameStart: React.FC = () => {
         <Question
           questionNumber={currentQuestion}
           totalQuestions={totalQuestions}
-          onNext={(selectedAnswer, score, isCorrect) =>
-            handleNextQuestion(selectedAnswer, score, isCorrect)
+          onNext={(selectedAnswer, score, isCorrect, isFirstTry) =>
+            handleNextQuestion(selectedAnswer, score, isCorrect, isFirstTry)
           }
         />
       );

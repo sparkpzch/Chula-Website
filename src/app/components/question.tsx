@@ -193,23 +193,11 @@ const Question: React.FC<QuestionProps> = ({
       setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
       setShowFeedback(true);
 
-      // Call onNext for wrong answers to allow navigation to feedback screens
+      // Reset for retry after showing feedback
       setTimeout(() => {
-        if (onNext) {
-          // Map choice_id to answer position (1, 2, 3) for flow logic
-          const choiceIndex = questionData.choices.findIndex(
-            (choice) => choice.choice_id.toString() === selectedAnswer
-          );
-          const answerPosition = (choiceIndex + 1).toString();
-
-          // Pass the wrong answer details to the flow handler
-          onNext(answerPosition, -5, false, isFirstTry);
-        } else {
-          // Fallback: Reset for retry if no onNext handler
-          setShowFeedback(false);
-          setSelectedAnswer("");
-          setSelectedScore(0);
-        }
+        setShowFeedback(false);
+        setSelectedAnswer("");
+        setSelectedScore(0);
       }, 2000);
     }
   };
