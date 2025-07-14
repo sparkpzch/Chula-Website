@@ -181,7 +181,7 @@ const IntroductionGame2 = () => {
   const { isPortrait } = useOrientation();
   const [introCurrentTime, setIntroCurrentTime] = useState(0);
   const [introDuration, setIntroDuration] = useState(0);
-  const [introIsMuted, setIntroIsMuted] = useState(true); // Start muted for mobile autoplay
+  const [introIsMuted, setIntroIsMuted] = useState(false); // Start unmuted
   const [introVolume, setIntroVolume] = useState(1);
   const [introShowVolumeSlider, setIntroShowVolumeSlider] = useState(false);
   const [introIsDragging, setIntroIsDragging] = useState(false);
@@ -470,6 +470,7 @@ const IntroductionGame2 = () => {
               autoPlay
               loop
               playsInline
+              muted={false}
               onTimeUpdate={introHandleTimeUpdate}
               onLoadedMetadata={introHandleLoadedMetadata}
             >
@@ -649,7 +650,6 @@ const IntroductionGame2 = () => {
               คะแนนของคุณถูกบันทึกแล้ว!
             </div>
           ) : null}
-          <div className="mt-2 text-lg">คะแนนรวม: {finalScore ?? 0}</div>
           {/* Certificate Download Button */}
           <button
             onClick={generateCertificate}
