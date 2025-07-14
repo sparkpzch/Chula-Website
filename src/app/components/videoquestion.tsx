@@ -374,9 +374,6 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                       <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
                     </div>
                   )}
-                  <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-                    {getChoiceLabel(video.choice_id)}
-                  </div>
                 </div>
                 {/* Text under video */}
                 <div className="flex items-center justify-center py-2 text-gray-600 text-sm md:text-base font-medium">
@@ -440,9 +437,6 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                       <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
                     </div>
                   )}
-                  <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-                    {videos[2].duration}
-                  </div>
                 </div>
                 {/* Text under video */}
                 <div className="flex items-center justify-center py-2 text-gray-600 text-sm md:text-base font-medium">
@@ -507,9 +501,6 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                       <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
                     </div>
                   )}
-                  <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-                    {getChoiceLabel(video.choice_id)}
-                  </div>
                 </div>
                 {/* Text under video */}
                 <div className="flex items-center justify-center py-2 text-gray-600 text-sm md:text-base font-medium">
