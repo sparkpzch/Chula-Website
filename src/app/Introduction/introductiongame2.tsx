@@ -112,10 +112,47 @@ const IntroductionGame2 = () => {
     };
   };
 
-  // Save score to DB when completed or after question 18
+  // Save score to database function
+  const saveScoreToDatabase = async () => {
+    if (!email) {
+      console.error("No email found in user state");
+      return;
+    }
+
+    setIsSavingScore(true);
+    try {
+      const finalScore = localStorage.getItem("userScore") || "0";
+
+      const response = await fetch("/api/users", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email,
+          score: parseInt(finalScore),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        console.log("Score saved successfully:", data);
+        setScoreSaved(true);
+      } else {
+        console.error("Failed to save score:", data.error);
+      }
+    } catch (error) {
+      console.error("Error saving score to database:", error);
+    } finally {
+      setIsSavingScore(false);
+    }
+  };
+
+  // Save score to DB when completed
   useEffect(() => {
-    // Save score if flowState is 'completed' or just finished question 18
-    if ((flowState === "completed" || flowState === "clip20") && !scoreSaved) {
+    // Save score if flowState is 'completed'
+    if (flowState === "completed" && !scoreSaved) {
       let userScore = 0;
       if (typeof window !== "undefined") {
         userScore = parseInt(localStorage.getItem("userScore") || "0");
@@ -186,19 +223,38 @@ const IntroductionGame2 = () => {
   const handleRetryQ11_3 = useCallback(() => setFlowState("question11"), []);
 
   // Handlers for subsequent flow states (after prequestion2)
+
+  // --- Updated flow for question12 after clipteacher1 ---
   const handleClipTeacher1Complete = () => setFlowState("question12");
   const handleQ12Next = (
     selectedAnswer: string,
     score: number,
-    _isCorrect?: boolean
+    isCorrect?: boolean,
+    isFirstTry?: boolean
   ) => {
-    if (score === 10 && selectedAnswer === "1") setFlowState("clip7");
-    else if (score === 10 && selectedAnswer === "2") setFlowState("clip8");
-    else if (score === -5) setFlowState("feedback2_2");
-    else setFlowState("clipteacher2"); // fallback
+    // For Question 12 flow:
+    // Choice 1 (correct) -> clip7 -> clipteacher2
+    // Choice 2 (correct) -> clip8 -> clipteacher2
+    // Choice 3 (wrong) -> feedback2_2 -> retry until correct (no score on retry)
+    
+    if (selectedAnswer === "1" && isCorrect) {
+      // Choice 1 is correct, go to clip7 (score already handled by Question component)
+      setFlowState("clip7");
+    } else if (selectedAnswer === "2" && isCorrect) {
+      // Choice 2 is correct, go to clip8 (score already handled by Question component)
+      setFlowState("clip8");
+    } else if (selectedAnswer === "3" || !isCorrect) {
+      // Choice 3 is wrong OR any incorrect answer -> go to feedback for retry
+      setFlowState("feedback2_2");
+    } else {
+      // Fallback - should not happen
+      setFlowState("question12");
+    }
   };
+  // After clip7 or clip8, always skip to clipteacher2
   const handleClip7Complete = () => setFlowState("clipteacher2");
   const handleClip8Complete = () => setFlowState("clipteacher2");
+  // Retry for feedback2_2 (choice3) until correct
   const handleRetryQ12 = () => setFlowState("question12");
 
   // Q13: After clipteacher2
@@ -208,8 +264,8 @@ const IntroductionGame2 = () => {
     score: number,
     _isCorrect?: boolean
   ) => {
-    if (score === 5 && selectedAnswer === "1") setFlowState("clip10");
-    else if (score === 10 && selectedAnswer === "2") setFlowState("clip11");
+    if (selectedAnswer === "1" && score === 5) setFlowState("clip10");
+    else if (selectedAnswer === "2" && score === 10) setFlowState("clip11");
     else if (score === -5) setFlowState("feedback2_3");
     else setFlowState("clipteacher3"); // fallback
   };
@@ -224,9 +280,9 @@ const IntroductionGame2 = () => {
     score: number,
     _isCorrect?: boolean
   ) => {
-    if (score === -5 && selectedAnswer === "1") setFlowState("feedback2_4");
-    else if (score === 10 && selectedAnswer === "2") setFlowState("clip12");
-    else if (score === 10 && selectedAnswer === "3") setFlowState("clip13");
+    if (selectedAnswer === "2" && score === 10) setFlowState("clip12");
+    else if (selectedAnswer === "3" && score === 10) setFlowState("clip13");
+    else if (score === -5) setFlowState("feedback2_4");
     else setFlowState("clipteacher4"); // fallback
   };
   const handleRetryQ14 = () => setFlowState("question14");
@@ -236,10 +292,9 @@ const IntroductionGame2 = () => {
   // Q15: After clipteacher4
   const handleClipTeacher4Complete = () => setFlowState("question15");
   const handleQ15Next = (selectedAnswer: string, score: number) => {
-    if (score === 10 && selectedAnswer === "1") setFlowState("clip14");
-    else if (score === -5 && selectedAnswer === "2")
-      setFlowState("feedback2_5");
-    else if (score === 10 && selectedAnswer === "3") setFlowState("clip15");
+    if (selectedAnswer === "1" && score === 10) setFlowState("clip14");
+    else if (selectedAnswer === "3" && score === 10) setFlowState("clip15");
+    else if (score === -5) setFlowState("feedback2_5");
     else setFlowState("clipteacher5"); // fallback
   };
   const handleClip14Complete = () => setFlowState("clipteacher5");
@@ -249,9 +304,9 @@ const IntroductionGame2 = () => {
   // Q16: After clipteacher5
   const handleClipTeacher5Complete = () => setFlowState("question16");
   const handleQ16Next = (selectedAnswer: string, score: number) => {
-    if (score === -5 && selectedAnswer === "1") setFlowState("feedback2_6");
-    else if (score === 10 && selectedAnswer === "2") setFlowState("clip16");
-    else if (score === 10 && selectedAnswer === "3") setFlowState("clip17");
+    if (selectedAnswer === "2" && score === 10) setFlowState("clip16");
+    else if (selectedAnswer === "3" && score === 10) setFlowState("clip17");
+    else if (score === -5) setFlowState("feedback2_6");
     else setFlowState("clipteacher6"); // fallback
   };
   const handleClip16Complete = () => setFlowState("clipteacher6");
@@ -261,10 +316,9 @@ const IntroductionGame2 = () => {
   // Q17: After clipteacher6
   const handleClipTeacher6Complete = () => setFlowState("question17");
   const handleQ17Next = (selectedAnswer: string, score: number) => {
-    if (score === 10 && selectedAnswer === "1") setFlowState("clip18");
-    else if (score === -5 && selectedAnswer === "2")
-      setFlowState("feedback2_7");
-    else if (score === 10 && selectedAnswer === "3") setFlowState("clip19");
+    if (selectedAnswer === "1" && score === 10) setFlowState("clip18");
+    else if (selectedAnswer === "3" && score === 10) setFlowState("clip19");
+    else if (score === -5) setFlowState("feedback2_7");
     else setFlowState("clipteacher7"); // fallback
   };
   const handleClip18Complete = () => setFlowState("clipteacher7");
@@ -273,20 +327,20 @@ const IntroductionGame2 = () => {
 
   // Q18: After clipteacher7
   const handleClipTeacher7Complete = () => setFlowState("question18");
-  const handleQ18Next = (
-    selectedAnswer: string,
-    score: number,
-    _isCorrect?: boolean,
-    _isFirstTry?: boolean
-  ) => {
-    if (score === 10 && selectedAnswer === "1") setFlowState("clip20");
-    else if (score === -5 && selectedAnswer === "2")
-      setFlowState("feedback2_8");
-    else setFlowState("clipteacher8"); // fallback
+  const handleQ18Next = (selectedAnswer: string, score: number) => {
+    if (selectedAnswer === "1" && score === 10) setFlowState("clip20");
+    else if (score === -5) setFlowState("feedback2_8");
+    else setFlowState("clipteacher8"); // fallback for choice 3 or other cases
   };
   const handleClip20Complete = () => setFlowState("clipteacher8");
   const handleRetryQ18 = () => setFlowState("question18");
-  const handleClipTeacher8Complete = () => setFlowState("completed");
+
+  // Final clipteacher8 completes the game and generates certificate
+  const handleClipTeacher8Complete = async () => {
+    // Save final score and show completion
+    await saveScoreToDatabase();
+    setFlowState("completed");
+  };
 
   const introTogglePlayPause = useCallback(() => {
     if (introVideoRef.current) {
@@ -415,7 +469,6 @@ const IntroductionGame2 = () => {
               autoPlay
               loop
               playsInline
-              muted
               onTimeUpdate={introHandleTimeUpdate}
               onLoadedMetadata={introHandleLoadedMetadata}
             >

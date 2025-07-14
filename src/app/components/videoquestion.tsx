@@ -40,6 +40,7 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
       // Reset score for new session (page refresh or new visit)
       localStorage.setItem("userScore", "0");
       sessionStorage.setItem("gameSessionStarted", "true");
+      sessionStorage.setItem("failedQuestions", "[]"); // Reset failed questions
       setTotalScore(0);
     } else {
       // Load existing score for ongoing session
@@ -49,6 +50,24 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
       }
     }
   }, []);
+
+  // Track failed questions globally to prevent scoring on retries
+  const getFailedQuestions = useCallback((): Set<number> => {
+    if (typeof window === "undefined") return new Set();
+    const failed = sessionStorage.getItem("failedQuestions");
+    return failed ? new Set(JSON.parse(failed)) : new Set();
+  }, []);
+
+  const addFailedQuestion = useCallback((questionNum: number) => {
+    if (typeof window === "undefined") return;
+    const failed = getFailedQuestions();
+    failed.add(questionNum);
+    sessionStorage.setItem("failedQuestions", JSON.stringify([...failed]));
+  }, [getFailedQuestions]);
+
+  const isQuestionFailed = useCallback((questionNum: number): boolean => {
+    return getFailedQuestions().has(questionNum);
+  }, [getFailedQuestions]);
 
   const updateScore = useCallback((scoreChange: number) => {
     const newScore = totalScore + scoreChange;
@@ -232,14 +251,28 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
       `chose video_${videoIndex}, choice_id: ${video.choice_id}, score: ${video.score}`
     );
 
-    // Update the score in localStorage
-    updateScore(choice.score);
+    // Check if this question has been failed before
+    const hasFailedBefore = isQuestionFailed(questionId);
+    const isCorrectAnswer = choice.score > 0;
+    
+    if (isCorrectAnswer && !hasFailedBefore) {
+      // Only award points if this is correct and never failed before
+      updateScore(choice.score);
+    } else if (!isCorrectAnswer) {
+      // Wrong answer - deduct points and mark as failed
+      updateScore(-5);
+      addFailedQuestion(questionId);
+    }
+    // If hasFailedBefore is true and answer is correct, don't award points
 
     setProcessingChoice(true);
 
     // Call custom choice handler if provided
     if (onChoiceSelect && questionData) {
-      onChoiceSelect(choice, questionData.question_id);
+      // Pass the actual score awarded (0 if failed before, otherwise original score)
+      const scoreAwarded = (isCorrectAnswer && hasFailedBefore) ? 0 : choice.score;
+      const modifiedChoice = { ...choice, score: scoreAwarded };
+      onChoiceSelect(modifiedChoice, questionData.question_id);
       setProcessingChoice(false);
       return;
     }
@@ -269,7 +302,7 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
     } finally {
       setProcessingChoice(false);
     }
-  }, [videos, onChoiceSelect, questionData, processingChoice, updateScore]);
+  }, [videos, onChoiceSelect, questionData, processingChoice, updateScore, questionId, isQuestionFailed, addFailedQuestion]);
 
   // Helper function to get simplified choice label
   const getChoiceLabel = (choiceId: number): string => {

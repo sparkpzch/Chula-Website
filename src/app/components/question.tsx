@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useAppSelector } from "../store/hooks";
 
 interface Choice {
@@ -41,6 +41,30 @@ const Question: React.FC<QuestionProps> = ({
   const [feedbackMessage, setFeedbackMessage] = useState<string>("");
   const [totalScore, setTotalScore] = useState<number>(0);
 
+  // Track failed questions globally to prevent scoring on retries
+  const getFailedQuestions = useCallback((): Set<number> => {
+    if (typeof window === "undefined") return new Set();
+    const failed = sessionStorage.getItem("failedQuestions");
+    return failed ? new Set(JSON.parse(failed)) : new Set();
+  }, []);
+
+  const addFailedQuestion = useCallback(
+    (questionNum: number) => {
+      if (typeof window === "undefined") return;
+      const failed = getFailedQuestions();
+      failed.add(questionNum);
+      sessionStorage.setItem("failedQuestions", JSON.stringify([...failed]));
+    },
+    [getFailedQuestions]
+  );
+
+  const isQuestionFailed = useCallback(
+    (questionNum: number): boolean => {
+      return getFailedQuestions().has(questionNum);
+    },
+    [getFailedQuestions]
+  );
+
   // Load score from localStorage on component mount
   useEffect(() => {
     // Check if this is a page refresh by looking for a session flag
@@ -50,6 +74,7 @@ const Question: React.FC<QuestionProps> = ({
       // Reset score for new session (page refresh or new visit)
       localStorage.setItem("userScore", "0");
       sessionStorage.setItem("gameSessionStarted", "true");
+      sessionStorage.setItem("failedQuestions", "[]"); // Reset failed questions
       setTotalScore(0);
     } else {
       // Load existing score for ongoing session
@@ -82,6 +107,12 @@ const Question: React.FC<QuestionProps> = ({
     };
 
     fetchQuestion();
+
+    // Reset attempt count when question number changes (including when returning from feedback)
+    setAttemptCount(0);
+    setSelectedAnswer("");
+    setSelectedScore(0);
+    setShowFeedback(false);
   }, [questionNumber]);
 
   useEffect(() => {
@@ -128,39 +159,57 @@ const Question: React.FC<QuestionProps> = ({
 
     const isCorrect = isCorrectAnswer(selectedScore);
     const isFirstTry = attemptCount === 0;
+    const hasFailedBefore = isQuestionFailed(questionNumber);
 
     setAttemptCount((prev) => prev + 1);
 
     if (isCorrect) {
       // Correct answer
-      if (isFirstTry) {
-        // First try - award full points
+      if (isFirstTry && !hasFailedBefore) {
+        // First try and never failed before - award full points
         updateScore(selectedScore);
-        setFeedbackMessage(`ถูกต้อง! คุณได้รับ ${selectedScore} คะแนน`);
-      } else {
-        // Not first try - no points awarded
-        setFeedbackMessage("ถูกต้อง! แต่ไม่ได้คะแนนเพราะไม่ใช่ครั้งแรก");
       }
+      // If hasFailedBefore is true, don't award points even on correct answer
 
-      setShowFeedback(true);
+      // Call onNext immediately for correct answers
+      if (onNext) {
+        // Map choice_id to answer position (1, 2, 3) for flow logic
+        const choiceIndex = questionData.choices.findIndex(
+          (choice) => choice.choice_id.toString() === selectedAnswer
+        );
+        const answerPosition = (choiceIndex + 1).toString();
 
-      // Move to next scene after showing feedback
-      setTimeout(() => {
-        if (onNext) {
-          onNext(selectedAnswer, selectedScore, true, isFirstTry);
-        }
-      }, 2000);
+        onNext(
+          answerPosition,
+          hasFailedBefore ? 0 : selectedScore,
+          true,
+          isFirstTry
+        );
+      }
     } else {
-      // Wrong answer - deduct 5 points
+      // Wrong answer - deduct 5 points and mark question as failed
       updateScore(-5);
+      addFailedQuestion(questionNumber);
       setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
       setShowFeedback(true);
 
-      // Reset for retry after showing feedback
+      // Call onNext for wrong answers to allow navigation to feedback screens
       setTimeout(() => {
-        setShowFeedback(false);
-        setSelectedAnswer("");
-        setSelectedScore(0);
+        if (onNext) {
+          // Map choice_id to answer position (1, 2, 3) for flow logic
+          const choiceIndex = questionData.choices.findIndex(
+            (choice) => choice.choice_id.toString() === selectedAnswer
+          );
+          const answerPosition = (choiceIndex + 1).toString();
+
+          // Pass the wrong answer details to the flow handler
+          onNext(answerPosition, -5, false, isFirstTry);
+        } else {
+          // Fallback: Reset for retry if no onNext handler
+          setShowFeedback(false);
+          setSelectedAnswer("");
+          setSelectedScore(0);
+        }
       }, 2000);
     }
   };
