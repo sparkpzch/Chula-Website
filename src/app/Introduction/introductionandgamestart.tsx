@@ -592,7 +592,7 @@ const IntroductionAndGameStart: React.FC = () => {
               onLoadedMetadata={handleLoadedMetadata}
             >
               <source
-                src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044821/Introduction_Game_dlg95a.mp4"
+                src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Introduction+Game.mp4"
                 type="video/mp4"
               />
               Your browser does not support the video tag.

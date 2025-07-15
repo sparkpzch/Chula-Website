@@ -133,7 +133,7 @@ const Feedback2_4: React.FC<Feedback2_4Props> = ({ onComplete, onRetry }) => {
         <video
           ref={videoRef}
           className="w-full h-full object-cover"
-          src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044871/FB_Game_2.4_Answer_1_hal6gd.mp4"
+          src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/FB+Game+2.4+(Answer+1).mp4"
           autoPlay
           playsInline
           muted={isMuted}

@@ -131,7 +131,7 @@ const PreQuestion2: React.FC<PreQuestion2Props> = ({ onComplete }) => {
           onEnded={handleVideoEnd}
         >
           <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044879/Question_2.1_mmdxv0.mp4"
+            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/Question+2.1.mp4"
             type="video/mp4"
           />
           Your browser does not support the video tag.

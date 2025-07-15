@@ -136,7 +136,7 @@ const Feedback2_1_2: React.FC<Feedback2_1_2Props> = ({
         <video
           ref={videoRef}
           className="w-full h-full object-cover"
-          src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044895/FB_Game_2.1_Answer_2_hmvp3g.mp4"
+          src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/FB+Game+2.1+(Answer+2).mp4"
           autoPlay
           playsInline
           muted={isMuted}

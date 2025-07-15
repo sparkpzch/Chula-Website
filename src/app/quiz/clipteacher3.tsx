@@ -121,7 +121,7 @@ const ClipTeacher3: React.FC<ClipTeacher3Props> = ({ onComplete }) => {
           onEnded={handleVideoEnd}
         >
           <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044879/Teacher_3_d6koha.mp4"
+            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/Teacher+3.mp4"
             type="video/mp4"
           />
           Your browser does not support the video tag.

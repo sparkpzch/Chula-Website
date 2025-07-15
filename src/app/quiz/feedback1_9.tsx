@@ -168,7 +168,7 @@ const Feedback1_9: React.FC<Feedback1_9Props> = ({
           onEnded={handleVideoEnd}
         >
           <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044816/Feed_back_1.9_nobhun.mp4"
+            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Feed+back+1.8.mp4"
             type="video/mp4"
           />
           Your browser does not support the video tag.

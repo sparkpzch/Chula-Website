@@ -173,7 +173,7 @@ const ClipGame1_9: React.FC<ClipGame1_9Props> = ({
           onEnded={handleVideoEnd}
         >
           <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044799/Clip_game_1.9_ybno29.mp4"
+            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Clip+game+1.9.mp4"
             type="video/mp4"
           />
           Your browser does not support the video tag.

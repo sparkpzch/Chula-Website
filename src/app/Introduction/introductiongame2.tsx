@@ -475,7 +475,7 @@ const IntroductionGame2 = () => {
               onLoadedMetadata={introHandleLoadedMetadata}
             >
               <source
-                src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751044900/Introduction_Game_2_ep8hqc.mp4"
+                src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/Introduction+Game+2.mp4"
                 type="video/mp4"
               />
               Your browser does not support the video tag.

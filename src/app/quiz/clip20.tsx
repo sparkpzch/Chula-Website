@@ -131,7 +131,7 @@ const Clip20: React.FC<Clip20Props> = ({ onComplete }) => {
           onEnded={handleVideoEnd}
         >
           <source
-            src="https://res.cloudinary.com/dirmb9zsf/video/upload/v1751045296/%E0%B8%84%E0%B8%A5%E0%B8%B4%E0%B8%9B%E0%B8%97%E0%B8%B5%E0%B9%88_20_nwbiwh.mov"
+            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/%E0%B8%84%E0%B8%A5%E0%B8%B4%E0%B8%9B%E0%B8%97%E0%B8%B5%E0%B9%88+20.mp4"
             type="video/mp4"
           />
           Your browser does not support the video tag.
