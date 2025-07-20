@@ -304,232 +304,256 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center p-4">
-      <div className="flex flex-col lg:flex-row gap-8 max-w-6xl w-full relative z-10">
-        {/* Login Form Card */}
-        <div
-          className="backdrop-blur-sm rounded-3xl shadow-2xl p-8 lg:p-12 flex-1 max-w-md mx-auto lg:mx-0 border-4 border-teal-400"
-          style={{ backgroundColor: "#F2D4CD" }}
-        >
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            {/* Email Field */}
-            <div>
-              <label className="block text-teal-600 font-bold text-lg mb-3 font-['Noto_Sans_Thai']">
-                Email
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                maxLength={55}
-                className="w-full px-4 py-4 border-b-4 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-lg font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
-                required
-                disabled={isSubmitting}
-                style={{ backgroundColor: "transparent" }}
-              />
-            </div>
-            {/* Student ID Field */}
-            <div>
-              <label className="block text-teal-600 font-bold text-lg mb-3 font-['Noto_Sans_Thai']">
-                รหัสนักศึกษา
-              </label>
-              <input
-                type="text"
-                name="studentId"
-                value={formData.studentId}
-                onChange={handleInputChange}
-                maxLength={10}
-                className="w-full px-4 py-4 border-b-4 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-lg font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
-                required
-                disabled={isSubmitting}
-                style={{ backgroundColor: "transparent" }}
-              />
-            </div>
+    <div className="min-h-screen flex">
+      <div className="w-[70%] relative">
+        <Image
+          src="/picture/STIN_Art.png"
+          alt="STIN Art"
+          fill
+          className="object-cover"
+          priority
+        />
+      </div>
 
-            {/* Name Fields Row */}
-            <div className="flex gap-4">
-              {/* First Name Field */}
-              <div className="flex-1">
-                <label className="block text-teal-600 font-bold text-lg mb-3 font-['Noto_Sans_Thai']">
-                  ชื่อจริง
-                </label>
-                <input
-                  type="text"
-                  name="firstName"
-                  value={formData.firstName}
-                  onChange={handleInputChange}
-                  maxLength={255}
-                  className="w-full px-4 py-4 border-b-4 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-lg font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
-                  required
-                  disabled={isSubmitting}
-                  style={{ backgroundColor: "transparent" }}
-                />
-              </div>
+      {/* Right side - Login Form (30%) */}
+      <div className="w-[30%] relative rounded-l-2xl overflow-hidden">
+        {/* Background image */}
+        <Image
+          src="/picture/background_orange.png"
+          alt="Background"
+          fill
+          className="object-cover"
+        />
 
-              {/* Last Name Field */}
-              <div className="flex-1">
-                <label className="block text-teal-600 font-bold text-lg mb-3 font-['Noto_Sans_Thai']">
-                  นามสกุล
-                </label>
-                <input
-                  type="text"
-                  name="lastName"
-                  value={formData.lastName}
-                  onChange={handleInputChange}
-                  maxLength={255}
-                  className="w-full px-4 py-4 border-b-4 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-lg font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
-                  required
-                  disabled={isSubmitting}
-                  style={{ backgroundColor: "transparent" }}
-                />
-              </div>
-            </div>
-            {/* Profile Picture Section */}
-            <div className="flex items-center gap-6">
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-2 font-['Noto_Sans_Thai']">
-                  รูปโปรไฟล์ (ไม่บังคับ)
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="w-full px-4 py-3 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-600 transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 bg-white/70"
-                  disabled={isSubmitting || isUploading}
-                />
-                {isUploading && (
-                  <p className="text-sm text-teal-600 mt-2 font-['Noto_Sans_Thai']">
-                    กำลังอัปโหลดรูปภาพ...
-                  </p>
-                )}
-              </div>
-
-              {/* Profile Picture Preview */}
-              {selectedImage && (
-                <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-pink-400 bg-pink-100 flex-shrink-0">
-                  <Image
-                    src={selectedImage}
-                    alt="Profile preview"
-                    fill
-                    className="object-cover"
+        {/* Login Form Container */}
+        <div className="relative z-10 h-full flex flex-col">
+          {/* Login Form Card */}
+          <div className="flex-1 p-6 flex flex-col justify-center">
+            <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 mx-4">
+              <form className="space-y-4" onSubmit={handleSubmit}>
+                {/* Email Field */}
+                <div>
+                  <label className="block text-teal-600 font-bold text-sm mb-1 font-['Noto_Sans_Thai']">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    maxLength={55}
+                    className="w-full px-3 py-2 border-b-2 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-sm font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
+                    required
+                    disabled={isSubmitting}
+                    placeholder="Enter your email"
+                    style={{ backgroundColor: "transparent" }}
                   />
                 </div>
-              )}
 
-              {/* Default Avatar if no image selected */}
-              {!selectedImage && (
-                <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-pink-400 bg-pink-100 flex-shrink-0 flex items-center justify-center">
-                  <svg
-                    className="w-12 h-12 text-teal-400"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
+                {/* Student ID Field */}
+                <div>
+                  <label className="block text-teal-600 font-bold text-sm mb-1 font-['Noto_Sans_Thai']">
+                    รหัสนักศึกษา
+                  </label>
+                  <input
+                    type="text"
+                    name="studentId"
+                    value={formData.studentId}
+                    onChange={handleInputChange}
+                    maxLength={10}
+                    className="w-full px-3 py-2 border-b-2 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-sm font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
+                    required
+                    disabled={isSubmitting}
+                    placeholder="Ex. 6440123"
+                    style={{ backgroundColor: "transparent" }}
+                  />
                 </div>
-              )}
-            </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full bg-orange-400 hover:bg-orange-500 disabled:bg-orange-300 disabled:cursor-not-allowed text-white font-bold py-4 px-8 rounded-2xl transition-colors shadow-lg text-xl font-['Noto_Sans_Thai']"
-            >
-              {isSubmitting ? "กำลังส่ง..." : "Login"}
-            </button>
-          </form>
-        </div>
-
-        {/* Global Score Card */}
-        <div
-          className="backdrop-blur-sm rounded-3xl shadow-2xl p-8 flex-1 max-w-md mx-auto lg:mx-0 border-4 border-teal-400"
-          style={{ backgroundColor: "#F2D4CD" }}
-        >
-          <h2 className="text-teal-600 font-bold text-2xl mb-6 font-['Noto_Sans_Thai']">
-            จัดอันดับ
-          </h2>
-
-          <div className="space-y-4 max-h-96 overflow-y-auto">
-            {isLoadingUsers ? (
-              // Loading state
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto"></div>
-                <p className="text-sm text-gray-600 mt-2 font-['Noto_Sans_Thai']">
-                  กำลังโหลดข้อมูล...
-                </p>
-              </div>
-            ) : topUsers.length > 0 ? (
-              // Display top users
-              topUsers.map((user, index) => {
-                const getRankColor = (rank: number) => {
-                  if (rank === 1) return "bg-yellow-400"; // Gold
-                  if (rank === 2) return "bg-gray-400"; // Silver
-                  if (rank === 3) return "bg-orange-400"; // Bronze
-                  return "bg-blue-400"; // Default for ranks 4-10
-                };
-
-                const rankColor = getRankColor(index + 1);
-
-                return (
-                  <div
-                    key={user.user_id}
-                    className="flex items-center gap-4 p-2 rounded-lg hover:bg-white/20 transition-colors"
-                  >
-                    <div
-                      className={`w-10 h-10 ${rankColor} rounded-full flex items-center justify-center font-bold text-white text-sm`}
-                    >
-                      {index + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bold text-base font-['Noto_Sans_Thai']">
-                        {user.score} คะแนน
-                      </div>
-                      <div className="text-sm text-gray-600 font-['Noto_Sans_Thai'] truncate">
-                        {user.firstname} {user.lastname}
-                      </div>
-                    </div>
-                    <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-teal-400 bg-teal-100 flex-shrink-0">
-                      {user.profile_pic_url ? (
-                        <Image
-                          src={user.profile_pic_url}
-                          alt={`${user.firstname} profile`}
-                          width={32}
-                          height={32}
-                          className="object-cover w-full h-full"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-teal-400 flex items-center justify-center">
-                          <svg
-                            className="w-4 h-4 text-white"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </div>
-                      )}
-                    </div>
+                {/* Name Fields Row */}
+                <div className="flex gap-2">
+                  {/* First Name Field */}
+                  <div className="flex-1">
+                    <label className="block text-teal-600 font-bold text-sm mb-1 font-['Noto_Sans_Thai']">
+                      ชื่อจริง
+                    </label>
+                    <input
+                      type="text"
+                      name="firstName"
+                      value={formData.firstName}
+                      onChange={handleInputChange}
+                      maxLength={255}
+                      className="w-full px-3 py-2 border-b-2 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-sm font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
+                      required
+                      disabled={isSubmitting}
+                      style={{ backgroundColor: "transparent" }}
+                    />
                   </div>
-                );
-              })
-            ) : (
-              // No users found
-              <div className="text-center py-8">
-                <p className="text-gray-600 font-['Noto_Sans_Thai']">
-                  ยังไม่มีข้อมูลผู้เล่น
-                </p>
+
+                  {/* Last Name Field */}
+                  <div className="flex-1">
+                    <label className="block text-teal-600 font-bold text-sm mb-1 font-['Noto_Sans_Thai']">
+                      นามสกุล
+                    </label>
+                    <input
+                      type="text"
+                      name="lastName"
+                      value={formData.lastName}
+                      onChange={handleInputChange}
+                      maxLength={255}
+                      className="w-full px-3 py-2 border-b-2 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-sm font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
+                      required
+                      disabled={isSubmitting}
+                      style={{ backgroundColor: "transparent" }}
+                    />
+                  </div>
+                </div>
+
+                {/* Profile Picture Section */}
+                <div className="flex items-center gap-3">
+                  <div className="flex-1">
+                    <label className="block text-xs font-medium text-gray-700 mb-1 font-['Noto_Sans_Thai']">
+                      รูปโปรไฟล์ (ไม่บังคับ)
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="w-full text-xs px-2 py-1 border border-teal-400 rounded focus:outline-none focus:border-teal-600 transition-colors file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 bg-white/70"
+                      disabled={isSubmitting || isUploading}
+                    />
+                    {isUploading && (
+                      <p className="text-xs text-teal-600 mt-1 font-['Noto_Sans_Thai']">
+                        กำลังอัปโหลดรูปภาพ...
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Profile Picture Preview */}
+                  {selectedImage && (
+                    <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 bg-pink-100 flex-shrink-0">
+                      <Image
+                        src={selectedImage}
+                        alt="Profile preview"
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+
+                  {/* Default Avatar if no image selected */}
+                  {!selectedImage && (
+                    <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 bg-pink-100 flex-shrink-0 flex items-center justify-center">
+                      <svg
+                        className="w-6 h-6 text-teal-400"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full bg-orange-400 hover:bg-orange-500 disabled:bg-orange-300 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg text-sm font-['Noto_Sans_Thai']"
+                >
+                  {isSubmitting ? "กำลังส่ง..." : "เข้าเกม"}
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {/* Global Score Card - Compact version */}
+          <div className="p-4 mx-4 mb-4">
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-4">
+              <h2 className="text-teal-600 font-bold text-lg mb-3 font-['Noto_Sans_Thai']">
+                จัดอันดับ
+              </h2>
+
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {isLoadingUsers ? (
+                  // Loading state
+                  <div className="text-center py-4">
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-600 mx-auto"></div>
+                    <p className="text-xs text-gray-600 mt-1 font-['Noto_Sans_Thai']">
+                      กำลังโหลดข้อมูล...
+                    </p>
+                  </div>
+                ) : topUsers.length > 0 ? (
+                  // Display top users
+                  topUsers.slice(0, 5).map((user, index) => {
+                    const getRankColor = (rank: number) => {
+                      if (rank === 1) return "bg-yellow-400"; // Gold
+                      if (rank === 2) return "bg-gray-400"; // Silver
+                      if (rank === 3) return "bg-orange-400"; // Bronze
+                      return "bg-blue-400"; // Default for ranks 4-10
+                    };
+
+                    const rankColor = getRankColor(index + 1);
+
+                    return (
+                      <div
+                        key={user.user_id}
+                        className="flex items-center gap-2 p-1 rounded hover:bg-white/20 transition-colors"
+                      >
+                        <div
+                          className={`w-6 h-6 ${rankColor} rounded-full flex items-center justify-center font-bold text-white text-xs`}
+                        >
+                          {index + 1}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold text-xs font-['Noto_Sans_Thai']">
+                            {user.score} คะแนน
+                          </div>
+                          <div className="text-xs text-gray-600 font-['Noto_Sans_Thai'] truncate">
+                            {user.firstname} {user.lastname}
+                          </div>
+                        </div>
+                        <div className="w-6 h-6 rounded-full overflow-hidden border border-teal-400 bg-teal-100 flex-shrink-0">
+                          {user.profile_pic_url ? (
+                            <Image
+                              src={user.profile_pic_url}
+                              alt={`${user.firstname} profile`}
+                              width={24}
+                              height={24}
+                              className="object-cover w-full h-full"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-teal-400 flex items-center justify-center">
+                              <svg
+                                className="w-3 h-3 text-white"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  // No users found
+                  <div className="text-center py-4">
+                    <p className="text-gray-600 text-xs font-['Noto_Sans_Thai']">
+                      ยังไม่มีข้อมูลผู้เล่น
+                    </p>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
