@@ -346,7 +346,7 @@ export default function Login() {
                     className="w-full px-3 py-2 border-b-2 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-sm font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
                     required
                     disabled={isSubmitting}
-                    placeholder="Enter your email"
+                    placeholder="กรุณาใส่อีเมลของคุณ"
                     style={{ backgroundColor: "transparent" }}
                   />
                 </div>
@@ -365,7 +365,7 @@ export default function Login() {
                     className="w-full px-3 py-2 border-b-2 border-teal-400 bg-transparent focus:outline-none focus:border-teal-600 transition-colors text-sm font-medium placeholder-teal-400/70 font-['Noto_Sans_Thai']"
                     required
                     disabled={isSubmitting}
-                    placeholder="Ex. 6440123"
+                    placeholder="เช่น 1234567890"
                     style={{ backgroundColor: "transparent" }}
                   />
                 </div>
@@ -375,7 +375,7 @@ export default function Login() {
                   {/* First Name Field */}
                   <div className="flex-1">
                     <label className="block text-teal-600 font-bold text-sm mb-1 font-['Noto_Sans_Thai']">
-                      ชื่อจริง
+                      ชื่อ
                     </label>
                     <input
                       type="text"
