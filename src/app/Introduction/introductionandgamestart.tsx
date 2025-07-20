@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import IntroductionToGame2 from "./introductiongame2";
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
@@ -43,6 +44,16 @@ type FlowState =
   | "clipgame1_10"
   | "completed";
 
+interface User {
+  user_id: number;
+  email: string;
+  student_id: string;
+  firstname: string;
+  lastname: string;
+  profile_pic_url: string | null;
+  score: number;
+}
+
 const IntroductionAndGameStart: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -60,10 +71,48 @@ const IntroductionAndGameStart: React.FC = () => {
   const totalQuestions = 10;
   // const [isSavingScore, setIsSavingScore] = useState(false); // No longer used
 
+  // Add state for top users and current user data
+  const [topUsers, setTopUsers] = useState<User[]>([]);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
   const { isPortrait } = useOrientation();
   const { email } = useAppSelector((state) => state.user);
   const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
+
+  // Fetch top users and current user data
+  useEffect(() => {
+    const fetchUsersData = async () => {
+      try {
+        const response = await fetch("/api/users");
+        if (response.ok) {
+          const users = await response.json();
+          // Sort by score descending
+          const sortedUsers = users
+            .sort((a: User, b: User) => b.score - a.score)
+            .slice(0, 10);
+          setTopUsers(sortedUsers);
+
+          // Find current user by email
+          if (email) {
+            const user = users.find((u: User) => u.email === email);
+            if (user) {
+              setCurrentUser(user);
+            }
+          }
+        } else {
+          console.error("Failed to fetch users");
+        }
+      } catch (error) {
+        console.error("Error fetching users:", error);
+      } finally {
+        setIsLoadingUsers(false);
+      }
+    };
+
+    fetchUsersData();
+  }, [email]);
 
   const handleStart = () => {
     setFlowState("question");
@@ -404,30 +453,239 @@ const IntroductionAndGameStart: React.FC = () => {
       if (showGame2) {
         return <IntroductionToGame2 />;
       }
-      return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-white">
-          <h1 className="text-3xl font-bold mb-6">ขอแสดงความยินดี!</h1>
-          <p className="mb-4 text-lg">คุณได้ทำแบบทดสอบครบทุกข้อแล้ว</p>
 
-          {/* Play Game 2 Button */}
-          <button
-            onClick={() => {
-              if (canPlayGame2) setShowGame2(true);
+      return (
+        <div className="min-h-screen relative overflow-hidden">
+          <style jsx>{`
+            @keyframes float {
+              0%,
+              100% {
+                transform: translateY(0px) rotate(0deg);
+              }
+              50% {
+                transform: translateY(-10px) rotate(180deg);
+              }
+            }
+            .floating-dot {
+              animation: float 4s ease-in-out infinite;
+            }
+          `}</style>
+
+          {/* Background with peach/pink gradient and dots pattern */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `
+                radial-gradient(circle at 20% 30%, rgba(255, 183, 151, 0.3) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(255, 200, 180, 0.3) 0%, transparent 30%),
+                radial-gradient(circle at 40% 80%, rgba(255, 162, 124, 0.2) 0%, transparent 25%),
+                linear-gradient(135deg, #ffcab0 0%, #ffeae6 50%, #ffd4c7 100%)
+              `,
             }}
-            disabled={!canPlayGame2}
-            className={`px-6 py-3 rounded-lg shadow-lg transition mb-4 mt-6 font-bold text-white ${
-              canPlayGame2
-                ? "bg-blue-600 hover:bg-blue-700"
-                : "bg-gray-400 cursor-not-allowed"
-            }`}
           >
-            Play Game 2
-          </button>
-          {!canPlayGame2 && (
-            <div className="text-red-600 font-semibold mt-1">
-              คุณต้องได้คะแนนอย่างน้อย 10 คะแนนเพื่อเล่นเกมถัดไป
+            {/* Decorative dots pattern */}
+            <div className="absolute inset-0 opacity-30">
+              {Array.from({ length: 50 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="absolute w-1 h-1 bg-orange-400 rounded-full floating-dot"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    animationDelay: `${Math.random() * 3}s`,
+                  }}
+                />
+              ))}
             </div>
-          )}
+          </div>
+
+          {/* Main Content */}
+          <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+            {/* User Profile Section */}
+            <div className="mb-8 text-center">
+              {/* Profile Avatar */}
+              <div className="w-24 h-24 md:w-32 md:h-32 mx-auto mb-4 relative">
+                <div className="w-full h-full rounded-full bg-gradient-to-br from-teal-400 to-teal-600 p-1">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-white flex items-center justify-center">
+                    {currentUser?.profile_pic_url ? (
+                      <Image
+                        src={currentUser.profile_pic_url}
+                        alt="Profile"
+                        fill
+                        className="object-cover rounded-full"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-teal-500 flex items-center justify-center">
+                        <svg
+                          className="w-12 h-12 md:w-16 md:h-16 text-white"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* User Name */}
+              <h1 className="text-2xl md:text-3xl font-bold text-teal-700 mb-2 font-['Noto_Sans_Thai']">
+                {currentUser
+                  ? `${currentUser.firstname} ${currentUser.lastname}`
+                  : `${firstName} ${lastName}`}
+              </h1>
+
+              {/* Score Display */}
+              <div className="bg-white/70 backdrop-blur-sm rounded-2xl px-6 py-3 mx-auto inline-block shadow-lg border border-teal-200">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-teal-600 font-medium font-['Noto_Sans_Thai']">
+                    คะแนนที่ได้
+                  </span>
+                  <span className="text-2xl font-bold text-teal-700">
+                    {userScore}
+                  </span>
+                </div>
+              </div>
+
+              {/* Congratulations Message */}
+              <div className="mt-6 bg-white/60 backdrop-blur-sm rounded-xl px-6 py-4 mx-auto max-w-md shadow-lg">
+                <p className="text-teal-700 font-medium font-['Noto_Sans_Thai']">
+                  ขอแสดงความยินดี! คุณได้ทำแบบทดสอบครบทุกข้อแล้ว
+                </p>
+              </div>
+            </div>
+
+            {/* Overall Score Section */}
+            <div className="w-full max-w-md mx-auto mb-6">
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-200">
+                <h2 className="text-xl md:text-2xl font-bold text-teal-600 mb-4 text-center font-['Noto_Sans_Thai']">
+                  Overall Score
+                </h2>
+
+                <div className="space-y-3 max-h-64 overflow-y-auto">
+                  {isLoadingUsers ? (
+                    // Loading state
+                    <div className="text-center py-4">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto"></div>
+                      <p className="text-sm text-gray-600 mt-2 font-['Noto_Sans_Thai']">
+                        กำลังโหลดข้อมูล...
+                      </p>
+                    </div>
+                  ) : topUsers.length > 0 ? (
+                    // Display top users
+                    topUsers.map((user, index) => {
+                      const getRankColor = (rank: number) => {
+                        if (rank === 1) return "bg-yellow-400"; // Gold
+                        if (rank === 2) return "bg-gray-400"; // Silver
+                        if (rank === 3) return "bg-orange-400"; // Bronze
+                        return "bg-teal-400"; // Default
+                      };
+
+                      const rankColor = getRankColor(index + 1);
+                      const isCurrentUser =
+                        currentUser && user.user_id === currentUser.user_id;
+
+                      return (
+                        <div
+                          key={user.user_id}
+                          className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
+                            isCurrentUser
+                              ? "bg-teal-100 border-2 border-teal-300"
+                              : "bg-gray-50 hover:bg-gray-100"
+                          }`}
+                        >
+                          {/* Rank Badge */}
+                          <div
+                            className={`w-8 h-8 ${rankColor} rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0`}
+                          >
+                            {index + 1}
+                          </div>
+
+                          {/* Profile Picture */}
+                          <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-gray-300 bg-gray-200 flex-shrink-0">
+                            {user.profile_pic_url ? (
+                              <Image
+                                src={user.profile_pic_url}
+                                alt={`${user.firstname} profile`}
+                                width={32}
+                                height={32}
+                                className="object-cover w-full h-full"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-teal-400 flex items-center justify-center">
+                                <svg
+                                  className="w-4 h-4 text-white"
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                                    clipRule="evenodd"
+                                  />
+                                </svg>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* User Info */}
+                          <div className="flex-1 min-w-0">
+                            <div className="font-bold text-sm text-gray-800 font-['Noto_Sans_Thai']">
+                              {user.score} คะแนน
+                            </div>
+                            <div className="text-sm text-gray-600 font-['Noto_Sans_Thai'] truncate">
+                              {user.firstname} {user.lastname}
+                            </div>
+                          </div>
+
+                          {/* Current User Indicator */}
+                          {isCurrentUser && (
+                            <div className="text-teal-600 font-bold text-sm font-['Noto_Sans_Thai']">
+                              คุณ
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  ) : (
+                    // No users found
+                    <div className="text-center py-4">
+                      <p className="text-gray-600 text-sm font-['Noto_Sans_Thai']">
+                        ยังไม่มีข้อมูลผู้เล่น
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Play Game 2 Button */}
+            <div className="text-center">
+              <button
+                onClick={() => {
+                  if (canPlayGame2) setShowGame2(true);
+                }}
+                disabled={!canPlayGame2}
+                className={`px-8 py-4 rounded-2xl shadow-lg transition-all duration-300 font-bold text-lg font-['Noto_Sans_Thai'] ${
+                  canPlayGame2
+                    ? "bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white transform hover:scale-105 shadow-orange-200"
+                    : "bg-gray-400 cursor-not-allowed text-white"
+                }`}
+              >
+                {canPlayGame2 ? "เล่นเกมต่อไป" : "เล่นเกมต่อไป"}
+              </button>
+              {!canPlayGame2 && (
+                <div className="text-red-600 font-semibold mt-3 text-sm font-['Noto_Sans_Thai'] bg-white/70 backdrop-blur-sm rounded-lg px-4 py-2 mx-auto inline-block">
+                  คุณต้องได้คะแนนอย่างน้อย 10 คะแนนเพื่อเล่นเกมถัดไป
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       );
     }
