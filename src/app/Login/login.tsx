@@ -304,8 +304,9 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      <div className="w-[70%] relative">
+    <div className="min-h-screen flex flex-col md:flex-row">
+      {/* Top section - Image (30% on mobile, 70% on desktop) */}
+      <div className="h-[30vh] md:h-screen md:w-[70%] relative">
         <Image
           src="/picture/STIN_Art.png"
           alt="STIN Art"
@@ -315,8 +316,8 @@ export default function Login() {
         />
       </div>
 
-      {/* Right side - Login Form (30%) */}
-      <div className="w-[30%] relative rounded-l-2xl overflow-hidden">
+      {/* Bottom section - Login Form (70% on mobile, 30% on desktop) */}
+      <div className="flex-1 md:w-[30%] relative md:rounded-l-2xl overflow-hidden">
         {/* Background image */}
         <Image
           src="/picture/background_orange.png"
@@ -328,9 +329,9 @@ export default function Login() {
         {/* Login Form Container */}
         <div className="relative z-10 h-full flex flex-col">
           {/* Login Form Card */}
-          <div className="flex-1 p-6 flex flex-col justify-center">
-            <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 mx-4">
-              <form className="space-y-4" onSubmit={handleSubmit}>
+          <div className="flex-1 p-4 md:p-6 flex flex-col justify-center">
+            <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-4 md:p-6 mx-2 md:mx-4">
+              <form className="space-y-3 md:space-y-4" onSubmit={handleSubmit}>
                 {/* Email Field */}
                 <div>
                   <label className="block text-teal-600 font-bold text-sm mb-1 font-['Noto_Sans_Thai']">
@@ -370,7 +371,7 @@ export default function Login() {
                 </div>
 
                 {/* Name Fields Row */}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   {/* First Name Field */}
                   <div className="flex-1">
                     <label className="block text-teal-600 font-bold text-sm mb-1 font-['Noto_Sans_Thai']">
@@ -409,7 +410,7 @@ export default function Login() {
                 </div>
 
                 {/* Profile Picture Section */}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className="flex-1">
                     <label className="block text-xs font-medium text-gray-700 mb-1 font-['Noto_Sans_Thai']">
                       รูปโปรไฟล์ (ไม่บังคับ)
@@ -429,33 +430,35 @@ export default function Login() {
                   </div>
 
                   {/* Profile Picture Preview */}
-                  {selectedImage && (
-                    <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 bg-pink-100 flex-shrink-0">
-                      <Image
-                        src={selectedImage}
-                        alt="Profile preview"
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  )}
-
-                  {/* Default Avatar if no image selected */}
-                  {!selectedImage && (
-                    <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 bg-pink-100 flex-shrink-0 flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-teal-400"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                          clipRule="evenodd"
+                  <div className="flex justify-center sm:justify-start">
+                    {selectedImage && (
+                      <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 bg-pink-100 flex-shrink-0">
+                        <Image
+                          src={selectedImage}
+                          alt="Profile preview"
+                          fill
+                          className="object-cover"
                         />
-                      </svg>
-                    </div>
-                  )}
+                      </div>
+                    )}
+
+                    {/* Default Avatar if no image selected */}
+                    {!selectedImage && (
+                      <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 bg-pink-100 flex-shrink-0 flex items-center justify-center">
+                        <svg
+                          className="w-6 h-6 text-teal-400"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Submit Button */}
@@ -471,13 +474,13 @@ export default function Login() {
           </div>
 
           {/* Global Score Card - Compact version */}
-          <div className="p-4 mx-4 mb-4">
-            <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-4">
-              <h2 className="text-teal-600 font-bold text-lg mb-3 font-['Noto_Sans_Thai']">
+          <div className="p-2 md:p-4 mx-2 md:mx-4 mb-2 md:mb-4">
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-3 md:p-4">
+              <h2 className="text-teal-600 font-bold text-base md:text-lg mb-2 md:mb-3 font-['Noto_Sans_Thai']">
                 จัดอันดับ
               </h2>
 
-              <div className="space-y-2 max-h-48 overflow-y-auto">
+              <div className="space-y-1 md:space-y-2 max-h-32 md:max-h-48 overflow-y-auto">
                 {isLoadingUsers ? (
                   // Loading state
                   <div className="text-center py-4">
@@ -504,7 +507,7 @@ export default function Login() {
                         className="flex items-center gap-2 p-1 rounded hover:bg-white/20 transition-colors"
                       >
                         <div
-                          className={`w-6 h-6 ${rankColor} rounded-full flex items-center justify-center font-bold text-white text-xs`}
+                          className={`w-5 h-5 md:w-6 md:h-6 ${rankColor} rounded-full flex items-center justify-center font-bold text-white text-xs`}
                         >
                           {index + 1}
                         </div>
@@ -516,19 +519,19 @@ export default function Login() {
                             {user.firstname} {user.lastname}
                           </div>
                         </div>
-                        <div className="w-6 h-6 rounded-full overflow-hidden border border-teal-400 bg-teal-100 flex-shrink-0">
+                        <div className="w-5 h-5 md:w-6 md:h-6 rounded-full overflow-hidden border border-teal-400 bg-teal-100 flex-shrink-0">
                           {user.profile_pic_url ? (
                             <Image
                               src={user.profile_pic_url}
                               alt={`${user.firstname} profile`}
-                              width={24}
-                              height={24}
-                              className="object-cover w-full h-full"
+                              width={20}
+                              height={20}
+                              className="object-cover w-full h-full md:w-6 md:h-6"
                             />
                           ) : (
                             <div className="w-full h-full bg-teal-400 flex items-center justify-center">
                               <svg
-                                className="w-3 h-3 text-white"
+                                className="w-2 h-2 md:w-3 md:h-3 text-white"
                                 fill="currentColor"
                                 viewBox="0 0 20 20"
                               >
