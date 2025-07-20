@@ -49,30 +49,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check for existing email
-    const existingEmail = await prisma.user.findUnique({
-      where: { email: email },
-    });
-
-    if (existingEmail) {
-      return NextResponse.json(
-        { error: "Email already exists" },
-        { status: 400 }
-      );
-    }
-
-    // Check for existing student ID
-    const existingStudentId = await prisma.user.findUnique({
-      where: { student_id: studentId },
-    });
-
-    if (existingStudentId) {
-      return NextResponse.json(
-        { error: "Student ID already exists" },
-        { status: 400 }
-      );
-    }
-
     // Check for existing profile picture URL if provided
     if (profileImageUrl) {
       const existingProfilePic = await prisma.user.findFirst({
@@ -171,9 +147,18 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    // Find and update user score
-    const updatedUser = await prisma.user.update({
+    // Find the most recent user with this email and update their score
+    const user = await prisma.user.findFirst({
       where: { email: email },
+      orderBy: { user_id: "desc" }, // Get the most recent user with this email
+    });
+
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { user_id: user.user_id },
       data: { score: score },
       select: {
         user_id: true,

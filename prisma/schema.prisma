@@ -9,8 +9,8 @@ datasource db {
 
 model User {
   user_id         Int     @id @default(autoincrement())
-  email           String  @unique @db.VarChar(55)
-  student_id      String  @unique @db.VarChar(10)
+  email           String  @db.VarChar(55)
+  student_id      String  @db.VarChar(10)
   firstname       String  @db.VarChar(255)
   lastname        String  @db.VarChar(255)
   profile_pic_url String? @unique @db.VarChar(255)

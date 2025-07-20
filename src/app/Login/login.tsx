@@ -242,14 +242,6 @@ export default function Login() {
       } else {
         if (data.error) {
           switch (data.error) {
-            case "Email already exists":
-              toast.error("อีเมลนี้ถูกใช้งานแล้ว กรุณาใช้อีเมลอื่น");
-              break;
-            case "Student ID already exists":
-              toast.error(
-                "รหัสนักศึกษานี้ถูกใช้งานแล้ว กรุณาตรวจสอบรหัสนักศึกษา"
-              );
-              break;
             case "Name already exists":
               toast.error("กรุณาอย่าใช้ชื่อซ้ำ");
               break;
