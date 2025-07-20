@@ -20,12 +20,29 @@ export default function Home() {
   }
 
   return (
-    <div className="relative min-h-screen w-full font-['Noto_Sans_Thai']">
+    <div
+      className="relative min-h-screen w-full font-['Noto_Sans_Thai']"
+      style={{
+        backgroundImage: "url('/picture/background_orange.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       {/* Scrollable Content */}
       <div className="relative z-10 min-h-screen overflow-y-auto">
         <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className="text-center" style={{ color: "#619b96" }}>
+              {/* Logo Section */}
+              <div className="mb-2">
+                <img
+                  src="/picture/Logo_STIN.png"
+                  alt="STIN Logo"
+                  className="mx-auto mb-1 max-h-48 w-auto"
+                />
+              </div>
+
               {/* Terms of Service Section */}
               <div className="mb-8">
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6 font-['Noto_Sans_Thai']">
