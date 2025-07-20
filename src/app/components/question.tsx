@@ -41,29 +41,14 @@ const Question: React.FC<QuestionProps> = ({
   const [feedbackMessage, setFeedbackMessage] = useState<string>("");
   const [totalScore, setTotalScore] = useState<number>(0);
 
-  // Track failed questions globally to prevent scoring on retries
-  const getFailedQuestions = useCallback((): Set<number> => {
-    if (typeof window === "undefined") return new Set();
+  // Track failed questions for session management
+  const addFailedQuestion = useCallback((questionNum: number) => {
+    if (typeof window === "undefined") return;
     const failed = sessionStorage.getItem("failedQuestions");
-    return failed ? new Set(JSON.parse(failed)) : new Set();
+    const failedSet = failed ? new Set(JSON.parse(failed)) : new Set();
+    failedSet.add(questionNum);
+    sessionStorage.setItem("failedQuestions", JSON.stringify([...failedSet]));
   }, []);
-
-  const addFailedQuestion = useCallback(
-    (questionNum: number) => {
-      if (typeof window === "undefined") return;
-      const failed = getFailedQuestions();
-      failed.add(questionNum);
-      sessionStorage.setItem("failedQuestions", JSON.stringify([...failed]));
-    },
-    [getFailedQuestions]
-  );
-
-  const isQuestionFailed = useCallback(
-    (questionNum: number): boolean => {
-      return getFailedQuestions().has(questionNum);
-    },
-    [getFailedQuestions]
-  );
 
   // Load score from localStorage on component mount
   useEffect(() => {
@@ -159,17 +144,19 @@ const Question: React.FC<QuestionProps> = ({
 
     const isCorrect = isCorrectAnswer(selectedScore);
     const isFirstTry = attemptCount === 0;
-    const hasFailedBefore = isQuestionFailed(questionNumber);
 
     setAttemptCount((prev) => prev + 1);
 
     if (isCorrect) {
-      // Correct answer
-      if (isFirstTry && !hasFailedBefore) {
-        // First try and never failed before - award full points
-        updateScore(selectedScore);
+      // Correct answer - only award points on first try
+      let pointsToAward = 0;
+
+      if (isFirstTry) {
+        // First try correct - award full points from database
+        pointsToAward = selectedScore;
+        updateScore(pointsToAward);
       }
-      // If hasFailedBefore is true, don't award points even on correct answer
+      // No points awarded for correct answers on retries
 
       // Call onNext immediately for correct answers
       if (onNext) {
@@ -179,18 +166,19 @@ const Question: React.FC<QuestionProps> = ({
         );
         const answerPosition = (choiceIndex + 1).toString();
 
-        onNext(
-          answerPosition,
-          hasFailedBefore ? 0 : selectedScore,
-          true,
-          isFirstTry
-        );
+        onNext(answerPosition, pointsToAward, true, isFirstTry);
       }
     } else {
-      // Wrong answer - deduct 5 points and mark question as failed
-      updateScore(-5);
-      addFailedQuestion(questionNumber);
-      setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
+      // Wrong answer - only deduct points on first try
+      if (isFirstTry) {
+        updateScore(-5);
+        addFailedQuestion(questionNumber);
+        setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
+      } else {
+        // Retry attempt - no score change
+        setFeedbackMessage(`ผิด! กรุณาลองใหม่`);
+      }
+
       setShowFeedback(true);
 
       // Reset for retry after showing feedback
