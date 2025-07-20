@@ -35,6 +35,7 @@ import Feedback2_2 from "../quiz/feedback2_2";
 import Feedback2_3 from "../quiz/feedback2_3";
 import Feedback2_4 from "../quiz/feedback2_4";
 import Question from "../components/question";
+import QuestionGame2 from "../components/questiongame2";
 import VideoQuestion from "../components/videoquestion";
 import type { Choice } from "../components/types/videoquestion.types";
 
@@ -201,16 +202,24 @@ const IntroductionGame2 = () => {
   const handleQ11Next = useCallback((
     selectedAnswer: string,
     score: number,
-    _isCorrect?: boolean
+    isCorrect?: boolean
   ) => {
-    if (selectedAnswer === "1") setFlowState("clipteacher1");
-    else if (selectedAnswer === "2") setFlowState("feedback2_1_2");
-    else if (selectedAnswer === "3") setFlowState("feedback2_1_3");
-    else setFlowState("clipteacher1"); // fallback
+    if (isCorrect) {
+      // Any correct answer goes to clipteacher1
+      setFlowState("clipteacher1");
+    } else {
+      // Wrong answers go to specific feedback based on choice
+      if (selectedAnswer === "2") setFlowState("feedback2_1_2");
+      else if (selectedAnswer === "3") setFlowState("feedback2_1_3");
+      else setFlowState("feedback2_1_2"); // fallback feedback
+    }
   }, []);
   
   // Handler for Q11 VideoQuestion choice selection
   const handleQ11ChoiceSelect = useCallback((choice: Choice, questionId: number) => {
+    // For VideoQuestion, determine if the choice is correct based on score
+    const isCorrect = choice.score > 0;
+    
     // Map choice_id to answer number for the flow logic
     let answerNumber: string;
     if (choice.choice_id === 31) answerNumber = "1";
@@ -218,7 +227,7 @@ const IntroductionGame2 = () => {
     else if (choice.choice_id === 33) answerNumber = "3";
     else answerNumber = choice.choice_id.toString(); // fallback
     
-    handleQ11Next(answerNumber, choice.score);
+    handleQ11Next(answerNumber, choice.score, isCorrect);
   }, [handleQ11Next]);
   
   // Retry handlers for Q11 feedback
@@ -238,20 +247,21 @@ const IntroductionGame2 = () => {
     // For Question 12 flow:
     // Choice 1 (correct) -> clip7 -> clipteacher2
     // Choice 2 (correct) -> clip8 -> clipteacher2
-    // Choice 3 (wrong) -> feedback2_2 -> retry until correct (no score on retry)
+    // Choice 3 or any wrong answer -> feedback2_2 -> retry until correct (no score on retry)
     
-    if (selectedAnswer === "1" && isCorrect) {
-      // Choice 1 is correct, go to clip7 (score already handled by Question component)
-      setFlowState("clip7");
-    } else if (selectedAnswer === "2" && isCorrect) {
-      // Choice 2 is correct, go to clip8 (score already handled by Question component)
-      setFlowState("clip8");
-    } else if (selectedAnswer === "3" || !isCorrect) {
-      // Choice 3 is wrong OR any incorrect answer -> go to feedback for retry
-      setFlowState("feedback2_2");
+    if (isCorrect) {
+      // Correct answer - show appropriate clip based on choice
+      if (selectedAnswer === "1") {
+        setFlowState("clip7");
+      } else if (selectedAnswer === "2") {
+        setFlowState("clip8");
+      } else {
+        // Other correct answers go directly to clipteacher2
+        setFlowState("clipteacher2");
+      }
     } else {
-      // Fallback - should not happen
-      setFlowState("question12");
+      // Wrong answer -> go to feedback for retry
+      setFlowState("feedback2_2");
     }
   };
   // After clip7 or clip8, always skip to clipteacher2
@@ -265,12 +275,17 @@ const IntroductionGame2 = () => {
   const handleQ13Next = (
     selectedAnswer: string,
     score: number,
-    _isCorrect?: boolean
+    isCorrect?: boolean
   ) => {
-    if (selectedAnswer === "1" && score === 5) setFlowState("clip10");
-    else if (selectedAnswer === "2" && score === 10) setFlowState("clip11");
-    else if (score === -5) setFlowState("feedback2_3");
-    else setFlowState("clipteacher3"); // fallback
+    if (isCorrect) {
+      // Correct answer - show appropriate clip based on choice
+      if (selectedAnswer === "1") setFlowState("clip10");
+      else if (selectedAnswer === "2") setFlowState("clip11");
+      else setFlowState("clipteacher3"); // fallback for other correct answers
+    } else {
+      // Wrong answer - show feedback
+      setFlowState("feedback2_3");
+    }
   };
   const handleClip10Complete = () => setFlowState("clipteacher3");
   const handleClip11Complete = () => setFlowState("clipteacher3");
@@ -281,12 +296,17 @@ const IntroductionGame2 = () => {
   const handleQ14Next = (
     selectedAnswer: string,
     score: number,
-    _isCorrect?: boolean
+    isCorrect?: boolean
   ) => {
-    if (selectedAnswer === "2" && score === 10) setFlowState("clip12");
-    else if (selectedAnswer === "3" && score === 10) setFlowState("clip13");
-    else if (score === -5) setFlowState("feedback2_4");
-    else setFlowState("clipteacher4"); // fallback
+    if (isCorrect) {
+      // Correct answer - show appropriate clip based on choice
+      if (selectedAnswer === "2") setFlowState("clip12");
+      else if (selectedAnswer === "3") setFlowState("clip13");
+      else setFlowState("clipteacher4"); // fallback for other correct answers
+    } else {
+      // Wrong answer - show feedback
+      setFlowState("feedback2_4");
+    }
   };
   const handleRetryQ14 = () => setFlowState("question14");
   const handleClip12Complete = () => setFlowState("clipteacher4");
@@ -294,11 +314,16 @@ const IntroductionGame2 = () => {
 
   // Q15: After clipteacher4
   const handleClipTeacher4Complete = () => setFlowState("question15");
-  const handleQ15Next = (selectedAnswer: string, score: number) => {
-    if (selectedAnswer === "1" && score === 10) setFlowState("clip14");
-    else if (selectedAnswer === "3" && score === 10) setFlowState("clip15");
-    else if (score === -5) setFlowState("feedback2_5");
-    else setFlowState("clipteacher5"); // fallback
+  const handleQ15Next = (selectedAnswer: string, score: number, isCorrect?: boolean) => {
+    if (isCorrect) {
+      // Correct answer - show appropriate clip based on choice
+      if (selectedAnswer === "1") setFlowState("clip14");
+      else if (selectedAnswer === "3") setFlowState("clip15");
+      else setFlowState("clipteacher5"); // fallback for other correct answers
+    } else {
+      // Wrong answer - show feedback
+      setFlowState("feedback2_5");
+    }
   };
   const handleClip14Complete = () => setFlowState("clipteacher5");
   const handleClip15Complete = () => setFlowState("clipteacher5");
@@ -306,11 +331,16 @@ const IntroductionGame2 = () => {
 
   // Q16: After clipteacher5
   const handleClipTeacher5Complete = () => setFlowState("question16");
-  const handleQ16Next = (selectedAnswer: string, score: number) => {
-    if (selectedAnswer === "2" && score === 10) setFlowState("clip16");
-    else if (selectedAnswer === "3" && score === 10) setFlowState("clip17");
-    else if (score === -5) setFlowState("feedback2_6");
-    else setFlowState("clipteacher6"); // fallback
+  const handleQ16Next = (selectedAnswer: string, score: number, isCorrect?: boolean) => {
+    if (isCorrect) {
+      // Correct answer - show appropriate clip based on choice
+      if (selectedAnswer === "2") setFlowState("clip16");
+      else if (selectedAnswer === "3") setFlowState("clip17");
+      else setFlowState("clipteacher6"); // fallback for other correct answers
+    } else {
+      // Wrong answer - show feedback
+      setFlowState("feedback2_6");
+    }
   };
   const handleClip16Complete = () => setFlowState("clipteacher6");
   const handleClip17Complete = () => setFlowState("clipteacher6");
@@ -318,11 +348,16 @@ const IntroductionGame2 = () => {
 
   // Q17: After clipteacher6
   const handleClipTeacher6Complete = () => setFlowState("question17");
-  const handleQ17Next = (selectedAnswer: string, score: number) => {
-    if (selectedAnswer === "1" && score === 10) setFlowState("clip18");
-    else if (selectedAnswer === "3" && score === 10) setFlowState("clip19");
-    else if (score === -5) setFlowState("feedback2_7");
-    else setFlowState("clipteacher7"); // fallback
+  const handleQ17Next = (selectedAnswer: string, score: number, isCorrect?: boolean) => {
+    if (isCorrect) {
+      // Correct answer - show appropriate clip based on choice
+      if (selectedAnswer === "1") setFlowState("clip18");
+      else if (selectedAnswer === "3") setFlowState("clip19");
+      else setFlowState("clipteacher7"); // fallback for other correct answers
+    } else {
+      // Wrong answer - show feedback
+      setFlowState("feedback2_7");
+    }
   };
   const handleClip18Complete = () => setFlowState("clipteacher7");
   const handleClip19Complete = () => setFlowState("clipteacher7");
@@ -330,10 +365,15 @@ const IntroductionGame2 = () => {
 
   // Q18: After clipteacher7
   const handleClipTeacher7Complete = () => setFlowState("question18");
-  const handleQ18Next = (selectedAnswer: string, score: number) => {
-    if (selectedAnswer === "1" && score === 10) setFlowState("clip20");
-    else if (score === -5) setFlowState("feedback2_8");
-    else setFlowState("clipteacher8"); // fallback for choice 3 or other cases
+  const handleQ18Next = (selectedAnswer: string, score: number, isCorrect?: boolean) => {
+    if (isCorrect) {
+      // Correct answer - show appropriate clip based on choice
+      if (selectedAnswer === "1") setFlowState("clip20");
+      else setFlowState("clipteacher8"); // fallback for other correct answers
+    } else {
+      // Wrong answer - show feedback
+      setFlowState("feedback2_8");
+    }
   };
   const handleClip20Complete = () => setFlowState("clipteacher8");
   const handleRetryQ18 = () => setFlowState("question18");
@@ -560,7 +600,7 @@ const IntroductionGame2 = () => {
     case "clipteacher1":
       return <ClipTeacher1 onComplete={handleClipTeacher1Complete} />;
     case "question12":
-      return <Question questionNumber={12} onNext={handleQ12Next} />;
+      return <QuestionGame2 questionNumber={12} onNext={handleQ12Next} />;
     case "clip7":
       return <Clip7 onComplete={handleClip7Complete} />;
     case "clip8":
@@ -570,7 +610,7 @@ const IntroductionGame2 = () => {
     case "clipteacher2":
       return <ClipTeacher2 onComplete={handleClipTeacher2Complete} />;
     case "question13":
-      return <Question questionNumber={13} onNext={handleQ13Next} />;
+      return <QuestionGame2 questionNumber={13} onNext={handleQ13Next} />;
     case "clip10":
       return <Clip10 onComplete={handleClip10Complete} />;
     case "clip11":
@@ -580,7 +620,7 @@ const IntroductionGame2 = () => {
     case "clipteacher3":
       return <ClipTeacher3 onComplete={handleClipTeacher3Complete} />;
     case "question14":
-      return <Question questionNumber={14} onNext={handleQ14Next} />;
+      return <QuestionGame2 questionNumber={14} onNext={handleQ14Next} />;
     case "feedback2_4":
       return <Feedback2_4 onRetry={handleRetryQ14} />;
     case "clip12":
@@ -590,7 +630,7 @@ const IntroductionGame2 = () => {
     case "clipteacher4":
       return <ClipTeacher4 onComplete={handleClipTeacher4Complete} />;
     case "question15":
-      return <Question questionNumber={15} onNext={handleQ15Next} />;
+      return <QuestionGame2 questionNumber={15} onNext={handleQ15Next} />;
     case "feedback2_5":
       return <Feedback2_5 onRetry={handleRetryQ15} />;
     case "clip14":
@@ -600,7 +640,7 @@ const IntroductionGame2 = () => {
     case "clipteacher5":
       return <ClipTeacher5 onComplete={handleClipTeacher5Complete} />;
     case "question16":
-      return <Question questionNumber={16} onNext={handleQ16Next} />;
+      return <QuestionGame2 questionNumber={16} onNext={handleQ16Next} />;
     case "feedback2_6":
       return <Feedback2_6 onRetry={handleRetryQ16} />;
     case "clip16":
@@ -610,7 +650,7 @@ const IntroductionGame2 = () => {
     case "clipteacher6":
       return <ClipTeacher6 onComplete={handleClipTeacher6Complete} />;
     case "question17":
-      return <Question questionNumber={17} onNext={handleQ17Next} />;
+      return <QuestionGame2 questionNumber={17} onNext={handleQ17Next} />;
     case "feedback2_7":
       return <Feedback2_7 onRetry={handleRetryQ17} />;
     case "clip18":
@@ -620,7 +660,7 @@ const IntroductionGame2 = () => {
     case "clipteacher7":
       return <ClipTeacher7 onComplete={handleClipTeacher7Complete} />;
     case "question18":
-      return <Question questionNumber={18} onNext={handleQ18Next} />;
+      return <QuestionGame2 questionNumber={18} onNext={handleQ18Next} />;
     case "feedback2_8":
       return <Feedback2_8 onRetry={handleRetryQ18} />;
     case "clip20":
