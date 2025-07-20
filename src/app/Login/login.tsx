@@ -305,9 +305,9 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-200 via-pink-100 to-pink-50 flex">
-      {/* Artwork Section - 70% */}
-      <div className="flex-[0.7] relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-pink-200 via-pink-100 to-pink-50 flex flex-col md:flex-row relative">
+      {/* Artwork Section - 30% on mobile (top), 70% on desktop (left) */}
+      <div className="w-full h-[30vh] min-h-[200px] md:w-[70%] md:h-full absolute top-0 left-0 md:relative md:top-auto md:left-auto overflow-hidden z-0">
         {/* Fullscreen STIN_Art.png background */}
         <Image
           src="/picture/STIN_Art.png"
@@ -318,8 +318,8 @@ export default function Login() {
         />
       </div>
 
-      {/* Login Container - 30% */}
-      <div className="flex-[0.3] relative flex items-center justify-center p-6 rounded-l-[32px] overflow-hidden">
+      {/* Login Container - 70% on mobile (bottom), 30% on desktop (right) */}
+      <div className="w-full h-[70vh] md:w-[30%] md:h-full absolute top-[30vh] left-0 md:relative md:top-auto md:left-auto flex items-center justify-center p-3 md:p-6 rounded-t-[32px] md:rounded-l-[32px] md:rounded-t-none overflow-hidden z-10">
         {/* Background image */}
         <Image
           src="/picture/background_orange.png"
@@ -328,11 +328,11 @@ export default function Login() {
           className="object-cover"
         />
         {/* Content overlay */}
-        <div className="relative z-10 w-full max-w-sm">
+        <div className="relative z-10 w-full max-w-sm mx-auto h-full flex flex-col justify-center py-2 md:py-0">
           {/* Profile Icon */}
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center mb-2 md:mb-6">
             <div
-              className="relative w-20 h-20 rounded-full overflow-hidden border-1 border-teal-500 flex items-center justify-center shadow-lg"
+              className="relative w-12 h-12 md:w-20 md:h-20 rounded-full overflow-hidden border-1 border-teal-500 flex items-center justify-center shadow-lg"
               style={{ background: "rgba(255,255,255,0.7)" }}
             >
               {selectedImage ? (
@@ -359,12 +359,15 @@ export default function Login() {
           </div>
 
           {/* Form */}
-          <form className="space-y-4" onSubmit={handleSubmit}>
+          <form
+            className="space-y-1 md:space-y-4 flex-1 flex flex-col justify-center"
+            onSubmit={handleSubmit}
+          >
             {/* Email Field */}
             <div>
               <label
                 htmlFor="email"
-                className="block text-teal-600 font-medium text-base mb-1"
+                className="block text-teal-600 font-medium text-xs md:text-base mb-0.5"
               >
                 Email
               </label>
@@ -376,17 +379,16 @@ export default function Login() {
                 onChange={handleInputChange}
                 placeholder="กรุณาใส่อีเมลของคุณ"
                 maxLength={55}
-                className="w-full px-3 py-2 bg-pink-50 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200 placeholder-gray-400 text-gray-700 text-sm"
+                className="w-full px-2 py-1.5 md:px-3 md:py-2 bg-pink-50 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200 placeholder-gray-400 text-gray-700 text-xs md:text-sm"
                 required
                 disabled={isSubmitting}
               />
             </div>
-
             {/* Student ID Field */}
             <div>
               <label
                 htmlFor="studentId"
-                className="block text-teal-600 font-medium text-base mb-1"
+                className="block text-teal-600 font-medium text-xs md:text-base mb-0.5"
               >
                 รหัสนักศึกษา
               </label>
@@ -398,18 +400,17 @@ export default function Login() {
                 onChange={handleInputChange}
                 placeholder="เช่น 0000000000"
                 maxLength={10}
-                className="w-full px-3 py-2 bg-pink-50 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200 placeholder-gray-400 text-gray-700 text-sm"
+                className="w-full px-2 py-1.5 md:px-3 md:py-2 bg-pink-50 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200 placeholder-gray-400 text-gray-700 text-xs md:text-sm"
                 required
                 disabled={isSubmitting}
               />
             </div>
-
             {/* Name and Surname Fields */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-1 md:gap-3">
               <div>
                 <label
                   htmlFor="firstName"
-                  className="block text-teal-600 font-medium text-base mb-1"
+                  className="block text-teal-600 font-medium text-xs md:text-base mb-0.5"
                 >
                   ชื่อ
                 </label>
@@ -420,7 +421,7 @@ export default function Login() {
                   value={formData.firstName}
                   onChange={handleInputChange}
                   maxLength={255}
-                  className="w-full px-3 py-2 bg-pink-50 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200 text-gray-700 text-sm"
+                  className="w-full px-2 py-1.5 md:px-3 md:py-2 bg-pink-50 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200 text-gray-700 text-xs md:text-sm"
                   required
                   disabled={isSubmitting}
                 />
@@ -428,7 +429,7 @@ export default function Login() {
               <div>
                 <label
                   htmlFor="lastName"
-                  className="block text-teal-600 font-medium text-base mb-1"
+                  className="block text-teal-600 font-medium text-xs md:text-base mb-0.5"
                 >
                   นามสกุล
                 </label>
@@ -439,75 +440,75 @@ export default function Login() {
                   value={formData.lastName}
                   onChange={handleInputChange}
                   maxLength={255}
-                  className="w-full px-3 py-2 bg-pink-50 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200 text-gray-700 text-sm"
+                  className="w-full px-2 py-1.5 md:px-3 md:py-2 bg-pink-50 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-500 focus:bg-white transition-all duration-200 text-gray-700 text-xs md:text-sm"
                   required
                   disabled={isSubmitting}
                 />
               </div>
             </div>
-
             {/* Profile Picture Section */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-1 md:gap-3">
               <div className="flex-1">
-                <label className="block text-teal-600 font-medium text-sm mb-1">
+                <label className="block text-teal-600 font-medium text-xs md:text-sm mb-0.5">
                   รูปโปรไฟล์ (ไม่บังคับ)
                 </label>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleImageChange}
-                  className="w-full px-2 py-1 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-600 transition-colors file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 bg-pink-50 text-xs"
+                  className="w-full px-1 py-0.5 md:px-2 md:py-1 border-2 border-teal-400 rounded-lg focus:outline-none focus:border-teal-600 transition-colors file:mr-1 file:py-0.5 file:px-1 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 bg-pink-50 text-xs"
                   disabled={isSubmitting || isUploading}
                 />
                 {isUploading && (
-                  <p className="text-xs text-teal-600 mt-1">
+                  <p className="text-xs text-teal-600 mt-0.5">
                     กำลังอัปโหลดรูปภาพ...
                   </p>
                 )}
               </div>
 
               {/* Profile Picture Preview */}
-              {selectedImage && (
-                <div
-                  className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 flex-shrink-0"
-                  style={{ background: "rgba(255,255,255,0.7)" }}
-                >
-                  <Image
-                    src={selectedImage}
-                    alt="Profile preview"
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              )}
-
-              {/* Default Avatar if no image selected */}
-              {!selectedImage && (
-                <div
-                  className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 flex-shrink-0 flex items-center justify-center"
-                  style={{ background: "rgba(255,255,255,0.7)" }}
-                >
-                  <svg
-                    className="w-6 h-6 text-teal-400"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
+              <div className="flex justify-center">
+                {selectedImage && (
+                  <div
+                    className="relative w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden border-2 border-pink-400 flex-shrink-0"
+                    style={{ background: "rgba(255,255,255,0.7)" }}
                   >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                      clipRule="evenodd"
+                    <Image
+                      src={selectedImage}
+                      alt="Profile preview"
+                      fill
+                      className="object-cover"
                     />
-                  </svg>
-                </div>
-              )}
-            </div>
+                  </div>
+                )}
 
+                {/* Default Avatar if no image selected */}
+                {!selectedImage && (
+                  <div
+                    className="relative w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden border-2 border-pink-400 flex-shrink-0 flex items-center justify-center"
+                    style={{ background: "rgba(255,255,255,0.7)" }}
+                  >
+                    <svg
+                      className="w-5 h-5 md:w-6 md:h-6 text-teal-400"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                )}
+              </div>
+            </div>{" "}
             {/* Submit Button */}
-            <div className="pt-3">
+            <div className="pt-1 md:pt-3">
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-orange-400 hover:bg-orange-500 disabled:bg-orange-300 disabled:cursor-not-allowed text-white font-semibold text-base py-2 px-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-orange-300"
+                className="w-full bg-orange-400 hover:bg-orange-500 disabled:bg-orange-300 disabled:cursor-not-allowed text-white font-semibold text-xs md:text-base py-1.5 md:py-2 px-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-orange-300"
               >
                 {isSubmitting ? "กำลังส่ง..." : "Enter game"}
               </button>
