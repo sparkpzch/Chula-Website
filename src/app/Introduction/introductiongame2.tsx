@@ -676,64 +676,179 @@ const IntroductionGame2 = () => {
       }
       // const canPlayGame3 = userScore >= 10; // Not used yet
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-white">
+        <div className="min-h-screen relative overflow-hidden">
           {/* Google Fonts import for Noto Sans Thai */}
-          <style>{`@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap');`}</style>
-          <h1 className="text-3xl font-bold mb-6">ขอแสดงความยินดี!</h1>
-          <p className="mb-4 text-lg">คุณได้ทำแบบทดสอบ Game 2 ครบทุกข้อแล้ว</p>
-          {isSavingScore ? (
-            <div className="mt-4 text-lg text-pink-600">
-              กำลังบันทึกคะแนน...
-            </div>
-          ) : scoreSaved ? (
-            <div className="mt-2 text-green-600 text-lg">
-              คะแนนของคุณถูกบันทึกแล้ว!
-            </div>
-          ) : null}
-          {/* Certificate Download Button */}
-          <button
-            onClick={generateCertificate}
-            disabled={isGeneratingCert}
-            className="px-6 py-3 bg-pink-600 text-white rounded-lg shadow-lg hover:bg-pink-700 transition mb-4 mt-4"
+          <style jsx>{`
+            @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap');
+            @keyframes float {
+              0%,
+              100% {
+                transform: translateY(0px) rotate(0deg);
+              }
+              50% {
+                transform: translateY(-10px) rotate(180deg);
+              }
+            }
+            .floating-dot {
+              animation: float 4s ease-in-out infinite;
+            }
+          `}</style>
+
+          {/* Background with peach/pink gradient and dots pattern */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `
+                radial-gradient(circle at 20% 30%, rgba(255, 183, 151, 0.3) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(255, 200, 180, 0.3) 0%, transparent 30%),
+                radial-gradient(circle at 40% 80%, rgba(255, 162, 124, 0.2) 0%, transparent 25%),
+                linear-gradient(135deg, #ffcab0 0%, #ffeae6 50%, #ffd4c7 100%)
+              `,
+            }}
           >
-            {isGeneratingCert
-              ? "กำลังสร้างใบประกาศนียบัตร..."
-              : "ดาวน์โหลดใบประกาศนียบัตร"}
-          </button>
-          {certUrl && (
-            <a
-              href={certUrl}
-              download={`certificate_${firstName}_${lastName}.pdf`}
-              className="block mt-2 text-blue-600 underline text-lg"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              คลิกที่นี่เพื่อดาวน์โหลดใบประกาศนียบัตร PDF
-            </a>
-          )}
-          <div className="mt-8 relative">
-            <img
-              src="/picture/MockUpCert.png"
-              alt="Certificate Preview"
-              className="max-w-md w-full border shadow-lg rounded-lg"
-            />
-            {/* Name overlay, 10px higher, Noto Sans Thai */}
-            <div
-              className="absolute left-1/2"
-              style={{
-                top: "50%",
-                transform: "translate(-50%, calc(-50% - 10px))",
-                fontFamily: `'Noto Sans Thai', sans-serif`,
-                fontWeight: 700,
-                fontSize: 16, // Smaller preview font size
-                color: "#222",
-                width: "100%",
-                textAlign: "center",
-                pointerEvents: "none",
-                userSelect: "none",
-              }}
-            >
-              {firstName} {lastName}
+            {/* Decorative dots pattern */}
+            <div className="absolute inset-0 opacity-30">
+              {Array.from({ length: 50 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="absolute w-1 h-1 bg-orange-400 rounded-full floating-dot"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    animationDelay: `${Math.random() * 3}s`,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+            {/* User Profile Section */}
+            <div className="mb-8 text-center">
+              {/* Profile Avatar */}
+              <div className="w-24 h-24 md:w-32 md:h-32 mx-auto mb-4 relative">
+                <div className="w-full h-full rounded-full bg-gradient-to-br from-pink-400 to-pink-600 p-1">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-white flex items-center justify-center">
+                    <div className="w-full h-full bg-pink-500 flex items-center justify-center">
+                      <svg
+                        className="w-12 h-12 md:w-16 md:h-16 text-white"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* User Name */}
+              <h1 className="text-2xl md:text-3xl font-bold text-pink-700 mb-2 font-['Noto_Sans_Thai']">
+                {firstName} {lastName}
+              </h1>
+
+              {/* Score Display */}
+              <div className="bg-white/70 backdrop-blur-sm rounded-2xl px-6 py-3 mx-auto inline-block shadow-lg border border-pink-200">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-pink-600 font-medium font-['Noto_Sans_Thai']">
+                    คะแนนที่ได้
+                  </span>
+                  <span className="text-2xl font-bold text-pink-700">
+                    {userScore}
+                  </span>
+                </div>
+              </div>
+
+              {/* Congratulations Message */}
+              <div className="mt-6 bg-white/60 backdrop-blur-sm rounded-xl px-6 py-4 mx-auto max-w-md shadow-lg">
+                <p className="text-pink-700 font-medium font-['Noto_Sans_Thai']">
+                  ขอแสดงความยินดี! คุณได้ทำแบบทดสอบครบทุกข้อแล้ว
+                </p>
+              </div>
+
+              {/* Score Saving Status */}
+              {isSavingScore && (
+                <div className="mt-4 bg-orange-100 backdrop-blur-sm rounded-xl px-4 py-2 mx-auto inline-block shadow-lg border border-orange-200">
+                  <span className="text-orange-600 font-medium font-['Noto_Sans_Thai']">
+                    กำลังบันทึกคะแนน...
+                  </span>
+                </div>
+              )}
+              
+              {scoreSaved && !isSavingScore && (
+                <div className="mt-4 bg-green-100 backdrop-blur-sm rounded-xl px-4 py-2 mx-auto inline-block shadow-lg border border-green-200">
+                  <span className="text-green-600 font-medium font-['Noto_Sans_Thai']">
+                    คะแนนของคุณถูกบันทึกแล้ว!
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Certificate Section */}
+            <div className="w-full max-w-lg mx-auto mb-6">
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-200">
+                <h2 className="text-xl md:text-2xl font-bold text-pink-600 mb-4 text-center font-['Noto_Sans_Thai']">
+                  ใบประกาศนียบัตร
+                </h2>
+
+                {/* Certificate Preview */}
+                <div className="relative mb-4">
+                  <img
+                    src="/picture/MockUpCert.png"
+                    alt="Certificate Preview"
+                    className="w-full border shadow-lg rounded-lg"
+                  />
+                  {/* Name overlay, 10px higher, Noto Sans Thai */}
+                  <div
+                    className="absolute left-1/2"
+                    style={{
+                      top: "50%",
+                      transform: "translate(-50%, calc(-50% - 10px))",
+                      fontFamily: `'Noto Sans Thai', sans-serif`,
+                      fontWeight: 700,
+                      fontSize: "clamp(10px, 2vw, 16px)", // Responsive font size
+                      color: "#222",
+                      width: "100%",
+                      textAlign: "center",
+                      pointerEvents: "none",
+                      userSelect: "none",
+                    }}
+                  >
+                    {firstName} {lastName}
+                  </div>
+                </div>
+
+                {/* Certificate Download Button */}
+                <button
+                  onClick={generateCertificate}
+                  disabled={isGeneratingCert}
+                  className="w-full px-6 py-4 rounded-2xl shadow-lg transition-all duration-300 font-bold text-lg font-['Noto_Sans_Thai'] bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white transform hover:scale-105 shadow-pink-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                >
+                  {isGeneratingCert
+                    ? "กำลังสร้างใบประกาศนียบัตร..."
+                    : "ดาวน์โหลดใบประกาศนียบัตร"}
+                </button>
+
+                {/* Certificate Download Link */}
+                {certUrl && (
+                  <div className="mt-4 text-center">
+                    <a
+                      href={certUrl}
+                      download={`certificate_${firstName}_${lastName}.pdf`}
+                      className="inline-block text-blue-600 underline font-medium font-['Noto_Sans_Thai'] hover:text-blue-800 transition-colors"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      คลิกที่นี่เพื่อดาวน์โหลดใบประกาศนียบัตร PDF
+                    </a>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

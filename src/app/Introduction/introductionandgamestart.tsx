@@ -247,6 +247,47 @@ const IntroductionAndGameStart: React.FC = () => {
     }
   };
 
+  const handlePlayAgain = () => {
+    // Reset all game state
+    setFlowState("intro");
+    setCurrentQuestion(1);
+    setShowGame2(false);
+
+    // Clear localStorage score
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("userScore");
+    }
+
+    // Reset video state
+    setCurrentTime(0);
+    setIsPlaying(true);
+
+    // Refresh user data
+    const fetchUsersData = async () => {
+      try {
+        const response = await fetch("/api/users");
+        if (response.ok) {
+          const users = await response.json();
+          const sortedUsers = users
+            .sort((a: User, b: User) => b.score - a.score)
+            .slice(0, 10);
+          setTopUsers(sortedUsers);
+
+          if (email) {
+            const user = users.find((u: User) => u.email === email);
+            if (user) {
+              setCurrentUser(user);
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching users:", error);
+      }
+    };
+
+    fetchUsersData();
+  };
+
   // Video control functions
   const togglePlayPause = () => {
     if (videoRef.current) {
@@ -555,7 +596,7 @@ const IntroductionAndGameStart: React.FC = () => {
               {/* Congratulations Message */}
               <div className="mt-6 bg-white/60 backdrop-blur-sm rounded-xl px-6 py-4 mx-auto max-w-md shadow-lg">
                 <p className="text-teal-700 font-medium font-['Noto_Sans_Thai']">
-                  ขอแสดงความยินดี! คุณได้ทำแบบทดสอบครบทุกข้อแล้ว
+                  ขอแสดงความยินดี! คะแนนของคุณถูกบันทึกแล้ว
                 </p>
               </div>
             </div>
@@ -665,7 +706,7 @@ const IntroductionAndGameStart: React.FC = () => {
             </div>
 
             {/* Play Game 2 Button */}
-            <div className="text-center">
+            <div className="text-center space-y-4">
               <button
                 onClick={() => {
                   if (canPlayGame2) setShowGame2(true);
@@ -679,6 +720,15 @@ const IntroductionAndGameStart: React.FC = () => {
               >
                 {canPlayGame2 ? "เล่นเกมต่อไป" : "เล่นเกมต่อไป"}
               </button>
+
+              {/* Play Again Button */}
+              <button
+                onClick={handlePlayAgain}
+                className="block mx-auto px-8 py-4 rounded-2xl shadow-lg transition-all duration-300 font-bold text-lg font-['Noto_Sans_Thai'] bg-gradient-to-r from-teal-400 to-teal-500 hover:from-teal-500 hover:to-teal-600 text-white transform hover:scale-105 shadow-teal-200"
+              >
+                เล่นใหม่อีกครั้ง
+              </button>
+
               {!canPlayGame2 && (
                 <div className="text-red-600 font-semibold mt-3 text-sm font-['Noto_Sans_Thai'] bg-white/70 backdrop-blur-sm rounded-lg px-4 py-2 mx-auto inline-block">
                   คุณต้องได้คะแนนอย่างน้อย 10 คะแนนเพื่อเล่นเกมถัดไป
