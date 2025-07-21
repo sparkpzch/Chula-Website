@@ -192,7 +192,15 @@ const Question: React.FC<QuestionProps> = ({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-transparent p-4 flex items-center justify-center">
+      <div
+        className="min-h-screen p-4 flex items-center justify-center"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-500"></div>
           <p className="mt-4 text-gray-600">Loading question...</p>
@@ -203,7 +211,15 @@ const Question: React.FC<QuestionProps> = ({
 
   if (error || !questionData) {
     return (
-      <div className="min-h-screen bg-transparent p-4 flex items-center justify-center">
+      <div
+        className="min-h-screen p-4 flex items-center justify-center"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
         <div className="text-center">
           <p className="text-red-500 text-lg">
             {error || "Question not found"}
@@ -222,7 +238,15 @@ const Question: React.FC<QuestionProps> = ({
   // Show feedback overlay
   if (showFeedback) {
     return (
-      <div className="min-h-screen bg-transparent p-4 flex items-center justify-center">
+      <div
+        className="min-h-screen p-4 flex items-center justify-center"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
         <div className="bg-white rounded-lg shadow-lg p-8 text-center max-w-md">
           <div
             className={`text-2xl mb-4 ${
@@ -246,7 +270,15 @@ const Question: React.FC<QuestionProps> = ({
     firstName && lastName ? `${firstName} ${lastName}` : "ผู้สอบไม่ระบุชื่อ";
 
   return (
-    <div className="min-h-screen bg-transparent p-4">
+    <div
+      className="min-h-screen p-4"
+      style={{
+        backgroundImage: "url(/picture/background_orange.png)",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
