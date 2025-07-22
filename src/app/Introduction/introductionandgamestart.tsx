@@ -69,11 +69,8 @@ const IntroductionAndGameStart: React.FC = () => {
   const [flowState, setFlowState] = useState<FlowState>("intro");
   const [currentQuestion, setCurrentQuestion] = useState(1);
   const totalQuestions = 10;
-  // const [isSavingScore, setIsSavingScore] = useState(false); // No longer used
 
-  // Add state for top users and current user data
-  const [topUsers, setTopUsers] = useState<User[]>([]);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+  // Add state for current user data
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   const { isPortrait } = useOrientation();
@@ -81,18 +78,13 @@ const IntroductionAndGameStart: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement>(null!);
   const progressBarRef = useRef<HTMLDivElement>(null!);
 
-  // Fetch top users and current user data
+  // Fetch current user data
   useEffect(() => {
     const fetchUsersData = async () => {
       try {
         const response = await fetch("/api/users");
         if (response.ok) {
           const users = await response.json();
-          // Sort by score descending
-          const sortedUsers = users
-            .sort((a: User, b: User) => b.score - a.score)
-            .slice(0, 10);
-          setTopUsers(sortedUsers);
 
           // Find current user by email
           if (email) {
@@ -106,8 +98,6 @@ const IntroductionAndGameStart: React.FC = () => {
         }
       } catch (error) {
         console.error("Error fetching users:", error);
-      } finally {
-        setIsLoadingUsers(false);
       }
     };
 
@@ -218,7 +208,6 @@ const IntroductionAndGameStart: React.FC = () => {
       return;
     }
 
-    // setIsSavingScore(true); // No longer used
     try {
       const finalScore = localStorage.getItem("userScore") || "0";
 
@@ -237,13 +226,25 @@ const IntroductionAndGameStart: React.FC = () => {
 
       if (response.ok) {
         console.log("Score saved successfully:", data);
+
+        // Refresh user data after saving score
+        const usersResponse = await fetch("/api/users");
+        if (usersResponse.ok) {
+          const users = await usersResponse.json();
+
+          // Update current user data
+          if (email) {
+            const updatedUser = users.find((u: User) => u.email === email);
+            if (updatedUser) {
+              setCurrentUser(updatedUser);
+            }
+          }
+        }
       } else {
         console.error("Failed to save score:", data.error);
       }
     } catch (error) {
       console.error("Error saving score to database:", error);
-    } finally {
-      // setIsSavingScore(false); // No longer used
     }
   };
 
@@ -268,10 +269,6 @@ const IntroductionAndGameStart: React.FC = () => {
         const response = await fetch("/api/users");
         if (response.ok) {
           const users = await response.json();
-          const sortedUsers = users
-            .sort((a: User, b: User) => b.score - a.score)
-            .slice(0, 10);
-          setTopUsers(sortedUsers);
 
           if (email) {
             const user = users.find((u: User) => u.email === email);
@@ -598,110 +595,6 @@ const IntroductionAndGameStart: React.FC = () => {
                 <p className="text-teal-700 font-medium font-['Noto_Sans_Thai']">
                   ขอแสดงความยินดี! คะแนนของคุณถูกบันทึกแล้ว
                 </p>
-              </div>
-            </div>
-
-            {/* Overall Score Section */}
-            <div className="w-full max-w-md mx-auto mb-6">
-              <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-gray-200">
-                <h2 className="text-xl md:text-2xl font-bold text-teal-600 mb-4 text-center font-['Noto_Sans_Thai']">
-                  Overall Score
-                </h2>
-
-                <div className="space-y-3 max-h-64 overflow-y-auto">
-                  {isLoadingUsers ? (
-                    // Loading state
-                    <div className="text-center py-4">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto"></div>
-                      <p className="text-sm text-gray-600 mt-2 font-['Noto_Sans_Thai']">
-                        กำลังโหลดข้อมูล...
-                      </p>
-                    </div>
-                  ) : topUsers.length > 0 ? (
-                    // Display top users
-                    topUsers.map((user, index) => {
-                      const getRankColor = (rank: number) => {
-                        if (rank === 1) return "bg-yellow-400"; // Gold
-                        if (rank === 2) return "bg-gray-400"; // Silver
-                        if (rank === 3) return "bg-orange-400"; // Bronze
-                        return "bg-teal-400"; // Default
-                      };
-
-                      const rankColor = getRankColor(index + 1);
-                      const isCurrentUser =
-                        currentUser && user.user_id === currentUser.user_id;
-
-                      return (
-                        <div
-                          key={user.user_id}
-                          className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
-                            isCurrentUser
-                              ? "bg-teal-100 border-2 border-teal-300"
-                              : "bg-gray-50 hover:bg-gray-100"
-                          }`}
-                        >
-                          {/* Rank Badge */}
-                          <div
-                            className={`w-8 h-8 ${rankColor} rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0`}
-                          >
-                            {index + 1}
-                          </div>
-
-                          {/* Profile Picture */}
-                          <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-gray-300 bg-gray-200 flex-shrink-0">
-                            {user.profile_pic_url ? (
-                              <Image
-                                src={user.profile_pic_url}
-                                alt={`${user.firstname} profile`}
-                                width={32}
-                                height={32}
-                                className="object-cover w-full h-full"
-                              />
-                            ) : (
-                              <div className="w-full h-full bg-teal-400 flex items-center justify-center">
-                                <svg
-                                  className="w-4 h-4 text-white"
-                                  fill="currentColor"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* User Info */}
-                          <div className="flex-1 min-w-0">
-                            <div className="font-bold text-sm text-gray-800 font-['Noto_Sans_Thai']">
-                              {user.score} คะแนน
-                            </div>
-                            <div className="text-sm text-gray-600 font-['Noto_Sans_Thai'] truncate">
-                              {user.firstname} {user.lastname}
-                            </div>
-                          </div>
-
-                          {/* Current User Indicator */}
-                          {isCurrentUser && (
-                            <div className="text-teal-600 font-bold text-sm font-['Noto_Sans_Thai']">
-                              คุณ
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  ) : (
-                    // No users found
-                    <div className="text-center py-4">
-                      <p className="text-gray-600 text-sm font-['Noto_Sans_Thai']">
-                        ยังไม่มีข้อมูลผู้เล่น
-                      </p>
-                    </div>
-                  )}
-                </div>
               </div>
             </div>
 
