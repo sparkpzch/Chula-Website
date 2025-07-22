@@ -198,37 +198,25 @@ const IntroductionGame2 = () => {
   // Handler for PreQuestion2 complete
   const handlePreQuestion2Complete = useCallback(() => setFlowState("question11"), []);
   
-  // Handler for Q11 next
-  const handleQ11Next = useCallback((
-    selectedAnswer: string,
-    score: number,
-    isCorrect?: boolean
-  ) => {
-    if (isCorrect) {
-      // Any correct answer goes to clipteacher1
-      setFlowState("clipteacher1");
-    } else {
-      // Wrong answers go to specific feedback based on choice
-      if (selectedAnswer === "2") setFlowState("feedback2_1_2");
-      else if (selectedAnswer === "3") setFlowState("feedback2_1_3");
-      else setFlowState("feedback2_1_2"); // fallback feedback
-    }
-  }, []);
-  
   // Handler for Q11 VideoQuestion choice selection
   const handleQ11ChoiceSelect = useCallback((choice: Choice, questionId: number) => {
-    // For VideoQuestion, determine if the choice is correct based on score
+    // Based on database: choice_id 31 = correct (score 10), choice_id 32&33 = wrong (score -5)
     const isCorrect = choice.score > 0;
     
-    // Map choice_id to answer number for the flow logic
-    let answerNumber: string;
-    if (choice.choice_id === 31) answerNumber = "1";
-    else if (choice.choice_id === 32) answerNumber = "2"; 
-    else if (choice.choice_id === 33) answerNumber = "3";
-    else answerNumber = choice.choice_id.toString(); // fallback
-    
-    handleQ11Next(answerNumber, choice.score, isCorrect);
-  }, [handleQ11Next]);
+    if (choice.choice_id === 31) {
+      // Choice 1 is the only correct answer -> go to clipteacher1 -> question 12
+      setFlowState("clipteacher1");
+    } else if (choice.choice_id === 32) {
+      // Choice 2 is wrong -> show feedback and retry
+      setFlowState("feedback2_1_2");
+    } else if (choice.choice_id === 33) {
+      // Choice 3 is wrong -> show feedback and retry
+      setFlowState("feedback2_1_3");
+    } else {
+      // Fallback for unexpected choice_id
+      setFlowState("feedback2_1_2");
+    }
+  }, []);
   
   // Retry handlers for Q11 feedback
   const handleRetryQ11_2 = useCallback(() => setFlowState("question11"), []);
