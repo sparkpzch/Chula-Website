@@ -228,7 +228,7 @@ const ClipGame1_2: React.FC<ClipGame1_2Props> = ({
           onClick={handleSkip}
           className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
         >
-          Skip
+          Next
         </button>
       </div>
     </>

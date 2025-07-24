@@ -558,7 +558,7 @@ const IntroductionGame2 = () => {
               onClick={handleSkip}
               className="absolute bottom-8 left-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
             >
-              Skip
+              Next
             </button>
             {/* Start Button */}
             <button
