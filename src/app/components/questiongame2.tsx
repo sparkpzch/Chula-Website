@@ -38,6 +38,10 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
   const [error, setError] = useState<string | null>(null);
   const [attemptCount, setAttemptCount] = useState<number>(0);
   const [totalScore, setTotalScore] = useState<number>(0);
+  const [showCelebration, setShowCelebration] = useState<boolean>(false);
+  const [celebrationMessage, setCelebrationMessage] = useState<string>("");
+  const [showFeedback, setShowFeedback] = useState<boolean>(false);
+  const [feedbackMessage, setFeedbackMessage] = useState<string>("");
 
   // Track failed questions for session management
   const addFailedQuestion = useCallback((questionNum: number) => {
@@ -95,6 +99,8 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
     setAttemptCount(0);
     setSelectedAnswer("");
     setSelectedScore(0);
+    setShowCelebration(false);
+    setShowFeedback(false);
   }, [questionNumber]);
 
   useEffect(() => {
@@ -147,26 +153,51 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
     // Update score based on correctness and attempt count
     let pointsToAward = 0;
 
-    if (isCorrect && isFirstTry) {
-      // First try correct - award full points from database
-      pointsToAward = selectedScore;
-      updateScore(pointsToAward);
-    } else if (!isCorrect && isFirstTry) {
-      // First try wrong - deduct 5 points and mark as failed
-      updateScore(-5);
-      addFailedQuestion(questionNumber);
-    }
-    // No score changes for retries (correct or wrong)
+    if (isCorrect) {
+      if (isFirstTry) {
+        // First try correct - award full points from database
+        pointsToAward = selectedScore;
+        updateScore(pointsToAward);
+        setCelebrationMessage(`🎉 ยอดเยี่ยม! +${pointsToAward} คะแนน`);
+      } else {
+        setCelebrationMessage(`✅ ถูกต้อง! ดีมาก`);
+      }
 
-    // Call onNext with the result - let parent handle the flow
-    if (onNext) {
-      // Map choice_id to answer position (1, 2, 3) for flow logic
-      const choiceIndex = questionData.choices.findIndex(
-        (choice) => choice.choice_id.toString() === selectedAnswer
-      );
-      const answerPosition = (choiceIndex + 1).toString();
+      // Show celebration animation
+      setShowCelebration(true);
 
-      onNext(answerPosition, pointsToAward, isCorrect, isFirstTry);
+      // Hide celebration and proceed after animation
+      setTimeout(() => {
+        setShowCelebration(false);
+
+        if (onNext) {
+          // Map choice_id to answer position (1, 2, 3) for flow logic
+          const choiceIndex = questionData.choices.findIndex(
+            (choice) => choice.choice_id.toString() === selectedAnswer
+          );
+          const answerPosition = (choiceIndex + 1).toString();
+
+          onNext(answerPosition, pointsToAward, isCorrect, isFirstTry);
+        }
+      }, 2500);
+    } else {
+      // Wrong answer handling
+      if (isFirstTry) {
+        updateScore(-5);
+        addFailedQuestion(questionNumber);
+        setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
+      } else {
+        setFeedbackMessage(`ผิด! กรุณาลองใหม่`);
+      }
+
+      setShowFeedback(true);
+
+      // Reset for retry after showing feedback
+      setTimeout(() => {
+        setShowFeedback(false);
+        setSelectedAnswer("");
+        setSelectedScore(0);
+      }, 2000);
     }
   };
 
@@ -210,6 +241,118 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
           >
             Retry
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Show celebration overlay for correct answers
+  if (showCelebration) {
+    return (
+      <div
+        className="min-h-screen p-4 flex items-center justify-center relative overflow-hidden"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        {/* Confetti Animation */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute animate-bounce"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                animationDuration: `${2 + Math.random() * 2}s`,
+              }}
+            >
+              <div
+                className={`w-3 h-3 rounded-full ${
+                  [
+                    "bg-pink-400",
+                    "bg-yellow-400",
+                    "bg-green-400",
+                    "bg-blue-400",
+                    "bg-purple-400",
+                  ][Math.floor(Math.random() * 5)]
+                }`}
+                style={{
+                  transform: `rotate(${Math.random() * 360}deg)`,
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Success Card */}
+        <div className="bg-white rounded-lg shadow-2xl p-8 text-center max-w-md transform animate-pulse">
+          <div className="text-6xl mb-4 animate-bounce">🎉</div>
+          <div className="text-4xl text-green-500 mb-4 animate-pulse">✓</div>
+          <p className="text-2xl font-bold text-green-600 mb-4 animate-pulse">
+            {celebrationMessage}
+          </p>
+          <p className="text-lg text-gray-600 mb-2">คะแนนรวม: {totalScore}</p>
+          <div className="flex justify-center space-x-2 mt-4">
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0s" }}
+            ></div>
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0.1s" }}
+            ></div>
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0.2s" }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Sparkle Effects */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(20)].map((_, i) => (
+            <div
+              key={`sparkle-${i}`}
+              className="absolute text-yellow-400 animate-ping"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                fontSize: `${12 + Math.random() * 8}px`,
+              }}
+            >
+              ✨
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Show feedback overlay for wrong answers
+  if (showFeedback) {
+    return (
+      <div
+        className="min-h-screen p-4 flex items-center justify-center"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        <div className="bg-white rounded-lg shadow-lg p-8 text-center max-w-md">
+          <div className="text-4xl text-red-500 mb-4 animate-bounce">✗</div>
+          <p className="text-lg mb-4">{feedbackMessage}</p>
+          <p className="text-sm text-gray-600">คะแนนรวม: {totalScore}</p>
+          <div className="mt-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-500 mx-auto"></div>
+          </div>
         </div>
       </div>
     );

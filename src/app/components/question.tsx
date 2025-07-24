@@ -40,6 +40,8 @@ const Question: React.FC<QuestionProps> = ({
   const [showFeedback, setShowFeedback] = useState<boolean>(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string>("");
   const [totalScore, setTotalScore] = useState<number>(0);
+  const [showCelebration, setShowCelebration] = useState<boolean>(false);
+  const [celebrationMessage, setCelebrationMessage] = useState<string>("");
 
   // Track failed questions for session management
   const addFailedQuestion = useCallback((questionNum: number) => {
@@ -155,19 +157,28 @@ const Question: React.FC<QuestionProps> = ({
         // First try correct - award full points from database
         pointsToAward = selectedScore;
         updateScore(pointsToAward);
+        setCelebrationMessage(`🎉 ยอดเยี่ยม! +${pointsToAward} คะแนน`);
+      } else {
+        setCelebrationMessage(`✅ ถูกต้อง! ดีมาก`);
       }
-      // No points awarded for correct answers on retries
 
-      // Call onNext immediately for correct answers
-      if (onNext) {
-        // Map choice_id to answer position (1, 2, 3) for flow logic
-        const choiceIndex = questionData.choices.findIndex(
-          (choice) => choice.choice_id.toString() === selectedAnswer
-        );
-        const answerPosition = (choiceIndex + 1).toString();
+      // Show celebration animation
+      setShowCelebration(true);
 
-        onNext(answerPosition, pointsToAward, true, isFirstTry);
-      }
+      // Hide celebration and proceed after animation
+      setTimeout(() => {
+        setShowCelebration(false);
+
+        if (onNext) {
+          // Map choice_id to answer position (1, 2, 3) for flow logic
+          const choiceIndex = questionData.choices.findIndex(
+            (choice) => choice.choice_id.toString() === selectedAnswer
+          );
+          const answerPosition = (choiceIndex + 1).toString();
+
+          onNext(answerPosition, pointsToAward, true, isFirstTry);
+        }
+      }, 2500);
     } else {
       // Wrong answer - only deduct points on first try
       if (isFirstTry) {
@@ -235,7 +246,95 @@ const Question: React.FC<QuestionProps> = ({
     );
   }
 
-  // Show feedback overlay
+  // Show celebration overlay for correct answers
+  if (showCelebration) {
+    return (
+      <div
+        className="min-h-screen p-4 flex items-center justify-center relative overflow-hidden"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        {/* Confetti Animation */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute animate-bounce"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                animationDuration: `${2 + Math.random() * 2}s`,
+              }}
+            >
+              <div
+                className={`w-3 h-3 rounded-full ${
+                  [
+                    "bg-pink-400",
+                    "bg-yellow-400",
+                    "bg-green-400",
+                    "bg-blue-400",
+                    "bg-purple-400",
+                  ][Math.floor(Math.random() * 5)]
+                }`}
+                style={{
+                  transform: `rotate(${Math.random() * 360}deg)`,
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Success Card */}
+        <div className="bg-white rounded-lg shadow-2xl p-8 text-center max-w-md transform animate-pulse">
+          <div className="text-6xl mb-4 animate-bounce">🎉</div>
+          <div className="text-4xl text-green-500 mb-4 animate-pulse">✓</div>
+          <p className="text-2xl font-bold text-green-600 mb-4 animate-pulse">
+            {celebrationMessage}
+          </p>
+          <p className="text-lg text-gray-600 mb-2">คะแนนรวม: {totalScore}</p>
+          <div className="flex justify-center space-x-2 mt-4">
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0s" }}
+            ></div>
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0.1s" }}
+            ></div>
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0.2s" }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Sparkle Effects */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(20)].map((_, i) => (
+            <div
+              key={`sparkle-${i}`}
+              className="absolute text-yellow-400 animate-ping"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                fontSize: `${12 + Math.random() * 8}px`,
+              }}
+            >
+              ✨
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Show feedback overlay for wrong answers
   if (showFeedback) {
     return (
       <div
@@ -248,13 +347,7 @@ const Question: React.FC<QuestionProps> = ({
         }}
       >
         <div className="bg-white rounded-lg shadow-lg p-8 text-center max-w-md">
-          <div
-            className={`text-2xl mb-4 ${
-              isCorrectAnswer(selectedScore) ? "text-green-500" : "text-red-500"
-            }`}
-          >
-            {isCorrectAnswer(selectedScore) ? "✓" : "✗"}
-          </div>
+          <div className="text-4xl text-red-500 mb-4 animate-bounce">✗</div>
           <p className="text-lg mb-4">{feedbackMessage}</p>
           <p className="text-sm text-gray-600">คะแนนรวม: {totalScore}</p>
           <div className="mt-4">
