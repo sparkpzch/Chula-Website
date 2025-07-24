@@ -32,7 +32,7 @@ const Question: React.FC<QuestionProps> = ({
   const { firstName, lastName } = useAppSelector((state) => state.user);
   const [selectedAnswer, setSelectedAnswer] = useState<string>("");
   const [selectedScore, setSelectedScore] = useState<number>(0);
-  const [timeLeft, setTimeLeft] = useState<number>(300);
+  const [timeLeft, setTimeLeft] = useState<number>(90);
   const [questionData, setQuestionData] = useState<QuestionData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +121,7 @@ const Question: React.FC<QuestionProps> = ({
   };
 
   const getProgressPercentage = (): number => {
-    return (timeLeft / 300) * 100;
+    return (timeLeft / 90) * 100;
   };
 
   const updateScore = (scoreChange: number) => {
@@ -285,7 +285,7 @@ const Question: React.FC<QuestionProps> = ({
           <div className="flex items-center justify-between mb-4">
             <div>
               <h1 className="text-xl font-semibold text-gray-800">
-                Psychological Test
+                การเลือกใช้เทคนิคการให้คำปรึกษา
               </h1>
               <p className="text-sm text-gray-600">
                 Question {questionNumber} out of {totalQuestions}
