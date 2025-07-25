@@ -7,6 +7,7 @@ import IntroductionToGame2 from "./introductiongame2";
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import Question from "../components/question";
+import QuestionVideo from "../components/questionvideo";
 import Feedback1_1 from "../quiz/feedback1_1";
 import Feedback1_2 from "../quiz/feedback1_2";
 import Feedback1_3 from "../quiz/feedback1_3";
@@ -159,9 +160,8 @@ const IntroductionAndGameStart: React.FC = () => {
     }
   };
 
-  // Feedback and clipgame completion handlers
-  const handleFeedback1_1Complete = () => setFlowState("clipgame1_2");
-  const handleClipGame1_2Complete = () => {
+  // Feedback completion handlers - Skip clipgames and go directly to next question
+  const handleFeedback1_1Complete = () => {
     setCurrentQuestion(2);
     setFlowState("question");
   };
@@ -177,8 +177,7 @@ const IntroductionAndGameStart: React.FC = () => {
     setCurrentQuestion(5);
     setFlowState("question");
   };
-  const handleFeedback1_5Complete = () => setFlowState("clipgame1_6");
-  const handleClipGame1_6Complete = () => {
+  const handleFeedback1_5Complete = () => {
     setCurrentQuestion(6);
     setFlowState("question");
   };
@@ -186,17 +185,36 @@ const IntroductionAndGameStart: React.FC = () => {
     setCurrentQuestion(7);
     setFlowState("question");
   };
-  const handleFeedback1_7Complete = () => setFlowState("clipgame1_8");
+  const handleFeedback1_7Complete = () => {
+    setCurrentQuestion(8);
+    setFlowState("question");
+  };
+  const handleFeedback1_8Complete = () => {
+    setCurrentQuestion(9);
+    setFlowState("question");
+  };
+  const handleFeedback1_9Complete = () => {
+    setCurrentQuestion(10);
+    setFlowState("question");
+  };
+
+  // These handlers are kept for compatibility but won't be used in the main flow
+  const handleClipGame1_2Complete = () => {
+    setCurrentQuestion(2);
+    setFlowState("question");
+  };
+  const handleClipGame1_6Complete = () => {
+    setCurrentQuestion(6);
+    setFlowState("question");
+  };
   const handleClipGame1_8Complete = () => {
     setCurrentQuestion(8);
     setFlowState("question");
   };
-  const handleFeedback1_8Complete = () => setFlowState("clipgame1_9");
   const handleClipGame1_9Complete = () => {
     setCurrentQuestion(9);
     setFlowState("question");
   };
-  const handleFeedback1_9Complete = () => setFlowState("clipgame1_10");
   const handleClipGame1_10Complete = async () => {
     setCurrentQuestion(10);
     setFlowState("question");
@@ -369,6 +387,20 @@ const IntroductionAndGameStart: React.FC = () => {
   // Render based on flow state
   switch (flowState) {
     case "question":
+      // Use QuestionVideo component for questions 2, 6, 8, 9, 10
+      if ([2, 6, 8, 9, 10].includes(currentQuestion)) {
+        return (
+          <QuestionVideo
+            questionNumber={currentQuestion}
+            totalQuestions={totalQuestions}
+            onNext={(selectedAnswer, score, isCorrect, isFirstTry) =>
+              handleNextQuestion(selectedAnswer, score, isCorrect, isFirstTry)
+            }
+          />
+        );
+      }
+
+      // Use regular Question component for other questions
       return (
         <Question
           questionNumber={currentQuestion}
