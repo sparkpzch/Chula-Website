@@ -540,14 +540,8 @@ const IntroductionGame2 = () => {
               isMuted={introIsMuted}
               volume={introVolume}
               showVolumeSlider={introShowVolumeSlider}
-              isDragging={introIsDragging}
               isPlaying={introIsPlaying}
-              progressBarRef={introProgressBarRef}
               videoRef={introVideoRef}
-              onProgressBarClick={introHandleProgressBarClick}
-              onProgressMouseDown={introHandleProgressMouseDown}
-              onProgressMouseUp={introHandleProgressMouseUp}
-              onProgressMouseMove={introHandleProgressMouseMove}
               onTogglePlayPause={introTogglePlayPause}
               onToggleMute={introToggleMute}
               onVolumeChange={introHandleVolumeChange}

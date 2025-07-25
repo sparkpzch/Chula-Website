@@ -752,14 +752,8 @@ const IntroductionAndGameStart: React.FC = () => {
               isMuted={isMuted}
               volume={volume}
               showVolumeSlider={showVolumeSlider}
-              isDragging={isDragging}
               isPlaying={isPlaying}
-              progressBarRef={progressBarRef}
               videoRef={videoRef}
-              onProgressBarClick={handleProgressBarClick}
-              onProgressMouseDown={handleProgressMouseDown}
-              onProgressMouseUp={handleProgressMouseUp}
-              onProgressMouseMove={handleProgressMouseMove}
               onTogglePlayPause={togglePlayPause}
               onToggleMute={toggleMute}
               onVolumeChange={handleVolumeChange}
