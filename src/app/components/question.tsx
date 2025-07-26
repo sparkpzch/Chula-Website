@@ -30,9 +30,19 @@ const Question: React.FC<QuestionProps> = ({
   onNext,
 }) => {
   const { firstName, lastName } = useAppSelector((state) => state.user);
+
+  // Helper function to render text with line breaks
+  const renderTextWithLineBreaks = (text: string) => {
+    return text.split("\\n").map((line, index, array) => (
+      <React.Fragment key={index}>
+        {line}
+        {index < array.length - 1 && <br />}
+      </React.Fragment>
+    ));
+  };
   const [selectedAnswer, setSelectedAnswer] = useState<string>("");
   const [selectedScore, setSelectedScore] = useState<number>(0);
-  const [timeLeft, setTimeLeft] = useState<number>(300);
+  const [timeLeft, setTimeLeft] = useState<number>(90);
   const [questionData, setQuestionData] = useState<QuestionData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +50,8 @@ const Question: React.FC<QuestionProps> = ({
   const [showFeedback, setShowFeedback] = useState<boolean>(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string>("");
   const [totalScore, setTotalScore] = useState<number>(0);
+  const [showCelebration, setShowCelebration] = useState<boolean>(false);
+  const [celebrationMessage, setCelebrationMessage] = useState<string>("");
 
   // Track failed questions for session management
   const addFailedQuestion = useCallback((questionNum: number) => {
@@ -121,7 +133,7 @@ const Question: React.FC<QuestionProps> = ({
   };
 
   const getProgressPercentage = (): number => {
-    return (timeLeft / 300) * 100;
+    return (timeLeft / 90) * 100;
   };
 
   const updateScore = (scoreChange: number) => {
@@ -155,19 +167,28 @@ const Question: React.FC<QuestionProps> = ({
         // First try correct - award full points from database
         pointsToAward = selectedScore;
         updateScore(pointsToAward);
+        setCelebrationMessage(`🎉 ยอดเยี่ยม! +${pointsToAward} คะแนน`);
+      } else {
+        setCelebrationMessage(`✅ ถูกต้อง! ดีมาก`);
       }
-      // No points awarded for correct answers on retries
 
-      // Call onNext immediately for correct answers
-      if (onNext) {
-        // Map choice_id to answer position (1, 2, 3) for flow logic
-        const choiceIndex = questionData.choices.findIndex(
-          (choice) => choice.choice_id.toString() === selectedAnswer
-        );
-        const answerPosition = (choiceIndex + 1).toString();
+      // Show celebration animation
+      setShowCelebration(true);
 
-        onNext(answerPosition, pointsToAward, true, isFirstTry);
-      }
+      // Hide celebration and proceed after animation
+      setTimeout(() => {
+        setShowCelebration(false);
+
+        if (onNext) {
+          // Map choice_id to answer position (1, 2, 3) for flow logic
+          const choiceIndex = questionData.choices.findIndex(
+            (choice) => choice.choice_id.toString() === selectedAnswer
+          );
+          const answerPosition = (choiceIndex + 1).toString();
+
+          onNext(answerPosition, pointsToAward, true, isFirstTry);
+        }
+      }, 2500);
     } else {
       // Wrong answer - only deduct points on first try
       if (isFirstTry) {
@@ -235,7 +256,95 @@ const Question: React.FC<QuestionProps> = ({
     );
   }
 
-  // Show feedback overlay
+  // Show celebration overlay for correct answers
+  if (showCelebration) {
+    return (
+      <div
+        className="min-h-screen p-4 flex items-center justify-center relative overflow-hidden"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        {/* Confetti Animation */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute animate-bounce"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                animationDuration: `${2 + Math.random() * 2}s`,
+              }}
+            >
+              <div
+                className={`w-3 h-3 rounded-full ${
+                  [
+                    "bg-pink-400",
+                    "bg-yellow-400",
+                    "bg-green-400",
+                    "bg-blue-400",
+                    "bg-purple-400",
+                  ][Math.floor(Math.random() * 5)]
+                }`}
+                style={{
+                  transform: `rotate(${Math.random() * 360}deg)`,
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Success Card */}
+        <div className="bg-white rounded-lg shadow-2xl p-8 text-center max-w-md transform animate-pulse">
+          <div className="text-6xl mb-4 animate-bounce">🎉</div>
+          <div className="text-4xl text-green-500 mb-4 animate-pulse">✓</div>
+          <p className="text-2xl font-bold text-green-600 mb-4 animate-pulse">
+            {celebrationMessage}
+          </p>
+          <p className="text-lg text-gray-600 mb-2">คะแนนรวม: {totalScore}</p>
+          <div className="flex justify-center space-x-2 mt-4">
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0s" }}
+            ></div>
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0.1s" }}
+            ></div>
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0.2s" }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Sparkle Effects */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(20)].map((_, i) => (
+            <div
+              key={`sparkle-${i}`}
+              className="absolute text-yellow-400 animate-ping"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                fontSize: `${12 + Math.random() * 8}px`,
+              }}
+            >
+              ✨
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Show feedback overlay for wrong answers
   if (showFeedback) {
     return (
       <div
@@ -248,13 +357,7 @@ const Question: React.FC<QuestionProps> = ({
         }}
       >
         <div className="bg-white rounded-lg shadow-lg p-8 text-center max-w-md">
-          <div
-            className={`text-2xl mb-4 ${
-              isCorrectAnswer(selectedScore) ? "text-green-500" : "text-red-500"
-            }`}
-          >
-            {isCorrectAnswer(selectedScore) ? "✓" : "✗"}
-          </div>
+          <div className="text-4xl text-red-500 mb-4 animate-bounce">✗</div>
           <p className="text-lg mb-4">{feedbackMessage}</p>
           <p className="text-sm text-gray-600">คะแนนรวม: {totalScore}</p>
           <div className="mt-4">
@@ -271,7 +374,7 @@ const Question: React.FC<QuestionProps> = ({
 
   return (
     <div
-      className="min-h-screen p-4"
+      className="min-h-screen p-2 sm:p-4"
       style={{
         backgroundImage: "url(/picture/background_orange.png)",
         backgroundSize: "cover",
@@ -279,15 +382,15 @@ const Question: React.FC<QuestionProps> = ({
         backgroundRepeat: "no-repeat",
       }}
     >
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full max-w-2xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6 mb-4 sm:mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-4">
             <div>
-              <h1 className="text-xl font-semibold text-gray-800">
-                Psychological Test
+              <h1 className="text-lg sm:text-xl font-semibold text-gray-800">
+                การเลือกใช้เทคนิคการให้คำปรึกษา
               </h1>
-              <p className="text-sm text-gray-600">
+              <p className="text-xs sm:text-sm text-gray-600">
                 Question {questionNumber} out of {totalQuestions}
                 {attemptCount > 0 && (
                   <span className="text-orange-500 ml-2">
@@ -299,8 +402,8 @@ const Question: React.FC<QuestionProps> = ({
 
             {/* Timer */}
             <div className="text-right">
-              <div className="text-sm text-gray-600 mb-1">Timer</div>
-              <div className="w-32 bg-gray-200 rounded-full h-2 mb-1">
+              <div className="text-xs sm:text-sm text-gray-600 mb-1">Timer</div>
+              <div className="w-24 sm:w-32 bg-gray-200 rounded-full h-2 mb-1">
                 <div
                   className="bg-pink-500 h-2 rounded-full transition-all duration-1000"
                   style={{ width: `${getProgressPercentage()}%` }}
@@ -312,10 +415,10 @@ const Question: React.FC<QuestionProps> = ({
             </div>
 
             <div className="text-right">
-              <div className="text-sm text-gray-600">
+              <div className="text-xs sm:text-sm text-gray-600">
                 ชื่อผู้สอบ: {displayName}
               </div>
-              <div className="text-sm text-blue-600 font-semibold">
+              <div className="text-xs sm:text-sm text-blue-600 font-semibold">
                 คะแนน: {totalScore}
               </div>
             </div>
@@ -323,22 +426,22 @@ const Question: React.FC<QuestionProps> = ({
         </div>
 
         {/* Question Card */}
-        <div className="bg-white rounded-lg shadow-sm p-8">
-          <div className="mb-8">
-            <h2 className="text-lg font-medium text-gray-800 mb-2">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-8">
+          <div className="mb-6 sm:mb-8">
+            <h2 className="text-base sm:text-lg font-medium text-gray-800 mb-2">
               Question {questionNumber}
             </h2>
-            <p className="text-gray-700 text-center leading-relaxed">
-              {questionData.title}
+            <p className="text-gray-700 text-center leading-relaxed text-sm sm:text-base whitespace-pre-line">
+              {renderTextWithLineBreaks(questionData.title)}
             </p>
           </div>
 
           {/* Answer Options */}
-          <div className="space-y-4 mb-8">
+          <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
             {questionData.choices.map((choice) => (
               <label
                 key={choice.choice_id}
-                className={`flex items-center p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
+                className={`flex items-center p-3 sm:p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 w-full text-sm sm:text-base ${
                   selectedAnswer === choice.choice_id.toString()
                     ? "border-pink-500 bg-pink-50"
                     : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
@@ -357,7 +460,9 @@ const Question: React.FC<QuestionProps> = ({
                   }
                   className="w-4 h-4 text-pink-500 border-gray-300 focus:ring-pink-500"
                 />
-                <span className="ml-3 text-gray-700">{choice.choice_text}</span>
+                <span className="ml-2 sm:ml-3 text-gray-700 whitespace-pre-line">
+                  {renderTextWithLineBreaks(choice.choice_text)}
+                </span>
               </label>
             ))}
           </div>
@@ -367,7 +472,7 @@ const Question: React.FC<QuestionProps> = ({
             <button
               onClick={handleNext}
               disabled={!selectedAnswer}
-              className={`px-8 py-3 rounded-lg font-medium transition-all duration-200 ${
+              className={`w-full sm:w-auto px-6 sm:px-8 py-3 rounded-lg font-medium transition-all duration-200 text-base sm:text-lg ${
                 selectedAnswer
                   ? "bg-pink-500 hover:bg-pink-600 text-white shadow-sm hover:shadow-md"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"

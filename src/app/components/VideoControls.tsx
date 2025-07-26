@@ -10,15 +10,9 @@ interface VideoControlsProps {
   isMuted: boolean;
   volume: number;
   showVolumeSlider: boolean;
-  isDragging: boolean;
   isPlaying: boolean;
-  progressBarRef: React.RefObject<HTMLDivElement>;
   videoRef: React.RefObject<HTMLVideoElement>; // Add videoRef for fullscreen
   choiceLabel?: string; // Optional choice label to display instead of timestamp
-  onProgressBarClick: (e: React.MouseEvent<HTMLDivElement>) => void;
-  onProgressMouseDown: () => void;
-  onProgressMouseUp: () => void;
-  onProgressMouseMove: (e: React.MouseEvent<HTMLDivElement>) => void;
   onTogglePlayPause: () => void;
   onToggleMute: () => void;
   onVolumeChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -32,13 +26,8 @@ const VideoControls: React.FC<VideoControlsProps> = ({
   volume,
   showVolumeSlider,
   isPlaying,
-  progressBarRef,
   videoRef,
   choiceLabel,
-  onProgressBarClick,
-  onProgressMouseDown,
-  onProgressMouseUp,
-  onProgressMouseMove,
   onTogglePlayPause,
   onToggleMute,
   onVolumeChange,
@@ -285,30 +274,9 @@ const VideoControls: React.FC<VideoControlsProps> = ({
     }
   };
 
-  const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0;
-
   return (
     <>
       <div className="absolute bottom-20 left-8 right-8 z-10">
-        {/* Progress Bar */}
-        <div
-          ref={progressBarRef}
-          className="w-full bg-gray-800 bg-opacity-10 rounded-full h-2 mb-4 cursor-pointer relative"
-          onClick={onProgressBarClick}
-          onMouseDown={onProgressMouseDown}
-          onMouseUp={onProgressMouseUp}
-          onMouseMove={onProgressMouseMove}
-          onMouseLeave={onProgressMouseUp}
-        >
-          <div
-            className="bg-red-600 h-2 rounded-full transition-all duration-100 relative"
-            style={{ width: `${progressPercentage}%` }}
-          >
-            {/* Progress handle */}
-            <div className="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-red-600 rounded-full opacity-0 hover:opacity-100 transition-opacity cursor-pointer"></div>
-          </div>
-        </div>
-
         {/* Controls */}
         <div className="flex justify-between items-center text-white text-sm">
           <div className="flex items-center space-x-4">

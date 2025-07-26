@@ -21,11 +21,10 @@ const ClipGame1_2: React.FC<ClipGame1_2Props> = ({
   const [isMuted, setIsMuted] = useState(false); // Changed from true to false
   const [volume, setVolume] = useState(1);
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
+  const [isDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
-  const progressBarRef = useRef<HTMLDivElement>(null!);
 
   const handleSkip = () => {
     // Navigate to question when skipped
@@ -94,41 +93,6 @@ const ClipGame1_2: React.FC<ClipGame1_2Props> = ({
         setIsMuted(false);
         videoRef.current.muted = false;
       }
-    }
-  };
-
-  const handleProgressBarClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (progressBarRef.current && videoRef.current) {
-      const rect = progressBarRef.current.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const width = rect.width;
-      const newTime = (clickX / width) * duration;
-
-      videoRef.current.currentTime = newTime;
-      setCurrentTime(newTime);
-    }
-  };
-
-  const handleProgressMouseDown = () => {
-    setIsDragging(true);
-  };
-
-  const handleProgressMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  const handleProgressMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isDragging && progressBarRef.current && videoRef.current) {
-      const rect = progressBarRef.current.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const width = rect.width;
-      const newTime = Math.max(
-        0,
-        Math.min(duration, (clickX / width) * duration)
-      );
-
-      videoRef.current.currentTime = newTime;
-      setCurrentTime(newTime);
     }
   };
 
@@ -209,14 +173,8 @@ const ClipGame1_2: React.FC<ClipGame1_2Props> = ({
           isMuted={isMuted}
           volume={volume}
           showVolumeSlider={showVolumeSlider}
-          isDragging={isDragging}
           isPlaying={isPlaying}
-          progressBarRef={progressBarRef}
           videoRef={videoRef}
-          onProgressBarClick={handleProgressBarClick}
-          onProgressMouseDown={handleProgressMouseDown}
-          onProgressMouseUp={handleProgressMouseUp}
-          onProgressMouseMove={handleProgressMouseMove}
           onTogglePlayPause={togglePlayPause}
           onToggleMute={toggleMute}
           onVolumeChange={handleVolumeChange}
@@ -228,7 +186,7 @@ const ClipGame1_2: React.FC<ClipGame1_2Props> = ({
           onClick={handleSkip}
           className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
         >
-          Skip
+          Next
         </button>
       </div>
     </>

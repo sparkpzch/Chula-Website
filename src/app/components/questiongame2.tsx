@@ -30,14 +30,28 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
   onNext,
 }) => {
   const { firstName, lastName } = useAppSelector((state) => state.user);
+
+  // Helper function to render text with line breaks
+  const renderTextWithLineBreaks = (text: string) => {
+    return text.split("\\n").map((line, index, array) => (
+      <React.Fragment key={index}>
+        {line}
+        {index < array.length - 1 && <br />}
+      </React.Fragment>
+    ));
+  };
   const [selectedAnswer, setSelectedAnswer] = useState<string>("");
   const [selectedScore, setSelectedScore] = useState<number>(0);
-  const [timeLeft, setTimeLeft] = useState<number>(300);
+  const [timeLeft, setTimeLeft] = useState<number>(90);
   const [questionData, setQuestionData] = useState<QuestionData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [attemptCount, setAttemptCount] = useState<number>(0);
   const [totalScore, setTotalScore] = useState<number>(0);
+  const [showCelebration, setShowCelebration] = useState<boolean>(false);
+  const [celebrationMessage, setCelebrationMessage] = useState<string>("");
+  const [showFeedback, setShowFeedback] = useState<boolean>(false);
+  const [feedbackMessage, setFeedbackMessage] = useState<string>("");
 
   // Track failed questions for session management
   const addFailedQuestion = useCallback((questionNum: number) => {
@@ -95,6 +109,8 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
     setAttemptCount(0);
     setSelectedAnswer("");
     setSelectedScore(0);
+    setShowCelebration(false);
+    setShowFeedback(false);
   }, [questionNumber]);
 
   useEffect(() => {
@@ -118,7 +134,7 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
   };
 
   const getProgressPercentage = (): number => {
-    return (timeLeft / 300) * 100;
+    return (timeLeft / 90) * 100;
   };
 
   const updateScore = (scoreChange: number) => {
@@ -147,26 +163,51 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
     // Update score based on correctness and attempt count
     let pointsToAward = 0;
 
-    if (isCorrect && isFirstTry) {
-      // First try correct - award full points from database
-      pointsToAward = selectedScore;
-      updateScore(pointsToAward);
-    } else if (!isCorrect && isFirstTry) {
-      // First try wrong - deduct 5 points and mark as failed
-      updateScore(-5);
-      addFailedQuestion(questionNumber);
-    }
-    // No score changes for retries (correct or wrong)
+    if (isCorrect) {
+      if (isFirstTry) {
+        // First try correct - award full points from database
+        pointsToAward = selectedScore;
+        updateScore(pointsToAward);
+        setCelebrationMessage(`🎉 ยอดเยี่ยม! +${pointsToAward} คะแนน`);
+      } else {
+        setCelebrationMessage(`✅ ถูกต้อง! ดีมาก`);
+      }
 
-    // Call onNext with the result - let parent handle the flow
-    if (onNext) {
-      // Map choice_id to answer position (1, 2, 3) for flow logic
-      const choiceIndex = questionData.choices.findIndex(
-        (choice) => choice.choice_id.toString() === selectedAnswer
-      );
-      const answerPosition = (choiceIndex + 1).toString();
+      // Show celebration animation
+      setShowCelebration(true);
 
-      onNext(answerPosition, pointsToAward, isCorrect, isFirstTry);
+      // Hide celebration and proceed after animation
+      setTimeout(() => {
+        setShowCelebration(false);
+
+        if (onNext) {
+          // Map choice_id to answer position (1, 2, 3) for flow logic
+          const choiceIndex = questionData.choices.findIndex(
+            (choice) => choice.choice_id.toString() === selectedAnswer
+          );
+          const answerPosition = (choiceIndex + 1).toString();
+
+          onNext(answerPosition, pointsToAward, isCorrect, isFirstTry);
+        }
+      }, 2500);
+    } else {
+      // Wrong answer handling
+      if (isFirstTry) {
+        updateScore(-5);
+        addFailedQuestion(questionNumber);
+        setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
+      } else {
+        setFeedbackMessage(`ผิด! กรุณาลองใหม่`);
+      }
+
+      setShowFeedback(true);
+
+      // Reset for retry after showing feedback
+      setTimeout(() => {
+        setShowFeedback(false);
+        setSelectedAnswer("");
+        setSelectedScore(0);
+      }, 2000);
     }
   };
 
@@ -215,13 +256,125 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
     );
   }
 
+  // Show celebration overlay for correct answers
+  if (showCelebration) {
+    return (
+      <div
+        className="min-h-screen p-4 flex items-center justify-center relative overflow-hidden"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        {/* Confetti Animation */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute animate-bounce"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                animationDuration: `${2 + Math.random() * 2}s`,
+              }}
+            >
+              <div
+                className={`w-3 h-3 rounded-full ${
+                  [
+                    "bg-pink-400",
+                    "bg-yellow-400",
+                    "bg-green-400",
+                    "bg-blue-400",
+                    "bg-purple-400",
+                  ][Math.floor(Math.random() * 5)]
+                }`}
+                style={{
+                  transform: `rotate(${Math.random() * 360}deg)`,
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Success Card */}
+        <div className="bg-white rounded-lg shadow-2xl p-8 text-center max-w-md transform animate-pulse">
+          <div className="text-6xl mb-4 animate-bounce">🎉</div>
+          <div className="text-4xl text-green-500 mb-4 animate-pulse">✓</div>
+          <p className="text-2xl font-bold text-green-600 mb-4 animate-pulse">
+            {celebrationMessage}
+          </p>
+          <p className="text-lg text-gray-600 mb-2">คะแนนรวม: {totalScore}</p>
+          <div className="flex justify-center space-x-2 mt-4">
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0s" }}
+            ></div>
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0.1s" }}
+            ></div>
+            <div
+              className="w-2 h-2 bg-pink-500 rounded-full animate-bounce"
+              style={{ animationDelay: "0.2s" }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Sparkle Effects */}
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(20)].map((_, i) => (
+            <div
+              key={`sparkle-${i}`}
+              className="absolute text-yellow-400 animate-ping"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                fontSize: `${12 + Math.random() * 8}px`,
+              }}
+            >
+              ✨
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Show feedback overlay for wrong answers
+  if (showFeedback) {
+    return (
+      <div
+        className="min-h-screen p-4 flex items-center justify-center"
+        style={{
+          backgroundImage: "url(/picture/background_orange.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        <div className="bg-white rounded-lg shadow-lg p-8 text-center max-w-md">
+          <div className="text-4xl text-red-500 mb-4 animate-bounce">✗</div>
+          <p className="text-lg mb-4">{feedbackMessage}</p>
+          <p className="text-sm text-gray-600">คะแนนรวม: {totalScore}</p>
+          <div className="mt-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-500 mx-auto"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Display user's name or fallback to default
   const displayName =
     firstName && lastName ? `${firstName} ${lastName}` : "ผู้สอบไม่ระบุชื่อ";
 
   return (
     <div
-      className="min-h-screen p-4"
+      className="min-h-screen p-2 sm:p-4"
       style={{
         backgroundImage: "url(/picture/background_orange.png)",
         backgroundSize: "cover",
@@ -229,15 +382,15 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
         backgroundRepeat: "no-repeat",
       }}
     >
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full max-w-2xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6 mb-4 sm:mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-4">
             <div>
-              <h1 className="text-xl font-semibold text-gray-800">
-                Psychological Test - Game 2
+              <h1 className="text-lg sm:text-xl font-semibold text-gray-800">
+                การเลือกใช้เทคนิคการให้คำปรึกษา
               </h1>
-              <p className="text-sm text-gray-600">
+              <p className="text-xs sm:text-sm text-gray-600">
                 Question {questionNumber} out of {totalQuestions}
                 {attemptCount > 0 && (
                   <span className="text-orange-500 ml-2">
@@ -249,8 +402,8 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
 
             {/* Timer */}
             <div className="text-right">
-              <div className="text-sm text-gray-600 mb-1">Timer</div>
-              <div className="w-32 bg-gray-200 rounded-full h-2 mb-1">
+              <div className="text-xs sm:text-sm text-gray-600 mb-1">Timer</div>
+              <div className="w-24 sm:w-32 bg-gray-200 rounded-full h-2 mb-1">
                 <div
                   className="bg-pink-500 h-2 rounded-full transition-all duration-1000"
                   style={{ width: `${getProgressPercentage()}%` }}
@@ -262,10 +415,10 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
             </div>
 
             <div className="text-right">
-              <div className="text-sm text-gray-600">
+              <div className="text-xs sm:text-sm text-gray-600">
                 ชื่อผู้สอบ: {displayName}
               </div>
-              <div className="text-sm text-blue-600 font-semibold">
+              <div className="text-xs sm:text-sm text-blue-600 font-semibold">
                 คะแนน: {totalScore}
               </div>
             </div>
@@ -273,22 +426,22 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
         </div>
 
         {/* Question Card */}
-        <div className="bg-white rounded-lg shadow-sm p-8">
-          <div className="mb-8">
-            <h2 className="text-lg font-medium text-gray-800 mb-2">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-8">
+          <div className="mb-6 sm:mb-8">
+            <h2 className="text-base sm:text-lg font-medium text-gray-800 mb-2">
               Question {questionNumber}
             </h2>
-            <p className="text-gray-700 text-center leading-relaxed">
-              {questionData.title}
+            <p className="text-gray-700 text-center leading-relaxed text-sm sm:text-base whitespace-pre-line">
+              {renderTextWithLineBreaks(questionData.title)}
             </p>
           </div>
 
           {/* Answer Options */}
-          <div className="space-y-4 mb-8">
+          <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
             {questionData.choices.map((choice) => (
               <label
                 key={choice.choice_id}
-                className={`flex items-center p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
+                className={`flex items-center p-3 sm:p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 w-full text-sm sm:text-base ${
                   selectedAnswer === choice.choice_id.toString()
                     ? "border-pink-500 bg-pink-50"
                     : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
@@ -307,7 +460,9 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
                   }
                   className="w-4 h-4 text-pink-500 border-gray-300 focus:ring-pink-500"
                 />
-                <span className="ml-3 text-gray-700">{choice.choice_text}</span>
+                <span className="ml-2 sm:ml-3 text-gray-700 whitespace-pre-line">
+                  {renderTextWithLineBreaks(choice.choice_text)}
+                </span>
               </label>
             ))}
           </div>
@@ -317,7 +472,7 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
             <button
               onClick={handleNext}
               disabled={!selectedAnswer}
-              className={`px-8 py-3 rounded-lg font-medium transition-all duration-200 ${
+              className={`w-full sm:w-auto px-6 sm:px-8 py-3 rounded-lg font-medium transition-all duration-200 text-base sm:text-lg ${
                 selectedAnswer
                   ? "bg-pink-500 hover:bg-pink-600 text-white shadow-sm hover:shadow-md"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"

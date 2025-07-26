@@ -43,6 +43,7 @@ import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
 import { useCallback } from "react";
+import Leaderboard from "../components/Leaderboard";
 
 const IntroductionGame2 = () => {
   const [flowState, setFlowState] = useState("intro");
@@ -54,6 +55,7 @@ const IntroductionGame2 = () => {
   const [isGeneratingCert, setIsGeneratingCert] = useState(false);
   const [certUrl, setCertUrl] = useState<string | null>(null);
   const [showGame2, setShowGame2] = useState(false); // for consistency, but not used here
+  const [showLeaderboard, setShowLeaderboard] = useState(true); // Show leaderboard first on completed
 
   // Certificate generation logic (copied and adapted from introductionandgamestart.tsx)
   const generateCertificate = async () => {
@@ -496,11 +498,11 @@ const IntroductionGame2 = () => {
               ref={introVideoRef}
               className="absolute top-0 left-0 w-full h-full object-cover"
               autoPlay
-              loop
               playsInline
               muted={false}
               onTimeUpdate={introHandleTimeUpdate}
               onLoadedMetadata={introHandleLoadedMetadata}
+              onEnded={handleStart}
             >
               <source
                 src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/Introduction+Game+2.mp4"
@@ -540,14 +542,8 @@ const IntroductionGame2 = () => {
               isMuted={introIsMuted}
               volume={introVolume}
               showVolumeSlider={introShowVolumeSlider}
-              isDragging={introIsDragging}
               isPlaying={introIsPlaying}
-              progressBarRef={introProgressBarRef}
               videoRef={introVideoRef}
-              onProgressBarClick={introHandleProgressBarClick}
-              onProgressMouseDown={introHandleProgressMouseDown}
-              onProgressMouseUp={introHandleProgressMouseUp}
-              onProgressMouseMove={introHandleProgressMouseMove}
               onTogglePlayPause={introTogglePlayPause}
               onToggleMute={introToggleMute}
               onVolumeChange={introHandleVolumeChange}
@@ -558,7 +554,7 @@ const IntroductionGame2 = () => {
               onClick={handleSkip}
               className="absolute bottom-8 left-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
             >
-              Skip
+              Next
             </button>
             {/* Start Button */}
             <button
@@ -656,6 +652,12 @@ const IntroductionGame2 = () => {
     case "clipteacher8":
       return <ClipTeacher8 onComplete={handleClipTeacher8Complete} />;
     case "completed": {
+      // Show leaderboard first, then certificate
+      if (showLeaderboard) {
+        return (
+          <Leaderboard onContinue={() => setShowLeaderboard(false)} />
+        );
+      }
       // Certificate download UI and Play Game 2 button (no Play Game 3 yet)
       // Get userScore from localStorage (safe for SSR)
       let userScore = 0;
