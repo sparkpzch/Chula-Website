@@ -496,11 +496,11 @@ const IntroductionGame2 = () => {
               ref={introVideoRef}
               className="absolute top-0 left-0 w-full h-full object-cover"
               autoPlay
-              loop
               playsInline
               muted={false}
               onTimeUpdate={introHandleTimeUpdate}
               onLoadedMetadata={introHandleLoadedMetadata}
+              onEnded={handleStart}
             >
               <source
                 src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/Introduction+Game+2.mp4"
