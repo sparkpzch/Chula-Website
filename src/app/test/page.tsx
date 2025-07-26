@@ -147,7 +147,9 @@ const componentMap = {
   // Question Components
   question: Question,
   questiongame2: QuestionGame2,
-  videoquestion: VideoQuestion,
+  videoquestion: (props: Record<string, unknown>) => (
+    <VideoQuestion questionId={11} showScores={true} {...props} />
+  ), // Always render with questionId=11
 
   // Score Mapping
   mapping: Mapping,
@@ -322,22 +324,6 @@ const TestPage: React.FC = () => {
             boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
           }}
         />
-      </div>
-
-      {/* --- VideoQuestion Test Section --- */}
-      <div
-        style={{
-          marginBottom: "40px",
-          background: "#fff",
-          borderRadius: 12,
-          padding: 24,
-          boxShadow: "0 4px 15px rgba(0,0,0,0.08)",
-        }}
-      >
-        <h2 style={{ color: "#333", fontSize: 22, marginBottom: 16 }}>
-          VideoQuestion Test (questionId=11, 2 choices, horizontal)
-        </h2>
-        <VideoQuestion questionId={11} showScores={true} />
       </div>
 
       {Object.entries(categorizedComponents).map(
