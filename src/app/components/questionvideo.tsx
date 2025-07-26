@@ -23,6 +23,7 @@ interface QuestionProps {
     isCorrect: boolean,
     isFirstTry: boolean
   ) => void;
+  onComplete?: () => void;
 }
 
 // Function to get video URL based on question number
@@ -42,6 +43,7 @@ const Question: React.FC<QuestionProps> = ({
   questionNumber = 1,
   totalQuestions = 10,
   onNext,
+  onComplete,
 }) => {
   const { firstName, lastName } = useAppSelector((state) => state.user);
 
@@ -459,6 +461,9 @@ const Question: React.FC<QuestionProps> = ({
                     controls
                     preload="metadata"
                     style={{ backgroundColor: "#4a9b8e" }}
+                    onEnded={() => {
+                      if (onComplete) onComplete();
+                    }}
                   >
                     <source
                       src={getVideoUrl(questionNumber)}

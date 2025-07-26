@@ -15,6 +15,7 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
   questionId = 1,
   onChoiceSelect,
   onVideoClick,
+  onComplete,
   className = "",
   showScores = true,
   customThumbnails = {},
@@ -392,7 +393,10 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                     src={video.videoUrl}
                     className="w-full h-full object-cover"
                     preload="metadata"
-                    onEnded={() => setPlayingVideo(null)}
+                    onEnded={() => {
+                      setPlayingVideo(null);
+                      if (onComplete) onComplete();
+                    }}
                   />
                   {playingVideo !== index && (
                     <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">

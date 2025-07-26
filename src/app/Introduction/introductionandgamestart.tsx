@@ -109,6 +109,10 @@ const IntroductionAndGameStart: React.FC = () => {
     setFlowState("question");
   };
 
+  const handleVideoEnd = () => {
+    setFlowState("question");
+  };
+
   const handleNextQuestion = (
     selectedAnswer: string,
     score: number,
@@ -707,10 +711,10 @@ const IntroductionAndGameStart: React.FC = () => {
               ref={videoRef}
               className="absolute top-0 left-0 w-full h-full object-cover"
               autoPlay
-              loop
               playsInline
               onTimeUpdate={handleTimeUpdate}
               onLoadedMetadata={handleLoadedMetadata}
+              onEnded={handleVideoEnd}
             >
               <source
                 src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Introduction+Game.mp4"

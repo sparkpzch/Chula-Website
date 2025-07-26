@@ -32,6 +32,9 @@ export interface VideoQuestionProps {
   /** Callback function called when a video is clicked (not the choice button). */
   onVideoClick?: (video: VideoData, index: number) => void;
 
+  /** Callback function called when a video ends. Used to advance to the next scene. */
+  onComplete?: () => void;
+
   /** Additional CSS classes to apply to the root container. */
   className?: string;
 

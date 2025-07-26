@@ -21,6 +21,10 @@ const Introduction: React.FC = () => {
     setShowGameStart(true);
   };
 
+  const handleVideoEnd = () => {
+    setShowGameStart(true);
+  };
+
   if (showGameStart) {
     return <IntroductionAndGameStart />;
   }
@@ -111,10 +115,10 @@ const Introduction: React.FC = () => {
           ref={videoRef}
           className="absolute top-0 left-0 w-full h-full object-cover"
           autoPlay
-          loop
           playsInline
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
+          onEnded={handleVideoEnd}
         >
           <source
             src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Introduction.mp4"
