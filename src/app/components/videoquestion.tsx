@@ -215,6 +215,20 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
     };
   }, [questionId]);
 
+  // Auto-play both videos when videos are loaded
+  useEffect(() => {
+    if (videos.length > 0) {
+      videos.forEach((_, idx) => {
+        const videoEl = videoRefs.current[idx];
+        if (videoEl) {
+          // Try to play the video, ignore errors (e.g., browser autoplay restrictions)
+          videoEl.play().catch(() => {});
+        }
+      });
+      setPlayingVideo(null); // Reset playingVideo state
+    }
+  }, [videos]);
+
   const handleVideoClick = useCallback((videoIndex: number) => {
     const video = videos[videoIndex];
     const videoElement = videoRefs.current[videoIndex];
