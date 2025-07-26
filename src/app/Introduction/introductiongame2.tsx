@@ -43,6 +43,7 @@ import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
 import { useCallback } from "react";
+import Leaderboard from "../components/Leaderboard";
 
 const IntroductionGame2 = () => {
   const [flowState, setFlowState] = useState("intro");
@@ -54,6 +55,7 @@ const IntroductionGame2 = () => {
   const [isGeneratingCert, setIsGeneratingCert] = useState(false);
   const [certUrl, setCertUrl] = useState<string | null>(null);
   const [showGame2, setShowGame2] = useState(false); // for consistency, but not used here
+  const [showLeaderboard, setShowLeaderboard] = useState(true); // Show leaderboard first on completed
 
   // Certificate generation logic (copied and adapted from introductionandgamestart.tsx)
   const generateCertificate = async () => {
@@ -650,6 +652,12 @@ const IntroductionGame2 = () => {
     case "clipteacher8":
       return <ClipTeacher8 onComplete={handleClipTeacher8Complete} />;
     case "completed": {
+      // Show leaderboard first, then certificate
+      if (showLeaderboard) {
+        return (
+          <Leaderboard onContinue={() => setShowLeaderboard(false)} />
+        );
+      }
       // Certificate download UI and Play Game 2 button (no Play Game 3 yet)
       // Get userScore from localStorage (safe for SSR)
       let userScore = 0;

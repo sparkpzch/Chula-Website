@@ -73,6 +73,7 @@ const IntroductionGame2 = dynamic(() =>
 const Question = dynamic(() => import("../components/question"));
 const QuestionGame2 = dynamic(() => import("../components/questiongame2"));
 import VideoQuestion from "../components/videoquestion";
+import Leaderboard from "../components/Leaderboard";
 
 // Score Mapping
 const Mapping = dynamic(() => import("../ScoreMapping/mapping"));
@@ -156,6 +157,7 @@ const componentMap = {
 
   // Login
   login: Login,
+  leaderboard: Leaderboard,
 };
 
 type ComponentKey = keyof typeof componentMap;
