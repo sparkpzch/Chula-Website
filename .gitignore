@@ -192,3 +192,4 @@ amplifytools.xcconfig
 **.sample
 #amplify-do-not-edit-end
 src/app/test/page.tsx
+mydatabase.sql
