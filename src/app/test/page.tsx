@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 
 // Quiz Components
@@ -166,6 +166,26 @@ const TestPage: React.FC = () => {
     setSelectedComponent,
   ] = useState<ComponentKey | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  // Add state for question skipping
+  const [questionNumber, setQuestionNumber] = useState(1);
+  const [totalQuestions, setTotalQuestions] = useState(10);
+
+  // Fetch total number of questions on mount
+  useEffect(() => {
+    if (selectedComponent === "question") {
+      fetch("/api/questions")
+        .then((res) => res.json())
+        .then((data) => {
+          if (Array.isArray(data)) {
+            setTotalQuestions(data.length);
+            // Reset question number if out of range
+            setQuestionNumber((prev) =>
+              Math.min(Math.max(1, prev), data.length)
+            );
+          }
+        });
+    }
+  }, [selectedComponent]);
 
   const handleComponentSelect = (componentName: ComponentKey) => {
     setSelectedComponent(componentName);
@@ -213,6 +233,86 @@ const TestPage: React.FC = () => {
   };
 
   if (selectedComponent) {
+    // Special handling for Question component to allow skipping
+    if (selectedComponent === "question") {
+      return (
+        <div style={{ minHeight: "100vh" }}>
+          <div
+            style={{
+              position: "fixed",
+              top: "10px",
+              left: "10px",
+              zIndex: 1000,
+              background: "rgba(0, 0, 0, 0.8)",
+              color: "white",
+              padding: "10px 20px",
+              borderRadius: "5px",
+              cursor: "pointer",
+              border: "1px solid white",
+            }}
+            onClick={handleBack}
+          >
+            ← Back to Component List
+          </div>
+          <div
+            style={{
+              position: "fixed",
+              top: "10px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 1000,
+              background: "rgba(0, 0, 0, 0.8)",
+              color: "white",
+              padding: "10px 20px",
+              borderRadius: "5px",
+              border: "1px solid white",
+            }}
+          >
+            Current: {selectedComponent}
+          </div>
+          {/* Skip to question UI */}
+          <div
+            style={{
+              margin: "80px auto 20px",
+              maxWidth: 400,
+              textAlign: "center",
+            }}
+          >
+            <label style={{ color: "#333", fontWeight: 500 }}>
+              Go to question:
+              <input
+                type="number"
+                min={1}
+                max={totalQuestions}
+                value={questionNumber}
+                onChange={(e) =>
+                  setQuestionNumber(
+                    Math.max(
+                      1,
+                      Math.min(totalQuestions, Number(e.target.value))
+                    )
+                  )
+                }
+                style={{
+                  marginLeft: 8,
+                  width: 60,
+                  padding: 4,
+                  borderRadius: 4,
+                  border: "1px solid #ccc",
+                }}
+              />
+              <span style={{ marginLeft: 8, color: "#666" }}>
+                (1 - {totalQuestions})
+              </span>
+            </label>
+          </div>
+          <Question
+            questionNumber={questionNumber}
+            totalQuestions={totalQuestions}
+          />
+        </div>
+      );
+    }
     const SelectedComponent = componentMap[selectedComponent];
     return (
       <div style={{ minHeight: "100vh" }}>
