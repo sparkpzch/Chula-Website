@@ -44,6 +44,17 @@ const Question: React.FC<QuestionProps> = ({
   onNext,
 }) => {
   const { firstName, lastName } = useAppSelector((state) => state.user);
+
+  // Helper function to render text with line breaks
+  const renderTextWithLineBreaks = (text: string) => {
+    return text.split("\\n").map((line, index, array) => (
+      <React.Fragment key={index}>
+        {line}
+        {index < array.length - 1 && <br />}
+      </React.Fragment>
+    ));
+  };
+
   const [selectedAnswer, setSelectedAnswer] = useState<string>("");
   const [selectedScore, setSelectedScore] = useState<number>(0);
   const [timeLeft, setTimeLeft] = useState<number>(90);
@@ -435,8 +446,8 @@ const Question: React.FC<QuestionProps> = ({
             <h2 className="text-base sm:text-lg font-medium text-gray-800 mb-2">
               Question {questionNumber}
             </h2>
-            <p className="text-gray-700 text-center leading-relaxed text-sm sm:text-base mb-4 sm:mb-6">
-              {questionData.title}
+            <p className="text-gray-700 text-center leading-relaxed text-sm sm:text-base mb-4 sm:mb-6 whitespace-pre-line">
+              {renderTextWithLineBreaks(questionData.title)}
             </p>
 
             {/* Video Component - Only show for questions 2, 6, 8, 9, 10 */}
@@ -489,8 +500,8 @@ const Question: React.FC<QuestionProps> = ({
                   }
                   className="w-4 h-4 text-pink-500 border-gray-300 focus:ring-pink-500"
                 />
-                <span className="ml-2 sm:ml-3 text-gray-700">
-                  {choice.choice_text}
+                <span className="ml-2 sm:ml-3 text-gray-700 whitespace-pre-line">
+                  {renderTextWithLineBreaks(choice.choice_text)}
                 </span>
               </label>
             ))}

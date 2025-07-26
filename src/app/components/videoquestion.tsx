@@ -19,6 +19,16 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
   showScores = true,
   customThumbnails = {},
 }) => {
+  // Helper function to render text with line breaks
+  const renderTextWithLineBreaks = (text: string) => {
+    return text.split('\\n').map((line, index, array) => (
+      <React.Fragment key={index}>
+        {line}
+        {index < array.length - 1 && <br />}
+      </React.Fragment>
+    ));
+  };
+
   const [questionData, setQuestionData] = useState<QuestionData | null>(null);
   const [videos, setVideos] = useState<VideoData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -344,8 +354,8 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
   return (
     <div className={`h-screen bg-gray-100 p-2 md:p-4 flex flex-col ${className}`}>
       <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full">
-        <h1 className="text-xl md:text-3xl font-bold text-gray-800 mb-4 text-center">
-          {questionData.title}
+        <h1 className="text-xl md:text-3xl font-bold text-gray-800 mb-4 text-center whitespace-pre-line">
+          {renderTextWithLineBreaks(questionData.title)}
         </h1>
 
         {/* Video Grid - Only 2 choices, horizontal layout */}
