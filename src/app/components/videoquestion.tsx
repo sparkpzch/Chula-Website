@@ -348,13 +348,13 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
           {questionData.title}
         </h1>
 
-        {/* Video Grid - Dynamic based on database choices */}
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4">
-          {/* First two videos */}
+        {/* Video Grid - Only 2 choices, horizontal layout */}
+        <div className="flex flex-row gap-2 md:gap-4 w-full h-full">
           {videos.slice(0, 2).map((video, index) => (
             <div
               key={video.id}
-              className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition-transform hover:scale-105 hover:shadow-lg flex flex-col"
+              className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition-transform hover:scale-105 hover:shadow-lg flex flex-col flex-1"
+              style={{ minWidth: 0 }}
               onClick={() => handleVideoClick(index)}
             >
               <div className="relative flex-1 flex flex-col">
@@ -406,133 +406,6 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
                   onClick={(e) => {
                     e.stopPropagation();
                     handleChoiceSelect(index);
-                  }}
-                >
-                  {processingChoice ? 'Processing...' : 'Choose'}
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {/* Third video spanning both columns on desktop (if exists) */}
-          {videos.length > 2 && (
-            <div
-              className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition-transform hover:scale-105 hover:shadow-lg flex flex-col md:col-span-2"
-              onClick={() => handleVideoClick(2)}
-            >
-              <div className="relative flex-1 flex flex-col">
-                <div className="relative flex-1">
-                  <video
-                    ref={(el) => {
-                      if (videoRefs.current) {
-                        videoRefs.current[2] = el;
-                      }
-                    }}
-                    src={videos[2].videoUrl}
-                    className="w-full h-full object-cover"
-                    preload="metadata"
-                    onEnded={() => setPlayingVideo(null)}
-                  />
-                  {playingVideo !== 2 && (
-                    <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                      <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
-                    </div>
-                  )}
-                </div>
-                {/* Text under video */}
-                <div className="flex items-center justify-center py-2 text-gray-600 text-sm md:text-base font-medium">
-                  กดเพื่อดูวิดีโอ
-                </div>
-              </div>
-
-              <div className="p-2 md:p-4">
-                <h3 className="font-semibold text-gray-800 mb-1 text-sm md:text-base">
-                  {videos[2].title}
-                </h3>
-                {showScores && (
-                  <p className="text-xs md:text-sm text-gray-600 mb-2">
-                    Choice 3 (Score: {videos[2].score})
-                  </p>
-                )}
-                {!showScores && (
-                  <p className="text-xs md:text-sm text-gray-600 mb-2">
-                    Choice 3
-                  </p>
-                )}
-                <button
-                  className={`w-full font-medium py-2 px-4 rounded transition-colors ${
-                    processingChoice 
-                      ? 'bg-gray-400 cursor-not-allowed text-white' 
-                      : 'bg-blue-500 hover:bg-blue-600 text-white'
-                  }`}
-                  disabled={processingChoice}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleChoiceSelect(2);
-                  }}
-                >
-                  {processingChoice ? 'Processing...' : 'Choose'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Additional videos if more than 3 choices */}
-          {videos.slice(3).map((video, index) => (
-            <div
-              key={video.id}
-              className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition-transform hover:scale-105 hover:shadow-lg flex flex-col"
-              onClick={() => handleVideoClick(index + 3)}
-            >
-              <div className="relative flex-1 flex flex-col">
-                <div className="relative flex-1">
-                  <video
-                    ref={(el) => {
-                      if (videoRefs.current) {
-                        videoRefs.current[index + 3] = el;
-                      }
-                    }}
-                    src={video.videoUrl}
-                    className="w-full h-full object-cover"
-                    preload="metadata"
-                    onEnded={() => setPlayingVideo(null)}
-                  />
-                  {playingVideo !== index + 3 && (
-                    <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                      <Play className="text-white w-8 h-8 md:w-12 md:h-12" />
-                    </div>
-                  )}
-                </div>
-                {/* Text under video */}
-                <div className="flex items-center justify-center py-2 text-gray-600 text-sm md:text-base font-medium">
-                  กดเพื่อดูวิดีโอ
-                </div>
-              </div>
-
-              <div className="p-2 md:p-4">
-                <h3 className="font-semibold text-gray-800 mb-1 text-sm md:text-base">
-                  {video.title}
-                </h3>
-                {showScores && (
-                  <p className="text-xs md:text-sm text-gray-600 mb-2">
-                    Choice {index + 4} (Score: {video.score})
-                  </p>
-                )}
-                {!showScores && (
-                  <p className="text-xs md:text-sm text-gray-600 mb-2">
-                    Choice {index + 4}
-                  </p>
-                )}
-                <button
-                  className={`w-full font-medium py-2 px-4 rounded transition-colors ${
-                    processingChoice 
-                      ? 'bg-gray-400 cursor-not-allowed text-white' 
-                      : 'bg-blue-500 hover:bg-blue-600 text-white'
-                  }`}
-                  disabled={processingChoice}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleChoiceSelect(index + 3);
                   }}
                 >
                   {processingChoice ? 'Processing...' : 'Choose'}
