@@ -296,7 +296,10 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div
+      className="min-h-screen flex flex-col md:flex-row"
+      style={{ backgroundColor: "#EABBA7" }}
+    >
       {/* Top section - Image (30% on mobile, 70% on desktop) */}
       <div className="h-[30vh] md:h-screen md:w-[70%] relative">
         <Image
