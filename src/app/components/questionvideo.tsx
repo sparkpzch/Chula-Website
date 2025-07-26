@@ -378,7 +378,7 @@ const Question: React.FC<QuestionProps> = ({
 
   return (
     <div
-      className="min-h-screen p-4"
+      className="min-h-screen p-2 sm:p-4"
       style={{
         backgroundImage: "url(/picture/background_orange.png)",
         backgroundSize: "cover",
@@ -386,15 +386,15 @@ const Question: React.FC<QuestionProps> = ({
         backgroundRepeat: "no-repeat",
       }}
     >
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full max-w-2xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6 mb-4 sm:mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-4">
             <div>
-              <h1 className="text-xl font-semibold text-gray-800">
+              <h1 className="text-lg sm:text-xl font-semibold text-gray-800">
                 การเลือกใช้เทคนิคการให้คำปรึกษา
               </h1>
-              <p className="text-sm text-gray-600">
+              <p className="text-xs sm:text-sm text-gray-600">
                 Question {questionNumber} out of {totalQuestions}
                 {attemptCount > 0 && (
                   <span className="text-orange-500 ml-2">
@@ -406,8 +406,8 @@ const Question: React.FC<QuestionProps> = ({
 
             {/* Timer */}
             <div className="text-right">
-              <div className="text-sm text-gray-600 mb-1">Timer</div>
-              <div className="w-32 bg-gray-200 rounded-full h-2 mb-1">
+              <div className="text-xs sm:text-sm text-gray-600 mb-1">Timer</div>
+              <div className="w-24 sm:w-32 bg-gray-200 rounded-full h-2 mb-1">
                 <div
                   className="bg-pink-500 h-2 rounded-full transition-all duration-1000"
                   style={{ width: `${getProgressPercentage()}%` }}
@@ -419,10 +419,10 @@ const Question: React.FC<QuestionProps> = ({
             </div>
 
             <div className="text-right">
-              <div className="text-sm text-gray-600">
+              <div className="text-xs sm:text-sm text-gray-600">
                 ชื่อผู้สอบ: {displayName}
               </div>
-              <div className="text-sm text-blue-600 font-semibold">
+              <div className="text-xs sm:text-sm text-blue-600 font-semibold">
                 คะแนน: {totalScore}
               </div>
             </div>
@@ -430,18 +430,18 @@ const Question: React.FC<QuestionProps> = ({
         </div>
 
         {/* Question Card */}
-        <div className="bg-white rounded-lg shadow-sm p-8">
-          <div className="mb-8">
-            <h2 className="text-lg font-medium text-gray-800 mb-2">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-8">
+          <div className="mb-6 sm:mb-8">
+            <h2 className="text-base sm:text-lg font-medium text-gray-800 mb-2">
               Question {questionNumber}
             </h2>
-            <p className="text-gray-700 text-center leading-relaxed mb-6">
+            <p className="text-gray-700 text-center leading-relaxed text-sm sm:text-base mb-4 sm:mb-6">
               {questionData.title}
             </p>
 
             {/* Video Component - Only show for questions 2, 6, 8, 9, 10 */}
             {[2, 6, 8, 9, 10].includes(questionNumber) && (
-              <div className="mb-8">
+              <div className="mb-6 sm:mb-8">
                 <div className="w-full aspect-video bg-teal-500 rounded-lg flex items-center justify-center">
                   <video
                     className="w-full h-full rounded-lg"
@@ -466,11 +466,11 @@ const Question: React.FC<QuestionProps> = ({
           </div>
 
           {/* Answer Options */}
-          <div className="space-y-4 mb-8">
+          <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
             {questionData.choices.map((choice) => (
               <label
                 key={choice.choice_id}
-                className={`flex items-center p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
+                className={`flex items-center p-3 sm:p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 w-full text-sm sm:text-base ${
                   selectedAnswer === choice.choice_id.toString()
                     ? "border-pink-500 bg-pink-50"
                     : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
@@ -489,7 +489,9 @@ const Question: React.FC<QuestionProps> = ({
                   }
                   className="w-4 h-4 text-pink-500 border-gray-300 focus:ring-pink-500"
                 />
-                <span className="ml-3 text-gray-700">{choice.choice_text}</span>
+                <span className="ml-2 sm:ml-3 text-gray-700">
+                  {choice.choice_text}
+                </span>
               </label>
             ))}
           </div>
@@ -499,7 +501,7 @@ const Question: React.FC<QuestionProps> = ({
             <button
               onClick={handleNext}
               disabled={!selectedAnswer}
-              className={`px-8 py-3 rounded-lg font-medium transition-all duration-200 ${
+              className={`w-full sm:w-auto px-6 sm:px-8 py-3 rounded-lg font-medium transition-all duration-200 text-base sm:text-lg ${
                 selectedAnswer
                   ? "bg-pink-500 hover:bg-pink-600 text-white shadow-sm hover:shadow-md"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
