@@ -26,7 +26,7 @@ interface QuestionProps {
 
 const Question: React.FC<QuestionProps> = ({
   questionNumber = 1,
-  totalQuestions = 10,
+  totalQuestions = 20,
   onNext,
 }) => {
   const { firstName, lastName } = useAppSelector((state) => state.user);
