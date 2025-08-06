@@ -17,6 +17,7 @@ import Feedback1_6 from "../quiz/feedback1_6";
 import Feedback1_7 from "../quiz/feedback1_7";
 import Feedback1_8 from "../quiz/feedback1_8";
 import Feedback1_9 from "../quiz/feedback1_9";
+import Feedback1_10 from "../quiz/feedback1_10";
 import ClipGame1_2 from "../quiz/clipgame1_2";
 import ClipGame1_6 from "../quiz/clipgame1_6";
 import ClipGame1_8 from "../quiz/clipgame1_8";
@@ -38,6 +39,7 @@ type FlowState =
   | "feedback1_7"
   | "feedback1_8"
   | "feedback1_9"
+  | "feedback1_10"
   | "clipgame1_2"
   | "clipgame1_6"
   | "clipgame1_8"
@@ -156,8 +158,7 @@ const IntroductionAndGameStart: React.FC = () => {
         setFlowState("feedback1_9");
         break;
       case 10:
-        saveScoreToDatabase();
-        setFlowState("completed");
+        setFlowState("feedback1_10");
         break;
       default:
         setFlowState("completed");
@@ -200,6 +201,10 @@ const IntroductionAndGameStart: React.FC = () => {
   const handleFeedback1_9Complete = () => {
     setCurrentQuestion(10);
     setFlowState("question");
+  };
+  const handleFeedback1_10Complete = () => {
+    saveScoreToDatabase();
+    setFlowState("completed");
   };
 
   // These handlers are kept for compatibility but won't be used in the main flow
@@ -517,6 +522,8 @@ const IntroductionAndGameStart: React.FC = () => {
           onNavigateToQuestion={handleClipGame1_10Complete}
         />
       );
+    case "feedback1_10":
+      return <Feedback1_10 onComplete={handleFeedback1_10Complete} />;
     case "completed": {
       // Get userScore from localStorage (safe for SSR)
       let userScore = 0;
