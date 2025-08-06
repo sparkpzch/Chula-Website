@@ -4,7 +4,6 @@ import { Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import { ReduxProvider } from "./components/ReduxProvider";
 import Providers from "./components/providers";
-import { useEffect } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,12 +31,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  useEffect(() => {
-    const audio = document.getElementById("global-bgm") as HTMLAudioElement | null;
-    if (audio) {
-      audio.volume = 0.1;
-    }
-  }, []);
   return (
     <html lang="th" className={notoSansThai.className}>
       <head>
@@ -46,8 +39,6 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {/* Global BGM audio player */}
-        <audio id="global-bgm" src="/music/MusicSTIN.mp3" autoPlay loop hidden />
         <Providers>
           <ReduxProvider>{children}</ReduxProvider>
         </Providers>
