@@ -195,3 +195,4 @@ amplifytools.xcconfig
 mydatabase.sql
 src/app/test/page.tsx
 src/app/test/page.tsx
+.env
