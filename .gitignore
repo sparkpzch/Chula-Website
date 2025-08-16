@@ -193,3 +193,4 @@ amplifytools.xcconfig
 #amplify-do-not-edit-end
 
 mydatabase.sql
+.env
