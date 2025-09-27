@@ -39,6 +39,10 @@ const getVideoUrl = (questionNum: number): string => {
   return videoUrls[questionNum] || "";
 };
 
+const getTimeLimitForQuestion = (questionNum: number): number => {
+  return [2, 6, 8, 9, 10].includes(questionNum) ? 120 : 60;
+};
+
 const Question: React.FC<QuestionProps> = ({
   questionNumber = 1,
   totalQuestions = 10,
@@ -57,10 +61,10 @@ const Question: React.FC<QuestionProps> = ({
     ));
   };
 
-  const TIME_LIMIT = 60;
+  const timeLimit = getTimeLimitForQuestion(questionNumber);
   const [selectedAnswer, setSelectedAnswer] = useState<string>("");
   const [selectedScore, setSelectedScore] = useState<number>(0);
-  const [timeLeft, setTimeLeft] = useState<number>(TIME_LIMIT);
+  const [timeLeft, setTimeLeft] = useState<number>(timeLimit);
   const [questionData, setQuestionData] = useState<QuestionData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -128,7 +132,8 @@ const Question: React.FC<QuestionProps> = ({
     setSelectedAnswer("");
     setSelectedScore(0);
     setShowFeedback(false);
-  }, [questionNumber]);
+    setTimeLeft(timeLimit);
+  }, [questionNumber, timeLimit]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -151,7 +156,7 @@ const Question: React.FC<QuestionProps> = ({
   };
 
   const getProgressPercentage = (): number => {
-    return (timeLeft / TIME_LIMIT) * 100;
+    return (timeLeft / timeLimit) * 100;
   };
 
   const updateScore = (scoreChange: number) => {
