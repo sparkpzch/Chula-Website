@@ -55,6 +55,15 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
   const [feedbackMessage, setFeedbackMessage] = useState<string>("");
   const correctAudioRef = useRef<HTMLAudioElement | null>(null);
   const incorrectAudioRef = useRef<HTMLAudioElement | null>(null);
+  const countdownAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const stopCountdownAudio = useCallback(() => {
+    const countdownAudio = countdownAudioRef.current;
+    if (countdownAudio) {
+      countdownAudio.pause();
+      countdownAudio.currentTime = 0;
+    }
+  }, []);
 
   // Track failed questions for session management
   const addFailedQuestion = useCallback((questionNum: number) => {
@@ -114,8 +123,9 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
     setSelectedScore(0);
     setShowCelebration(false);
     setShowFeedback(false);
+    stopCountdownAudio();
     setTimeLeft(TIME_LIMIT);
-  }, [questionNumber]);
+  }, [questionNumber, stopCountdownAudio]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -128,6 +138,11 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
     incorrectAudio.preload = "auto";
     incorrectAudioRef.current = incorrectAudio;
 
+    const countdownAudio = new Audio("/sfx/Tiktok clock sound effect.mp3");
+    countdownAudio.preload = "auto";
+    countdownAudio.loop = true;
+    countdownAudioRef.current = countdownAudio;
+
     return () => {
       if (correctAudioRef.current) {
         correctAudioRef.current.pause();
@@ -137,8 +152,30 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
         incorrectAudioRef.current.pause();
         incorrectAudioRef.current = null;
       }
+      if (countdownAudioRef.current) {
+        countdownAudioRef.current.pause();
+        countdownAudioRef.current = null;
+      }
     };
   }, []);
+
+  useEffect(() => {
+    const countdownAudio = countdownAudioRef.current;
+    if (!countdownAudio) return;
+
+    if (timeLeft > 0 && timeLeft <= 15) {
+      if (countdownAudio.paused) {
+        countdownAudio.currentTime = 0;
+        const playPromise = countdownAudio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {});
+        }
+      }
+    } else if (!countdownAudio.paused) {
+      countdownAudio.pause();
+      countdownAudio.currentTime = 0;
+    }
+  }, [timeLeft]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -191,6 +228,8 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
 
   const handleNext = () => {
     if (!selectedAnswer || !questionData) return;
+
+    stopCountdownAudio();
 
     const isCorrect = isCorrectAnswer(selectedScore);
     const isFirstTry = attemptCount === 0;
