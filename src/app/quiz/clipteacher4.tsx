@@ -17,6 +17,7 @@ const ClipTeacher4: React.FC<ClipTeacher4Props> = ({ onComplete }) => {
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [showNext, setShowNext] = useState(false);
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
 
@@ -24,7 +25,7 @@ const ClipTeacher4: React.FC<ClipTeacher4Props> = ({ onComplete }) => {
     if (onComplete) onComplete();
   };
   const handleVideoEnd = () => {
-    if (onComplete) onComplete();
+    setShowNext(true);
   };
   const togglePlayPause = () => {
     if (videoRef.current) {
@@ -109,12 +110,14 @@ const ClipTeacher4: React.FC<ClipTeacher4Props> = ({ onComplete }) => {
           onVolumeChange={handleVolumeChange}
           onVolumeSliderShow={setShowVolumeSlider}
         />
-        <button
-          onClick={handleSkip}
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
-        >
-          Next
-        </button>
+        {showNext && (
+          <button
+            onClick={handleSkip}
+            className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+          >
+            Next
+          </button>
+        )}
       </div>
     </>
   );

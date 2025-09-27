@@ -67,6 +67,7 @@ const IntroductionAndGameStart: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const { firstName, lastName } = useAppSelector((state) => state.user);
   const [showGame2, setShowGame2] = useState(false);
+  const [showStart, setShowStart] = useState(false);
 
   // Flow management using state machine
   const [flowState, setFlowState] = useState<FlowState>("intro");
@@ -108,11 +109,14 @@ const IntroductionAndGameStart: React.FC = () => {
   }, [email]);
 
   const handleStart = () => {
+    // Hide start and move to question state when user clicks Start
+    setShowStart(false);
     setFlowState("question");
   };
 
   const handleVideoEnd = () => {
-    setFlowState("question");
+    // Reveal the Start button when the intro video finishes
+    setShowStart(true);
   };
 
   const handleNextQuestion = (
@@ -771,13 +775,15 @@ const IntroductionAndGameStart: React.FC = () => {
               onVolumeSliderShow={setShowVolumeSlider}
             />
 
-            {/* Start Button */}
-            <button
-              onClick={handleStart}
-              className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-all duration-300 hover:scale-105 z-10 shadow-lg"
-            >
-              Start
-            </button>
+            {/* Start Button (shown after intro video ends) */}
+            {showStart && (
+              <button
+                onClick={handleStart}
+                className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-all duration-300 hover:scale-105 z-10 shadow-lg"
+              >
+                Start
+              </button>
+            )}
           </div>
         </>
       );

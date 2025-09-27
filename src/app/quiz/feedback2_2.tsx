@@ -18,6 +18,7 @@ const Feedback2_2: React.FC<Feedback2_2Props> = ({ onComplete, onRetry }) => {
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [showNext, setShowNext] = useState(false);
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
 
@@ -30,11 +31,8 @@ const Feedback2_2: React.FC<Feedback2_2Props> = ({ onComplete, onRetry }) => {
   };
 
   const handleVideoEnd = () => {
-    if (onRetry) {
-      onRetry();
-    } else if (onComplete) {
-      onComplete();
-    }
+    // Reveal Next button when video ends; wait for user to click Next to navigate
+    setShowNext(true);
   };
 
   const togglePlayPause = () => {
@@ -120,12 +118,14 @@ const Feedback2_2: React.FC<Feedback2_2Props> = ({ onComplete, onRetry }) => {
           onVolumeChange={handleVolumeChange}
           onVolumeSliderShow={setShowVolumeSlider}
         />
-        <button
-          onClick={handleSkip}
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
-        >
-          Next
-        </button>
+        {showNext && (
+          <button
+            onClick={handleSkip}
+            className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+          >
+            Next
+          </button>
+        )}
       </div>
     </>
   );
