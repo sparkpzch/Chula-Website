@@ -33,7 +33,7 @@ export default function Home() {
       <div className="relative z-10 min-h-screen overflow-y-auto">
         <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
-            <div className="text-center" style={{ color: "#619b96" }}>
+            <div className="text-center" style={{ color: "#1F6761FF" }}>
               {/* Logo Section */}
               <div className="mb-2">
                 <img
