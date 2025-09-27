@@ -40,9 +40,10 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
       </React.Fragment>
     ));
   };
+  const TIME_LIMIT = 60;
   const [selectedAnswer, setSelectedAnswer] = useState<string>("");
   const [selectedScore, setSelectedScore] = useState<number>(0);
-  const [timeLeft, setTimeLeft] = useState<number>(90);
+  const [timeLeft, setTimeLeft] = useState<number>(TIME_LIMIT);
   const [questionData, setQuestionData] = useState<QuestionData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -134,7 +135,7 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
   };
 
   const getProgressPercentage = (): number => {
-    return (timeLeft / 90) * 100;
+    return (timeLeft / TIME_LIMIT) * 100;
   };
 
   const updateScore = (scoreChange: number) => {
@@ -157,15 +158,16 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
 
     const isCorrect = isCorrectAnswer(selectedScore);
     const isFirstTry = attemptCount === 0;
+    const timedOut = timeLeft <= 0;
 
     setAttemptCount((prev) => prev + 1);
 
-    // Update score based on correctness and attempt count
     let pointsToAward = 0;
 
     if (isCorrect) {
-      if (isFirstTry) {
-        // First try correct - award full points from database
+      if (timedOut) {
+        setCelebrationMessage(`⏰ หมดเวลา! คำตอบถูกต้อง แต่ไม่ได้รับคะแนน`);
+      } else if (isFirstTry) {
         pointsToAward = selectedScore;
         updateScore(pointsToAward);
         setCelebrationMessage(`🎉 ยอดเยี่ยม! +${pointsToAward} คะแนน`);
@@ -173,15 +175,12 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
         setCelebrationMessage(`✅ ถูกต้อง! ดีมาก`);
       }
 
-      // Show celebration animation
       setShowCelebration(true);
 
-      // Hide celebration and proceed after animation
       setTimeout(() => {
         setShowCelebration(false);
 
         if (onNext) {
-          // Map choice_id to answer position (1, 2, 3) for flow logic
           const choiceIndex = questionData.choices.findIndex(
             (choice) => choice.choice_id.toString() === selectedAnswer
           );
@@ -191,18 +190,20 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
         }
       }, 2500);
     } else {
-      // Wrong answer handling
-      if (isFirstTry) {
+      if (timedOut || isFirstTry) {
         updateScore(-5);
         addFailedQuestion(questionNumber);
-        setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
+        setFeedbackMessage(
+          timedOut
+            ? `หมดเวลาแล้ว! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`
+            : `ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`
+        );
       } else {
         setFeedbackMessage(`ผิด! กรุณาลองใหม่`);
       }
 
       setShowFeedback(true);
 
-      // Reset for retry after showing feedback
       setTimeout(() => {
         setShowFeedback(false);
         setSelectedAnswer("");
