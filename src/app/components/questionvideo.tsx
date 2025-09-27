@@ -1,5 +1,5 @@
 // For Question 2 6 8 9 10 only
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAppSelector } from "../store/hooks";
 
 interface Choice {
@@ -74,6 +74,8 @@ const Question: React.FC<QuestionProps> = ({
   const [totalScore, setTotalScore] = useState<number>(0);
   const [showCelebration, setShowCelebration] = useState<boolean>(false);
   const [celebrationMessage, setCelebrationMessage] = useState<string>("");
+  const correctAudioRef = useRef<HTMLAudioElement | null>(null);
+  const incorrectAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Track failed questions for session management
   const addFailedQuestion = useCallback((questionNum: number) => {
@@ -136,6 +138,29 @@ const Question: React.FC<QuestionProps> = ({
   }, [questionNumber, timeLimit]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const correctAudio = new Audio("/sfx/Correct.mp3");
+    correctAudio.preload = "auto";
+    correctAudioRef.current = correctAudio;
+
+    const incorrectAudio = new Audio("/sfx/Incorrect.mp3");
+    incorrectAudio.preload = "auto";
+    incorrectAudioRef.current = incorrectAudio;
+
+    return () => {
+      if (correctAudioRef.current) {
+        correctAudioRef.current.pause();
+        correctAudioRef.current = null;
+      }
+      if (incorrectAudioRef.current) {
+        incorrectAudioRef.current.pause();
+        incorrectAudioRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -165,6 +190,16 @@ const Question: React.FC<QuestionProps> = ({
     localStorage.setItem("userScore", newScore.toString());
   };
 
+  const playSound = (audio: HTMLAudioElement | null) => {
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {});
+    }
+  };
+
   const isCorrectAnswer = (score: number): boolean => {
     return score === 10 || score === 5;
   };
@@ -186,6 +221,7 @@ const Question: React.FC<QuestionProps> = ({
     let pointsToAward = 0;
 
     if (isCorrect) {
+      playSound(correctAudioRef.current);
       if (timedOut) {
         setCelebrationMessage(`⏰ หมดเวลา! คำตอบถูกต้อง แต่ไม่ได้รับคะแนน`);
       } else if (isFirstTry) {
@@ -211,6 +247,7 @@ const Question: React.FC<QuestionProps> = ({
         }
       }, 2500);
     } else {
+      playSound(incorrectAudioRef.current);
       if (timedOut || isFirstTry) {
         updateScore(-5);
         addFailedQuestion(questionNumber);
