@@ -11,7 +11,6 @@ export default function Home() {
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
 
   const [showPreIntro, setShowPreIntro] = useState(false);
-
   const handleClick = () => {
     // First show the pre-introduction screen; from there the user will proceed to Login
     setShowPreIntro(true);
