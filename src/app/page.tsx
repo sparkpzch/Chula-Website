@@ -3,20 +3,32 @@
 
 import { useState } from "react";
 import Login from "./Login/login";
+import Preintroduction from "./preintroduction";
 
 export default function Home() {
   const [showLogin, setShowLogin] = useState(false);
   const [tosAccepted, setTosAccepted] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
 
+  const [showPreIntro, setShowPreIntro] = useState(false);
   const handleClick = () => {
-    setShowLogin(true);
+    // First show the pre-introduction screen; from there the user will proceed to Login
+    setShowPreIntro(true);
   };
 
   const canProceed = tosAccepted && privacyAccepted;
 
   if (showLogin) {
     return <Login />;
+  }
+
+  if (showPreIntro) {
+    return (
+      <Preintroduction
+        onNext={() => setShowLogin(true)}
+        onBack={() => setShowPreIntro(false)}
+      />
+    );
   }
 
   return (
@@ -33,7 +45,7 @@ export default function Home() {
       <div className="relative z-10 min-h-screen overflow-y-auto">
         <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
-            <div className="text-center" style={{ color: "#619b96" }}>
+            <div className="text-center" style={{ color: "#1F6761FF" }}>
               {/* Logo Section */}
               <div className="mb-2">
                 <img

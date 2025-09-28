@@ -21,6 +21,7 @@ const Feedback1_5: React.FC<Feedback1_5Props> = ({
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
   const [isDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [showNext, setShowNext] = useState(false);
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
 
@@ -33,11 +34,8 @@ const Feedback1_5: React.FC<Feedback1_5Props> = ({
   };
 
   const handleVideoEnd = () => {
-    if (onNavigateToClipGame1_5) {
-      onNavigateToClipGame1_5();
-    } else if (onComplete) {
-      onComplete();
-    }
+    // Reveal Next button on video end; navigation occurs on user click
+    setShowNext(true);
   };
 
   const togglePlayPause = () => {
@@ -170,12 +168,14 @@ const Feedback1_5: React.FC<Feedback1_5Props> = ({
         />
 
         {/* Skip Button */}
-        <button
-          onClick={handleSkip}
-          className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
-        >
-          Next
-        </button>
+        {showNext && (
+          <button
+            onClick={handleSkip}
+            className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+          >
+            Next
+          </button>
+        )}
       </div>
     </>
   );

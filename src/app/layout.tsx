@@ -4,6 +4,8 @@ import { Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import { ReduxProvider } from "./components/ReduxProvider";
 import Providers from "./components/providers";
+import BackgroundMusic from "./components/BackgroundMusic";
+import AudioSettingsButton from "./components/AudioSettingsButton";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,6 +42,8 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Providers>
+          <BackgroundMusic />
+          <AudioSettingsButton />
           <ReduxProvider>{children}</ReduxProvider>
         </Providers>
       </body>

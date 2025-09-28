@@ -15,8 +15,8 @@ const Clip10: React.FC<Clip10Props> = ({ onComplete }) => {
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(1);
   const [showVolumeSlider, setShowVolumeSlider] = useState(false);
-
   const [isPlaying, setIsPlaying] = useState(true);
+  const [showNext, setShowNext] = useState(false);
   const { isPortrait } = useOrientation();
   const videoRef = useRef<HTMLVideoElement>(null!);
 
@@ -25,7 +25,7 @@ const Clip10: React.FC<Clip10Props> = ({ onComplete }) => {
   };
 
   const handleVideoEnd = () => {
-    if (onComplete) onComplete();
+    setShowNext(true);
   };
 
   const togglePlayPause = () => {
@@ -115,12 +115,14 @@ const Clip10: React.FC<Clip10Props> = ({ onComplete }) => {
           onVolumeChange={handleVolumeChange}
           onVolumeSliderShow={setShowVolumeSlider}
         />
-        <button
-          onClick={handleSkip}
-          className="absolute bottom-8 right-8 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
-        >
-          Next
-        </button>
+        {showNext && (
+          <button
+            onClick={handleSkip}
+            className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-opacity duration-300 z-10"
+          >
+            Next
+          </button>
+        )}
       </div>
     </>
   );

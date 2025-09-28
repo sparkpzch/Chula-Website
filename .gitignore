@@ -193,4 +193,6 @@ amplifytools.xcconfig
 #amplify-do-not-edit-end
 
 mydatabase.sql
+src/app/test/page.tsx
+src/app/test/page.tsx
 .env

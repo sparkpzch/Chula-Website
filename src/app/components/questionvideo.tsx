@@ -1,5 +1,5 @@
 // For Question 2 6 8 9 10 only
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAppSelector } from "../store/hooks";
 
 interface Choice {
@@ -39,6 +39,10 @@ const getVideoUrl = (questionNum: number): string => {
   return videoUrls[questionNum] || "";
 };
 
+const getTimeLimitForQuestion = (questionNum: number): number => {
+  return [2, 6, 8, 9, 10].includes(questionNum) ? 120 : 60;
+};
+
 const Question: React.FC<QuestionProps> = ({
   questionNumber = 1,
   totalQuestions = 10,
@@ -57,9 +61,10 @@ const Question: React.FC<QuestionProps> = ({
     ));
   };
 
+  const timeLimit = getTimeLimitForQuestion(questionNumber);
   const [selectedAnswer, setSelectedAnswer] = useState<string>("");
   const [selectedScore, setSelectedScore] = useState<number>(0);
-  const [timeLeft, setTimeLeft] = useState<number>(90);
+  const [timeLeft, setTimeLeft] = useState<number>(timeLimit);
   const [questionData, setQuestionData] = useState<QuestionData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +74,17 @@ const Question: React.FC<QuestionProps> = ({
   const [totalScore, setTotalScore] = useState<number>(0);
   const [showCelebration, setShowCelebration] = useState<boolean>(false);
   const [celebrationMessage, setCelebrationMessage] = useState<string>("");
+  const correctAudioRef = useRef<HTMLAudioElement | null>(null);
+  const incorrectAudioRef = useRef<HTMLAudioElement | null>(null);
+  const countdownAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const stopCountdownAudio = useCallback(() => {
+    const countdownAudio = countdownAudioRef.current;
+    if (countdownAudio) {
+      countdownAudio.pause();
+      countdownAudio.currentTime = 0;
+    }
+  }, []);
 
   // Track failed questions for session management
   const addFailedQuestion = useCallback((questionNum: number) => {
@@ -127,7 +143,59 @@ const Question: React.FC<QuestionProps> = ({
     setSelectedAnswer("");
     setSelectedScore(0);
     setShowFeedback(false);
-  }, [questionNumber]);
+    stopCountdownAudio();
+    setTimeLeft(timeLimit);
+  }, [questionNumber, timeLimit, stopCountdownAudio]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const correctAudio = new Audio("/sfx/Correct.mp3");
+    correctAudio.preload = "auto";
+    correctAudioRef.current = correctAudio;
+
+    const incorrectAudio = new Audio("/sfx/Incorrect.mp3");
+    incorrectAudio.preload = "auto";
+    incorrectAudioRef.current = incorrectAudio;
+
+    const countdownAudio = new Audio("/sfx/Tiktok clock sound effect.mp3");
+    countdownAudio.preload = "auto";
+    countdownAudio.loop = true;
+    countdownAudioRef.current = countdownAudio;
+
+    return () => {
+      if (correctAudioRef.current) {
+        correctAudioRef.current.pause();
+        correctAudioRef.current = null;
+      }
+      if (incorrectAudioRef.current) {
+        incorrectAudioRef.current.pause();
+        incorrectAudioRef.current = null;
+      }
+      if (countdownAudioRef.current) {
+        countdownAudioRef.current.pause();
+        countdownAudioRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const countdownAudio = countdownAudioRef.current;
+    if (!countdownAudio) return;
+
+    if (timeLeft > 0 && timeLeft <= 15) {
+      if (countdownAudio.paused) {
+        countdownAudio.currentTime = 0;
+        const playPromise = countdownAudio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {});
+        }
+      }
+    } else if (!countdownAudio.paused) {
+      countdownAudio.pause();
+      countdownAudio.currentTime = 0;
+    }
+  }, [timeLeft]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -150,13 +218,23 @@ const Question: React.FC<QuestionProps> = ({
   };
 
   const getProgressPercentage = (): number => {
-    return (timeLeft / 90) * 100;
+    return (timeLeft / timeLimit) * 100;
   };
 
   const updateScore = (scoreChange: number) => {
     const newScore = totalScore + scoreChange;
     setTotalScore(newScore);
     localStorage.setItem("userScore", newScore.toString());
+  };
+
+  const playSound = (audio: HTMLAudioElement | null) => {
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {});
+    }
   };
 
   const isCorrectAnswer = (score: number): boolean => {
@@ -171,17 +249,21 @@ const Question: React.FC<QuestionProps> = ({
   const handleNext = () => {
     if (!selectedAnswer || !questionData) return;
 
+    stopCountdownAudio();
+
     const isCorrect = isCorrectAnswer(selectedScore);
     const isFirstTry = attemptCount === 0;
+    const timedOut = timeLeft <= 0;
 
     setAttemptCount((prev) => prev + 1);
 
-    if (isCorrect) {
-      // Correct answer - only award points on first try
-      let pointsToAward = 0;
+    let pointsToAward = 0;
 
-      if (isFirstTry) {
-        // First try correct - award full points from database
+    if (isCorrect) {
+      playSound(correctAudioRef.current);
+      if (timedOut) {
+        setCelebrationMessage(`⏰ หมดเวลา! คำตอบถูกต้อง แต่ไม่ได้รับคะแนน`);
+      } else if (isFirstTry) {
         pointsToAward = selectedScore;
         updateScore(pointsToAward);
         setCelebrationMessage(`🎉 ยอดเยี่ยม! +${pointsToAward} คะแนน`);
@@ -189,15 +271,12 @@ const Question: React.FC<QuestionProps> = ({
         setCelebrationMessage(`✅ ถูกต้อง! ดีมาก`);
       }
 
-      // Show celebration animation
       setShowCelebration(true);
 
-      // Hide celebration and proceed after animation
       setTimeout(() => {
         setShowCelebration(false);
 
         if (onNext) {
-          // Map choice_id to answer position (1, 2, 3) for flow logic
           const choiceIndex = questionData.choices.findIndex(
             (choice) => choice.choice_id.toString() === selectedAnswer
           );
@@ -207,19 +286,21 @@ const Question: React.FC<QuestionProps> = ({
         }
       }, 2500);
     } else {
-      // Wrong answer - only deduct points on first try
-      if (isFirstTry) {
+      playSound(incorrectAudioRef.current);
+      if (timedOut || isFirstTry) {
         updateScore(-5);
         addFailedQuestion(questionNumber);
-        setFeedbackMessage(`ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`);
+        setFeedbackMessage(
+          timedOut
+            ? `หมดเวลาแล้ว! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`
+            : `ผิด! คุณถูกหัก 5 คะแนน กรุณาลองใหม่`
+        );
       } else {
-        // Retry attempt - no score change
         setFeedbackMessage(`ผิด! กรุณาลองใหม่`);
       }
 
       setShowFeedback(true);
 
-      // Reset for retry after showing feedback
       setTimeout(() => {
         setShowFeedback(false);
         setSelectedAnswer("");
