@@ -13,6 +13,8 @@ import {
 interface BackgroundMusicContextValue {
   volume: number;
   setVolume: (value: number) => void;
+  sfxVolume: number;
+  setSfxVolume: (value: number) => void;
   sfxEnabled: boolean;
   setSfxEnabled: (value: boolean) => void;
 }
@@ -25,11 +27,17 @@ export function BackgroundMusicProvider({
   children,
 }: PropsWithChildren): ReactElement {
   const [volume, setVolumeState] = useState(0.25);
+  const [sfxVolume, setSfxVolumeState] = useState(0.25);
   const [sfxEnabled, setSfxEnabledState] = useState(true);
 
   const setVolume = useCallback((value: number) => {
     const clampedValue = Math.max(0, Math.min(1, value));
     setVolumeState(clampedValue);
+  }, []);
+
+  const setSfxVolume = useCallback((value: number) => {
+    const clampedValue = Math.max(0, Math.min(1, value));
+    setSfxVolumeState(clampedValue);
   }, []);
 
   const setSfxEnabled = useCallback((value: boolean) => {
@@ -40,10 +48,12 @@ export function BackgroundMusicProvider({
     () => ({
       volume,
       setVolume,
+      sfxVolume,
+      setSfxVolume,
       sfxEnabled,
       setSfxEnabled,
     }),
-    [volume, setVolume, sfxEnabled, setSfxEnabled]
+    [volume, setVolume, sfxVolume, setSfxVolume, sfxEnabled, setSfxEnabled]
   );
 
   return (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAppSelector } from "../store/hooks";
+import { useBackgroundMusic } from "./BackgroundMusicContext";
 
 interface Choice {
   choice_id: number;
@@ -30,6 +31,7 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
   onNext,
 }) => {
   const { firstName, lastName } = useAppSelector((state) => state.user);
+  const { sfxVolume, sfxEnabled } = useBackgroundMusic();
 
   // Helper function to render text with line breaks
   const renderTextWithLineBreaks = (text: string) => {
@@ -132,15 +134,18 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
 
     const correctAudio = new Audio("/sfx/Correct.mp3");
     correctAudio.preload = "auto";
+    correctAudio.volume = 0;
     correctAudioRef.current = correctAudio;
 
     const incorrectAudio = new Audio("/sfx/Incorrect.mp3");
     incorrectAudio.preload = "auto";
+    incorrectAudio.volume = 0;
     incorrectAudioRef.current = incorrectAudio;
 
     const countdownAudio = new Audio("/sfx/Tiktok clock sound effect.mp3");
     countdownAudio.preload = "auto";
     countdownAudio.loop = true;
+    countdownAudio.volume = 0;
     countdownAudioRef.current = countdownAudio;
 
     return () => {
@@ -160,10 +165,27 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
   }, []);
 
   useEffect(() => {
+    const effectiveVolume = sfxEnabled ? sfxVolume : 0;
+    const audios = [
+      correctAudioRef.current,
+      incorrectAudioRef.current,
+      countdownAudioRef.current,
+    ];
+
+    audios.forEach((audio) => {
+      if (!audio) return;
+      audio.volume = effectiveVolume;
+      if (!sfxEnabled) {
+        audio.pause();
+      }
+    });
+  }, [sfxEnabled, sfxVolume]);
+
+  useEffect(() => {
     const countdownAudio = countdownAudioRef.current;
     if (!countdownAudio) return;
 
-    if (timeLeft > 0 && timeLeft <= 15) {
+    if (timeLeft > 0 && timeLeft <= 15 && sfxEnabled) {
       if (countdownAudio.paused) {
         countdownAudio.currentTime = 0;
         const playPromise = countdownAudio.play();
@@ -175,7 +197,7 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
       countdownAudio.pause();
       countdownAudio.currentTime = 0;
     }
-  }, [timeLeft]);
+  }, [timeLeft, sfxEnabled]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -208,9 +230,11 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
   };
 
   const playSound = (audio: HTMLAudioElement | null) => {
-    if (!audio) return;
+    if (!audio || !sfxEnabled) return;
     audio.pause();
     audio.currentTime = 0;
+    audio.volume = sfxVolume;
+    if (audio.volume <= 0) return;
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise.catch(() => {});

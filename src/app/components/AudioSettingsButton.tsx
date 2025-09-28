@@ -27,11 +27,21 @@ const checkboxClasses =
   "h-4 w-4 rounded border border-[#1F6761] text-[#1F6761] focus:ring-[#1F6761]";
 
 const AudioSettingsButton = () => {
-  const { volume, setVolume, sfxEnabled, setSfxEnabled } = useBackgroundMusic();
+  const {
+    volume,
+    setVolume,
+    sfxVolume,
+    setSfxVolume,
+    sfxEnabled,
+    setSfxEnabled,
+  } = useBackgroundMusic();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   const volumePercent = useMemo(() => Math.round(volume * 100), [volume]);
+  const sfxVolumePercent = useMemo(() => Math.round(sfxVolume * 100), [
+    sfxVolume,
+  ]);
 
   const handleToggle = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -45,6 +55,13 @@ const AudioSettingsButton = () => {
       setVolume(Number(event.target.value) / 100);
     },
     [setVolume]
+  );
+
+  const handleSfxSlider = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setSfxVolume(Number(event.target.value) / 100);
+    },
+    [setSfxVolume]
   );
 
   const closePanel = useCallback(() => setOpen(false), []);
@@ -102,7 +119,7 @@ const AudioSettingsButton = () => {
         <div ref={panelRef} className={panelBaseClasses}>
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="sfx-toggle" className={labelClasses}>
-              เปิดเสียง SFX
+              เปิดเสียงประกอบ
             </label>
             <input
               id="sfx-toggle"
@@ -132,9 +149,35 @@ const AudioSettingsButton = () => {
             <div className="flex items-center justify-between text-xs text-[#619b96]">
               <span>{volumePercent}%</span>
               {!sfxEnabled ? (
-                <span>เปิด SFX เพื่อปรับระดับเสียง</span>
+                <span>เปิดเสียงประกอบเพื่อปรับระดับเสียง</span>
               ) : (
-                <span>เลื่อนเพื่อปรับความดังของเพลงประกอบ</span>
+                <span>เลื่อนเพื่อปรับความดังของเพลงพื้นหลัง</span>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            <label htmlFor="sfx-volume-slider" className={labelClasses}>
+              ระดับเสียงเอฟเฟกต์
+            </label>
+            <input
+              id="sfx-volume-slider"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={sfxVolumePercent}
+              onChange={handleSfxSlider}
+              disabled={!sfxEnabled}
+              className={sliderClasses}
+              aria-valuetext={`${sfxVolumePercent}%`}
+            />
+            <div className="flex items-center justify-between text-xs text-[#619b96]">
+              <span>{sfxVolumePercent}%</span>
+              {!sfxEnabled ? (
+                <span>เปิดเสียงประกอบเพื่อปรับเอฟเฟกต์</span>
+              ) : (
+                <span>ใช้เมื่อเสียงคำตอบดังหรือเบาเกินไป</span>
               )}
             </div>
           </div>
