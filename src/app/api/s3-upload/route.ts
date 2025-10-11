@@ -1,23 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { v4 as uuidv4 } from "uuid";
-
-const s3 = new S3Client({
-  region: process.env.REGION || process.env.AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey:
-      process.env.SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
-
-let BUCKET = process.env.S3_BUCKET_NAME || process.env.AWS_S3_BUCKET_NAME;
-if (!BUCKET) {
-  BUCKET = "stinsgprofile";
-  console.warn(
-    "[s3-upload] S3_BUCKET_NAME not found. Defaulting to 'stinsgprofile'."
-  );
-}
+import { writeFile } from "fs/promises";
+import path from "path";
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,28 +17,25 @@ export async function POST(request: NextRequest) {
     }
 
     const ext = file.type.split("/").pop();
-    const key = `profiles/${uuidv4()}.${ext}`;
+    const fileName = `${uuidv4()}.${ext}`;
 
     // Convert file to buffer
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    const command = new PutObjectCommand({
-      Bucket: BUCKET,
-      Key: key,
-      Body: buffer,
-      ContentType: file.type,
-      // Try without ACL first, then the bucket should handle public access via bucket policy
-    });
+    // Define the path to save the file
+    const uploadDir = path.join(process.cwd(), "public", "picture", "profiles");
+    const filePath = path.join(uploadDir, fileName);
 
-    await s3.send(command);
+    // Write the file to the local directory
+    await writeFile(filePath, buffer);
 
-    const publicUrl = `https://${BUCKET}.s3.${process.env.REGION ||
-      process.env.AWS_REGION}.amazonaws.com/${key}`;
+    // Return the public URL path
+    const publicUrl = `/picture/profiles/${fileName}`;
 
-    console.log("Successfully uploaded file to S3:", key);
-    return NextResponse.json({ publicUrl, key });
+    console.log("Successfully uploaded file locally:", fileName);
+    return NextResponse.json({ publicUrl, key: `profiles/${fileName}` });
   } catch (error) {
-    console.error("Error uploading to S3:", error);
+    console.error("Error uploading file locally:", error);
     return NextResponse.json(
       { error: "Failed to upload image" },
       { status: 500 }
