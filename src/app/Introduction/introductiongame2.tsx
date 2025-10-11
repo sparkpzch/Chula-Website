@@ -505,7 +505,7 @@ const IntroductionGame2 = () => {
               onEnded={handleStart}
             >
               <source
-                src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/Introduction+Game+2.mp4"
+                src="/video/Game2/Introduction Game 2.mp4"
                 type="video/mp4"
               />
               Your browser does not support the video tag.

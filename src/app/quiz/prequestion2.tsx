@@ -97,10 +97,7 @@ const PreQuestion2: React.FC<PreQuestion2Props> = ({ onComplete }) => {
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source
-            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/Question+2.1.mp4"
-            type="video/mp4"
-          />
+          <source src="/video/Game2/Question 2.1.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
         <VideoControls

@@ -131,10 +131,7 @@ const ClipGame1_8: React.FC<ClipGame1_8Props> = ({
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source
-            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Clip+game1.8.mp4"
-            type="video/mp4"
-          />
+          <source src="/video/Game1/Clip game 1.8.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
 

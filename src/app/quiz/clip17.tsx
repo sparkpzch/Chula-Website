@@ -97,10 +97,7 @@ const Clip17: React.FC<Clip17Props> = ({ onComplete }) => {
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source
-            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/%E0%B8%84%E0%B8%A5%E0%B8%B4%E0%B8%9B%E0%B8%97%E0%B8%B5%E0%B9%88+17.mp4"
-            type="video/mp4"
-          />
+          <source src="/video/Game2/คลิปที่ 17.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
         <VideoControls

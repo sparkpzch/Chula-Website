@@ -34,7 +34,8 @@ const Question: React.FC<QuestionProps> = ({
   const { sfxVolume, sfxEnabled } = useBackgroundMusic();
 
   // Helper function to render text with line breaks
-  const renderTextWithLineBreaks = (text: string) => {
+  const renderTextWithLineBreaks = (text: string | undefined | null) => {
+    if (!text) return text;
     return text.split("\\n").map((line, index, array) => (
       <React.Fragment key={index}>
         {line}
@@ -280,9 +281,10 @@ const Question: React.FC<QuestionProps> = ({
         setShowCelebration(false);
 
         if (onNext) {
-          const choiceIndex = questionData.choices.findIndex(
-            (choice) => choice.choice_id.toString() === selectedAnswer
-          );
+          const choiceIndex =
+            questionData.choices?.findIndex(
+              (choice) => choice.choice_id.toString() === selectedAnswer
+            ) ?? -1;
           const answerPosition = (choiceIndex + 1).toString();
 
           onNext(answerPosition, pointsToAward, true, isFirstTry);
@@ -533,13 +535,13 @@ const Question: React.FC<QuestionProps> = ({
               Question {questionNumber}
             </h2>
             <p className="text-gray-700 text-center leading-relaxed text-sm sm:text-base whitespace-pre-line">
-              {renderTextWithLineBreaks(questionData.title)}
+              {renderTextWithLineBreaks(questionData?.title)}
             </p>
           </div>
 
           {/* Answer Options */}
           <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
-            {questionData.choices.map((choice) => (
+            {questionData.choices?.map((choice) => (
               <label
                 key={choice.choice_id}
                 className={`flex items-center p-3 sm:p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 w-full text-sm sm:text-base ${
@@ -562,7 +564,7 @@ const Question: React.FC<QuestionProps> = ({
                   className="w-4 h-4 text-pink-500 border-gray-300 focus:ring-pink-500"
                 />
                 <span className="ml-2 sm:ml-3 text-gray-700 whitespace-pre-line">
-                  {renderTextWithLineBreaks(choice.choice_text)}
+                  {renderTextWithLineBreaks(choice?.choice_text)}
                 </span>
               </label>
             ))}

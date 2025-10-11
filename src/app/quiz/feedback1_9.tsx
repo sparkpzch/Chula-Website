@@ -129,10 +129,7 @@ const Feedback1_9: React.FC<Feedback1_9Props> = ({
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source
-            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Feed+back+1.9.mp4"
-            type="video/mp4"
-          />
+          <source src="/video/Game1/Feed back 1.9.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
 

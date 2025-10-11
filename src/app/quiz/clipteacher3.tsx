@@ -92,10 +92,7 @@ const ClipTeacher3: React.FC<ClipTeacher3Props> = ({ onComplete }) => {
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source
-            src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/Teacher+3.mp4"
-            type="video/mp4"
-          />
+          <source src="/video/Game2/Teacher 3.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
         <VideoControls
