@@ -33,7 +33,7 @@ export default function Preintroduction({ onNext, onBack }: Props) {
                     className="w-auto h-auto max-w-full"
                   />
                 </div>
-                <div className="space-y-15 max-w-4xl mx-auto mb-4">
+                <div className="space-y-15 max-w-4xl mx-auto mb-12 md:mb-16">
                   {/* Item 1 */}
                   <div className="flex flex-col items-center text-center">
                     <Image
