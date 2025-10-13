@@ -9,9 +9,8 @@ type Props = {
 
 export default function Preintroduction({ onNext, onBack }: Props) {
   const [tosAccepted, setTosAccepted] = React.useState(false);
-  const [privacyAccepted, setPrivacyAccepted] = React.useState(false);
 
-  const canProceed = tosAccepted && privacyAccepted;
+  const canProceed = tosAccepted;
 
   return (
     <div
@@ -29,15 +28,15 @@ export default function Preintroduction({ onNext, onBack }: Props) {
             <div className="text-center" style={{ color: "#1F6761FF" }}>
               <div className="mb-8">
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6 font-['Noto_Sans_Thai']">
-                  BlankPage
+                  คำแนะนำ
                 </h1>
                 <div
                   className="font-['Noto_Sans_Thai'] text-xs sm:text-sm max-w-full mx-auto p-4 sm:p-6 mb-4 rounded-lg overflow-y-auto max-h-64 sm:max-h-80 lg:max-h-96"
                   style={{ backgroundColor: "#F2D4CC" }}
                 >
-                  <p className="text-left leading-relaxed">
+                  <p className="text-left leading-relaxed font-bold">
                     {/* Condensed version of the TOS to keep the component focused */}
-                    รอเอางานมาใส่
+                    Coming Soon...
                   </p>
                 </div>
 
@@ -62,48 +61,7 @@ export default function Preintroduction({ onNext, onBack }: Props) {
                       className="text-xs sm:text-sm text-left font-['Noto_Sans_Thai']"
                       style={{ color: "#619b96" }}
                     >
-                      ฉันได้อ่านและยอมรับข้อกำหนดและเงื่อนไขการใช้งาน
-                    </span>
-                  </label>
-                </div>
-              </div>
-
-              <div className="mb-8">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6 font-['Noto_Sans_Thai']">
-                  Privacy Policy
-                </h1>
-                <div
-                  className="font-['Noto_Sans_Thai'] text-xs sm:text-sm max-w-full mx-auto p-4 sm:p-6 mb-4 rounded-lg overflow-y-auto max-h-64 sm:max-h-80 lg:max-h-96"
-                  style={{ backgroundColor: "#F2D4CC" }}
-                >
-                  <p className="text-left leading-relaxed">
-                    {/* Condensed privacy policy */}
-                    เราเก็บข้อมูลเพื่อแสดงผลคะแนนและจัดอันดับผู้เล่นเท่านั้น
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-center mb-8">
-                  <label className="flex items-center cursor-pointer">
-                    <div className="relative mr-3 h-4 w-4 flex-shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={privacyAccepted}
-                        onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                        className="sr-only"
-                      />
-                      <div
-                        className={`h-4 w-4 rounded border ${
-                          privacyAccepted
-                            ? "bg-teal-600 border-teal-600"
-                            : "bg-white border-gray-300"
-                        }`}
-                      />
-                    </div>
-                    <span
-                      className="text-xs sm:text-sm text-left font-['Noto_Sans_Thai']"
-                      style={{ color: "#619b96" }}
-                    >
-                      ฉันได้อ่านและยอมรับนโยบายความเป็นส่วนตัว
+                      เข้าใจแล้ว
                     </span>
                   </label>
                 </div>
