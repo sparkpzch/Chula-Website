@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
-// // Configure route for static export compatibility
-// export const dynamic = "force-static";
-// export const revalidate = false;
+// Configure route for static export compatibility
+export const dynamic = "force-static";
+export const revalidate = false;
 
 export async function GET() {
   return NextResponse.json({
