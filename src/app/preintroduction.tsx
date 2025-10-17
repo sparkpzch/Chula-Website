@@ -28,6 +28,8 @@ export default function Preintroduction({ onNext, onBack }: Props) {
                   <Image
                     src="/picture/logos/Section.png"
                     alt="คำแนะนำในการเล่นเกม"
+                    width={600}
+                    height={140}
                     className="w-auto h-auto max-w-full"
                     unoptimized
                   />
