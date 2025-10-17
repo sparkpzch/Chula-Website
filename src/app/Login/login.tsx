@@ -276,6 +276,7 @@ export default function Login() {
           fill
           className="object-cover"
           priority
+          unoptimized
         />
       </div>
 
@@ -287,6 +288,7 @@ export default function Login() {
           alt="Background"
           fill
           className="object-cover"
+          unoptimized
         />
 
         {/* Login Form Container */}
