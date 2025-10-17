@@ -102,7 +102,7 @@ const Feedback2_8: React.FC<Feedback2_8Props> = ({ onComplete, onRetry }) => {
         <video
           ref={videoRef}
           className="w-full h-full object-cover"
-          src="/video/Game2/FB Game 2.8 (Answer 2).mp4"
+          src="https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game2/FB+Game+2.8+(Answer+2).mp4"
           autoPlay
           playsInline
           muted={isMuted}
