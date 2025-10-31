@@ -1,9 +1,9 @@
 # Stage 1: Dependencies
 FROM node:latest AS deps
 WORKDIR /app
-COPY package.json yarn.lock ./
+COPY package.json yarn.lock* ./
 COPY prisma ./prisma
-RUN yarn install
+RUN yarn install --frozen-lockfile
 
 # Stage 2: Builder
 FROM node:latest AS builder
