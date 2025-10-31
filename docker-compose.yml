@@ -24,10 +24,7 @@ services:
 
   # Next.js Application Service
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: chulawebsite:${IMAGE_TAG:-latest}
+    image: ${DOCKER_REGISTRY:-localhost:5000}/${IMAGE_NAME:-chulawebsite}:${IMAGE_TAG:-latest}
     container_name: chulawebsite-app
     depends_on:
       database:
