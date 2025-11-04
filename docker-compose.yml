@@ -1,18 +1,4 @@
 services:
-  # Private Docker Registry (optional local registry for development)
-  registry:
-    image: registry:latest
-    container_name: docker-registry
-    environment:
-      REGISTRY_STORAGE_DELETE_ENABLED: "true"
-    ports:
-      - "${REGISTRY_PORT:-5001}:5000"
-    volumes:
-      - registry_data:/var/lib/registry
-    networks:
-      - chula-network
-    restart: unless-stopped
-
   # MySQL Database Service
   database:
     image: mysql:latest
