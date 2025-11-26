@@ -32,8 +32,6 @@ services:
     depends_on:
       database:
         condition: service_healthy
-      registry:
-        condition: service_started
     environment:
       # NODE_ENV: production
       DATABASE_URL: ${DATABASE_URL:-mysql://admin:stinSG2025@database:3306/mydatabase}
