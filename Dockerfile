@@ -9,6 +9,10 @@ RUN yarn install --frozen-lockfile
 FROM node:latest AS builder
 WORKDIR /app
 
+# Accept build argument for DATABASE_URL
+ARG DATABASE_URL
+ENV DATABASE_URL=${DATABASE_URL:-mysql://admin:stinSG2025@database:3306/mydatabase}
+
 # Copy node_modules from deps stage
 COPY --from=deps /app/node_modules ./node_modules
 

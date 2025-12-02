@@ -1,5 +1,10 @@
 import { PrismaClient } from "@prisma/client";
 
+// Ensure DATABASE_URL is set before Prisma validates the schema
+if (!process.env.DATABASE_URL) {
+  process.env.DATABASE_URL = "mysql://admin:stinSG2025@localhost:3306/mydatabase";
+}
+
 const globalForPrisma = (globalThis as unknown) as {
   prisma: PrismaClient | undefined;
 };
@@ -9,9 +14,7 @@ export const prisma =
   new PrismaClient({
     datasources: {
       db: {
-        url:
-          process.env.DATABASE_URL ??
-          "mysql://admin:stinSG2025@stin-counseling-db.c1i42ysoi7go.ap-southeast-1.rds.amazonaws.com:3306/mydatabase",
+        url: process.env.DATABASE_URL,
       },
     },
   });

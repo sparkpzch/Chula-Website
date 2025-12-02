@@ -28,7 +28,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      DATABASE_URL: ${DATABASE_URL:-mysql://admin:stinSG2025@database:3306/mydatabase}
+      DATABASE_URL: mysql://${MYSQL_USER:-admin}:${MYSQL_PASSWORD:-stinSG2025}@database:3306/${MYSQL_DATABASE:-mydatabase}
     restart: always
     pull_policy: always
     healthcheck:

@@ -27,6 +27,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        DATABASE_URL: mysql://${MYSQL_USER:-admin}:${MYSQL_PASSWORD:-stinSG2025}@database:3306/${MYSQL_DATABASE:-mydatabase}
     image: ${DOCKER_REGISTRY:-localhost:5000}/${IMAGE_NAME:-chulawebsite}:${IMAGE_TAG:-latest}
     container_name: chulawebsite-app
     depends_on:
@@ -34,7 +36,7 @@ services:
         condition: service_healthy
     environment:
       # NODE_ENV: production
-      DATABASE_URL: ${DATABASE_URL:-mysql://admin:stinSG2025@database:3306/mydatabase}
+      DATABASE_URL: mysql://${MYSQL_USER:-admin}:${MYSQL_PASSWORD:-stinSG2025}@database:3306/${MYSQL_DATABASE:-mydatabase}
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
