@@ -8,6 +8,7 @@ import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import Question from "../components/question";
 import QuestionVideo from "../components/questionvideo";
+import { safeLocalStorage } from "@/lib/storage";
 import Feedback1_1 from "../quiz/feedback1_1";
 import Feedback1_2 from "../quiz/feedback1_2";
 import Feedback1_3 from "../quiz/feedback1_3";
@@ -240,7 +241,7 @@ const IntroductionAndGameStart: React.FC = () => {
     }
 
     try {
-      const finalScore = localStorage.getItem("userScore") || "0";
+      const finalScore = safeLocalStorage.getItem("userScore") || "0";
 
       const response = await fetch("/api/users", {
         method: "PATCH",
@@ -286,9 +287,7 @@ const IntroductionAndGameStart: React.FC = () => {
     setShowGame2(false);
 
     // Clear localStorage score
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("userScore");
-    }
+    safeLocalStorage.removeItem("userScore");
 
     // Reset video state
     setCurrentTime(0);
@@ -530,10 +529,7 @@ const IntroductionAndGameStart: React.FC = () => {
       return <Feedback1_10 onComplete={handleFeedback1_10Complete} />;
     case "completed": {
       // Get userScore from localStorage (safe for SSR)
-      let userScore = 0;
-      if (typeof window !== "undefined") {
-        userScore = parseInt(localStorage.getItem("userScore") || "0");
-      }
+      const userScore = parseInt(safeLocalStorage.getItem("userScore") || "0");
       const canPlayGame2 = userScore >= 10;
       if (showGame2) {
         return <IntroductionToGame2 />;

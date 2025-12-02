@@ -4,6 +4,7 @@
 import PreQuestion2 from "../quiz/prequestion2";
 import React, { useState, useEffect } from "react";
 import { useAppSelector } from "../store/hooks";
+import { safeLocalStorage } from "@/lib/storage";
 import ClipTeacher1 from "../quiz/clipteacher1";
 import ClipTeacher2 from "../quiz/clipteacher2";
 import ClipTeacher3 from "../quiz/clipteacher3";
@@ -124,7 +125,7 @@ const IntroductionGame2 = () => {
 
     setIsSavingScore(true);
     try {
-      const finalScore = localStorage.getItem("userScore") || "0";
+      const finalScore = safeLocalStorage.getItem("userScore") || "0";
 
       const response = await fetch("/api/users", {
         method: "PATCH",
@@ -156,10 +157,7 @@ const IntroductionGame2 = () => {
   useEffect(() => {
     // Save score if flowState is 'completed'
     if (flowState === "completed" && !scoreSaved) {
-      let userScore = 0;
-      if (typeof window !== "undefined") {
-        userScore = parseInt(localStorage.getItem("userScore") || "0");
-      }
+      const userScore = parseInt(safeLocalStorage.getItem("userScore") || "0");
       setFinalScore(userScore);
       if (!email) return;
       setIsSavingScore(true);
@@ -660,10 +658,7 @@ const IntroductionGame2 = () => {
       }
       // Certificate download UI and Play Game 2 button (no Play Game 3 yet)
       // Get userScore from localStorage (safe for SSR)
-      let userScore = 0;
-      if (typeof window !== "undefined") {
-        userScore = parseInt(localStorage.getItem("userScore") || "0");
-      }
+      const userScore = parseInt(safeLocalStorage.getItem("userScore") || "0");
       // const canPlayGame3 = userScore >= 10; // Not used yet
       return (
         <div className="min-h-screen relative overflow-hidden">

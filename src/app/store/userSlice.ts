@@ -12,6 +12,27 @@ const initialState: UserState = {
   email: "",
 };
 
+// Safe check for browser localStorage (Node.js 22+ has a broken localStorage global)
+const isBrowser = (): boolean => {
+  try {
+    if (typeof window === "undefined") return false;
+    if (window.localStorage == null) return false;
+    
+    // Test if localStorage actually works by trying to call getItem
+    const testKey = "__storage_test__";
+    try {
+      window.localStorage.setItem(testKey, "test");
+      window.localStorage.removeItem(testKey);
+      return typeof window.localStorage.getItem === "function" &&
+             typeof window.localStorage.setItem === "function";
+    } catch {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+};
+
 const userSlice = createSlice({
   name: "user",
   initialState,
@@ -28,27 +49,38 @@ const userSlice = createSlice({
       state.lastName = action.payload.lastName;
       state.email = action.payload.email;
       // Save to localStorage
-      if (typeof window !== "undefined") {
-        localStorage.setItem("userData", JSON.stringify(action.payload));
+      if (isBrowser()) {
+        try {
+          window.localStorage.setItem("userData", JSON.stringify(action.payload));
+        } catch {
+          // Silently fail if localStorage is not available
+        }
       }
     },
     loadUserFromStorage: (state) => {
-      if (typeof window !== "undefined") {
-        const userData = localStorage.getItem("userData");
+      if (!isBrowser()) return;
+      try {
+        const userData = window.localStorage.getItem("userData");
         if (userData) {
           const parsedData = JSON.parse(userData);
           state.firstName = parsedData.firstName;
           state.lastName = parsedData.lastName;
           state.email = parsedData.email || "";
         }
+      } catch {
+        // Silently fail if localStorage is not available
       }
     },
     clearUser: (state) => {
       state.firstName = "";
       state.lastName = "";
       state.email = "";
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("userData");
+      if (isBrowser()) {
+        try {
+          window.localStorage.removeItem("userData");
+        } catch {
+          // Silently fail if localStorage is not available
+        }
       }
     },
   },

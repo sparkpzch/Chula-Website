@@ -1,3 +1,5 @@
+"use client";
+
 // This is for question 11 only
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Play } from "lucide-react";
@@ -7,6 +9,7 @@ import type {
   VideoData, 
   VideoQuestionProps 
 } from "./types/videoquestion.types";
+import { safeLocalStorage, safeSessionStorage } from "@/lib/storage";
 
 // Cache to store fetched question data
 const questionCache = new Map<number, QuestionData>();
@@ -46,17 +49,17 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
   // Load score from localStorage on component mount
   useEffect(() => {
     // Check if this is a page refresh by looking for a session flag
-    const isNewSession = !sessionStorage.getItem("gameSessionStarted");
+    const isNewSession = !safeSessionStorage.getItem("gameSessionStarted");
 
     if (isNewSession) {
       // Reset score for new session (page refresh or new visit)
-      localStorage.setItem("userScore", "0");
-      sessionStorage.setItem("gameSessionStarted", "true");
-      sessionStorage.setItem("failedQuestions", "[]"); // Reset failed questions
+      safeLocalStorage.setItem("userScore", "0");
+      safeSessionStorage.setItem("gameSessionStarted", "true");
+      safeSessionStorage.setItem("failedQuestions", "[]"); // Reset failed questions
       setTotalScore(0);
     } else {
       // Load existing score for ongoing session
-      const savedScore = localStorage.getItem("userScore");
+      const savedScore = safeLocalStorage.getItem("userScore");
       if (savedScore) {
         setTotalScore(parseInt(savedScore));
       }
@@ -65,16 +68,14 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
 
   // Track failed questions globally to prevent scoring on retries
   const getFailedQuestions = useCallback((): Set<number> => {
-    if (typeof window === "undefined") return new Set();
-    const failed = sessionStorage.getItem("failedQuestions");
+    const failed = safeSessionStorage.getItem("failedQuestions");
     return failed ? new Set(JSON.parse(failed)) : new Set();
   }, []);
 
   const addFailedQuestion = useCallback((questionNum: number) => {
-    if (typeof window === "undefined") return;
     const failed = getFailedQuestions();
     failed.add(questionNum);
-    sessionStorage.setItem("failedQuestions", JSON.stringify([...failed]));
+    safeSessionStorage.setItem("failedQuestions", JSON.stringify([...failed]));
   }, [getFailedQuestions]);
 
   const isQuestionFailed = useCallback((questionNum: number): boolean => {
@@ -84,7 +85,7 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
   const updateScore = useCallback((scoreChange: number) => {
     const newScore = totalScore + scoreChange;
     setTotalScore(newScore);
-    localStorage.setItem("userScore", newScore.toString());
+    safeLocalStorage.setItem("userScore", newScore.toString());
   }, [totalScore]);
 
   const fetchQuestionData = useCallback(async () => {

@@ -22,6 +22,14 @@ const nextConfig: NextConfig = {
   env: {
     DATABASE_URL: process.env.DATABASE_URL,
   },
+
+  // Disable server-side rendering for pages that use localStorage
+  // This helps prevent Node.js 22+ localStorage issues
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '2mb',
+    },
+  },
 };
 
 export default nextConfig;

@@ -11,6 +11,7 @@ import "react-toastify/dist/ReactToastify.css";
 // import Mapping from "../ScoreMapping/mapping";
 import { useAppDispatch } from "../store/hooks";
 import { setUser, loadUserFromStorage } from "../store/userSlice";
+import { safeLocalStorage } from "@/lib/storage";
 
 interface User {
   user_id: number;
@@ -182,7 +183,7 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        localStorage.setItem("userScore", "0");
+        safeLocalStorage.setItem("userScore", "0");
         dispatch(
           setUser({
             firstName: formData.firstName,

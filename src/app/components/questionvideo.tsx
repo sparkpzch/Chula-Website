@@ -1,7 +1,10 @@
+"use client";
+
 // For Question 2 6 8 9 10 only
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAppSelector } from "../store/hooks";
 import { useBackgroundMusic } from "./BackgroundMusicContext";
+import { safeLocalStorage, safeSessionStorage } from "@/lib/storage";
 
 interface Choice {
   choice_id: number;
@@ -90,27 +93,26 @@ const Question: React.FC<QuestionProps> = ({
 
   // Track failed questions for session management
   const addFailedQuestion = useCallback((questionNum: number) => {
-    if (typeof window === "undefined") return;
-    const failed = sessionStorage.getItem("failedQuestions");
+    const failed = safeSessionStorage.getItem("failedQuestions");
     const failedSet = failed ? new Set(JSON.parse(failed)) : new Set();
     failedSet.add(questionNum);
-    sessionStorage.setItem("failedQuestions", JSON.stringify([...failedSet]));
+    safeSessionStorage.setItem("failedQuestions", JSON.stringify([...failedSet]));
   }, []);
 
   // Load score from localStorage on component mount
   useEffect(() => {
     // Check if this is a page refresh by looking for a session flag
-    const isNewSession = !sessionStorage.getItem("gameSessionStarted");
+    const isNewSession = !safeSessionStorage.getItem("gameSessionStarted");
 
     if (isNewSession) {
       // Reset score for new session (page refresh or new visit)
-      localStorage.setItem("userScore", "0");
-      sessionStorage.setItem("gameSessionStarted", "true");
-      sessionStorage.setItem("failedQuestions", "[]"); // Reset failed questions
+      safeLocalStorage.setItem("userScore", "0");
+      safeSessionStorage.setItem("gameSessionStarted", "true");
+      safeSessionStorage.setItem("failedQuestions", "[]"); // Reset failed questions
       setTotalScore(0);
     } else {
       // Load existing score for ongoing session
-      const savedScore = localStorage.getItem("userScore");
+      const savedScore = safeLocalStorage.getItem("userScore");
       if (savedScore) {
         setTotalScore(parseInt(savedScore));
       }
@@ -246,7 +248,7 @@ const Question: React.FC<QuestionProps> = ({
   const updateScore = (scoreChange: number) => {
     const newScore = totalScore + scoreChange;
     setTotalScore(newScore);
-    localStorage.setItem("userScore", newScore.toString());
+    safeLocalStorage.setItem("userScore", newScore.toString());
   };
 
   const playSound = (audio: HTMLAudioElement | null) => {

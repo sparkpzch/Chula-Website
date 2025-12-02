@@ -1,3 +1,6 @@
+// Import polyfill first to prevent Node.js localStorage issues
+import "@/lib/polyfill";
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Noto_Sans_Thai } from "next/font/google";

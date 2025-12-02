@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Introduction from "../Introduction/introduction";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
+import { safeLocalStorage, safeSessionStorage } from "@/lib/storage";
 
 const Mapping = () => {
   const [showIntroduction, setShowIntroduction] = useState(false);
@@ -11,8 +12,8 @@ const Mapping = () => {
 
   // Reset score when mapping component mounts (start of game flow)
   useEffect(() => {
-    localStorage.setItem("userScore", "0");
-    sessionStorage.setItem("gameSessionStarted", "true");
+    safeLocalStorage.setItem("userScore", "0");
+    safeSessionStorage.setItem("gameSessionStarted", "true");
   }, []);
 
   const handleSkip = () => {

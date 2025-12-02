@@ -1,6 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+// Import polyfill first to prevent Node.js localStorage issues
+import "@/lib/polyfill";
+
 import { useState } from "react";
 import Login from "./Login/login";
 import Preintroduction from "./preintroduction";
