@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// Configure route for static export compatibility
-export const dynamic = "force-static";
-export const revalidate = false;
+// Always serve fresh data from the database
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 interface Choice {
   choice_id: number;

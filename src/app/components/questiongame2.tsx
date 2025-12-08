@@ -104,7 +104,9 @@ const QuestionGame2: React.FC<QuestionGame2Props> = ({
       setError(null);
 
       try {
-        const response = await fetch(`/api/questions?id=${questionNumber}`);
+        const response = await fetch(`/api/questions?id=${questionNumber}`, {
+          cache: "no-store",
+        });
         if (!response.ok) {
           throw new Error("Failed to fetch question");
         }

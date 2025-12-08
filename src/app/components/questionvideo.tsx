@@ -125,7 +125,9 @@ const Question: React.FC<QuestionProps> = ({
       setError(null);
 
       try {
-        const response = await fetch(`/api/questions?id=${questionNumber}`);
+        const response = await fetch(`/api/questions?id=${questionNumber}`, {
+          cache: "no-store",
+        });
         if (!response.ok) {
           throw new Error("Failed to fetch question");
         }

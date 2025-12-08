@@ -142,7 +142,8 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
         console.log(`Fetching question data for question ${questionId}`);
         
         const response = await fetch(`/api/questions?id=${questionId}`, {
-          signal: abortController.signal
+          signal: abortController.signal,
+          cache: "no-store",
         });
 
         if (!response.ok) {
