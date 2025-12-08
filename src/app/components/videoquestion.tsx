@@ -88,23 +88,35 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
     safeLocalStorage.setItem("userScore", newScore.toString());
   }, [totalScore]);
 
+  const getLocalVideoPath = (choiceId: number, fallback: string): string => {
+    const localMap: { [key: number]: string } = {
+      31: "/video/Game2/Answer 1.1.mp4",
+      32: "/video/Game2/Answer 1.2.mp4",
+      33: "/video/Game2/Answer 1.3.mp4",
+    };
+    return localMap[choiceId] || fallback;
+  };
+
   const fetchQuestionData = useCallback(async () => {
     // Check cache first
     const cachedData = questionCache.get(questionId);
     if (cachedData && lastFetchedQuestionId.current === questionId) {
       console.log(`Using cached data for question ${questionId}`);
       setQuestionData(cachedData);
-      const videoData: VideoData[] = cachedData.choices.map((choice) => ({
-        id: choice.choice_id,
-        title: getChoiceLabel(choice.choice_id), // Use simplified choice label
-        thumbnail: customThumbnails[choice.choice_id] || choice.choice_text, // Use video URL as thumbnail
-        videoUrl: choice.choice_text, // Store the actual video URL
-        duration: `${Math.floor(Math.random() * 5) + 2}:${String(
-          Math.floor(Math.random() * 60)
-        ).padStart(2, "0")}`,
-        choice_id: choice.choice_id,
-        score: choice.score,
-      }));
+      const videoData: VideoData[] = cachedData.choices.map((choice) => {
+        const videoUrl = getLocalVideoPath(choice.choice_id, choice.choice_text);
+        return {
+          id: choice.choice_id,
+          title: getChoiceLabel(choice.choice_id), // Use simplified choice label
+          thumbnail: customThumbnails[choice.choice_id] || videoUrl, // Use video URL as thumbnail
+          videoUrl,
+          duration: `${Math.floor(Math.random() * 5) + 2}:${String(
+            Math.floor(Math.random() * 60)
+          ).padStart(2, "0")}`,
+          choice_id: choice.choice_id,
+          score: choice.score,
+        };
+      });
       setVideos(videoData);
       setLoading(false);
       return;
@@ -164,17 +176,20 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
         lastFetchedQuestionId.current = questionId;
 
         // Transform choices into video data
-        const videoData: VideoData[] = data.choices.map((choice) => ({
-          id: choice.choice_id,
-          title: getChoiceLabel(choice.choice_id), // Use simplified choice label
-          thumbnail: customThumbnails[choice.choice_id] || choice.choice_text, // Use video URL as thumbnail
-          videoUrl: choice.choice_text, // Store the actual video URL
-          duration: `${Math.floor(Math.random() * 5) + 2}:${String(
-            Math.floor(Math.random() * 60)
-          ).padStart(2, "0")}`,
-          choice_id: choice.choice_id,
-          score: choice.score,
-        }));
+        const videoData: VideoData[] = data.choices.map((choice) => {
+          const videoUrl = getLocalVideoPath(choice.choice_id, choice.choice_text);
+          return {
+            id: choice.choice_id,
+            title: getChoiceLabel(choice.choice_id), // Use simplified choice label
+            thumbnail: customThumbnails[choice.choice_id] || videoUrl, // Use video URL as thumbnail
+            videoUrl,
+            duration: `${Math.floor(Math.random() * 5) + 2}:${String(
+              Math.floor(Math.random() * 60)
+            ).padStart(2, "0")}`,
+            choice_id: choice.choice_id,
+            score: choice.score,
+          };
+        });
 
         setVideos(videoData);
         console.log(`Successfully fetched question data for question ${questionId}`);

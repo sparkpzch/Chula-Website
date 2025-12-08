@@ -31,16 +31,21 @@ interface QuestionProps {
 }
 
 // Function to get video URL based on question number
+// Use local public assets so they work offline/without S3
 const getVideoUrl = (questionNum: number): string => {
-  const videoUrls: { [key: number]: string } = {
-    2: "https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Clip+game+1.2.mp4",
-    6: "https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Clip+game+1.6.mp4",
-    8: "https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Clip+game1.8.mp4",
-    9: "https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Clip+game+1.9.mp4",
-    10: "https://stinsgprofile.s3.ap-southeast-1.amazonaws.com/Assets/Game1/Clip+game+1.10.mp4",
+  const videoFiles: Record<number, string> = {
+    2: "Clip game 1.2.mp4",
+    6: "Clip game 1.6.mp4",
+    8: "Clip game1.8.mp4",
+    9: "Clip game 1.9.mp4",
+    10: "Clip game 1.10.mp4",
   };
 
-  return videoUrls[questionNum] || "";
+  const fileName = videoFiles[questionNum];
+  if (!fileName) return "";
+
+  // Encode only the filename to preserve the folder path
+  return `/video/Game1/${encodeURIComponent(fileName)}`;
 };
 
 const getTimeLimitForQuestion = (questionNum: number): number => {
@@ -96,7 +101,10 @@ const Question: React.FC<QuestionProps> = ({
     const failed = safeSessionStorage.getItem("failedQuestions");
     const failedSet = failed ? new Set(JSON.parse(failed)) : new Set();
     failedSet.add(questionNum);
-    safeSessionStorage.setItem("failedQuestions", JSON.stringify([...failedSet]));
+    safeSessionStorage.setItem(
+      "failedQuestions",
+      JSON.stringify([...failedSet])
+    );
   }, []);
 
   // Load score from localStorage on component mount
@@ -561,8 +569,8 @@ const Question: React.FC<QuestionProps> = ({
               {renderTextWithLineBreaks(questionData.title)}
             </p>
 
-            {/* Video Component - Only show for questions 2, 6, 8, 9, 10 */}
-            {[2, 6, 8, 9, 10].includes(questionNumber) && (
+            {/* Video Component - show when we have a mapped video file */}
+            {getVideoUrl(questionNumber) && (
               <div className="mb-6 sm:mb-8">
                 <div className="w-full aspect-video bg-teal-500 rounded-lg flex items-center justify-center">
                   <video

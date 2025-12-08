@@ -97,7 +97,7 @@ const Clip15: React.FC<Clip15Props> = ({ onComplete }) => {
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source src="/video/Game2/คลิปที่ 15.mp4" type="video/mp4" />
+          <source src="/video/Game1/คลิปที่ 15.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
         <VideoControls
