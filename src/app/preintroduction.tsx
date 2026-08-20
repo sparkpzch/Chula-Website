@@ -31,7 +31,6 @@ export default function Preintroduction({ onNext, onBack }: Props) {
                     width={600}
                     height={140}
                     className="w-auto h-auto max-w-full"
-                    unoptimized
                   />
                 </div>
                 <div className="space-y-15 max-w-4xl mx-auto mb-12 md:mb-16">
@@ -43,7 +42,6 @@ export default function Preintroduction({ onNext, onBack }: Props) {
                       width={80}
                       height={80}
                       className="w-16 h-16 sm:w-20 sm:h-20 mb-2"
-                      unoptimized
                     />
                     <p className="text-sm sm:text-base lg:text-lg leading-snug font-bold">
                       1. ท่านควรใช้สัญญาณอินเทอร์เน็ตที่มีความเร็วอย่างตํ่า 5-10
@@ -60,7 +58,6 @@ export default function Preintroduction({ onNext, onBack }: Props) {
                       width={80}
                       height={80}
                       className="w-16 h-16 sm:w-20 sm:h-20 mb-2"
-                      unoptimized
                     />
                     <p className="text-sm sm:text-base lg:text-lg leading-snug font-bold">
                       2. หากวิดีโอในเเต่ละข้อไม่เล่นโปรดรอประมาณ 5 วินาที - 2
@@ -81,7 +78,6 @@ export default function Preintroduction({ onNext, onBack }: Props) {
                       width={80}
                       height={80}
                       className="w-16 h-16 sm:w-20 sm:h-20 mb-2"
-                      unoptimized
                     />
                     <p className="text-sm sm:text-base lg:text-lg leading-snug font-bold">
                       3. หากเล่นผ่านโทรศัพท์มือถือท่านจําเป็นต้องเล่นเป็นเเนวนอน
@@ -99,7 +95,6 @@ export default function Preintroduction({ onNext, onBack }: Props) {
                       width={80}
                       height={80}
                       className="w-16 h-16 sm:w-20 sm:h-20 mb-2"
-                      unoptimized
                     />
                     <p className="text-sm sm:text-base lg:text-lg leading-snug font-bold">
                       4. ท่านต้องเล่นให้จบเกมทั้ง 2 เกม

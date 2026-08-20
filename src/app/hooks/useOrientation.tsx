@@ -22,9 +22,12 @@ export const useOrientation = (options: UseOrientationOptions = {}) => {
       if (!lockToLandscape) return;
 
       try {
-        // Check for Screen Orientation API
-        if (screen.orientation?.lock) {
-          await screen.orientation.lock("landscape");
+        // Screen Orientation API lock() is experimental — not in all TS lib types
+        const orientation = screen.orientation as unknown as {
+          lock?: (mode: string) => Promise<void>;
+        };
+        if (orientation?.lock) {
+          await orientation.lock("landscape");
         }
       } catch (error) {
         console.warn("Orientation lock not supported or failed:", error);
@@ -41,8 +44,11 @@ export const useOrientation = (options: UseOrientationOptions = {}) => {
 
     return () => {
       try {
-        if (screen.orientation?.unlock && lockToLandscape) {
-          screen.orientation.unlock();
+        const orientation = screen.orientation as unknown as {
+          unlock?: () => void;
+        };
+        if (orientation?.unlock && lockToLandscape) {
+          orientation.unlock();
         }
       } catch (error) {
         console.warn("Orientation unlock failed:", error);

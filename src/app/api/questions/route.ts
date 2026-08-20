@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// Always serve fresh data from the database
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
 interface Choice {
   choice_id: number;
@@ -22,24 +20,21 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const questionId = searchParams.get("id");
 
-    console.log("Fetching question with ID:", questionId);
-
     if (questionId) {
-      // Get specific question with choices
+      const id = parseInt(questionId, 10);
+      if (isNaN(id) || id <= 0) {
+        return NextResponse.json(
+          { error: "Invalid question ID" },
+          { status: 400 }
+        );
+      }
+
       const question = await prisma.question.findUnique({
-        where: {
-          question_id: parseInt(questionId),
-        },
+        where: { question_id: id },
         include: {
-          choices: {
-            orderBy: {
-              choice_id: "asc",
-            },
-          },
+          choices: { orderBy: { choice_id: "asc" } },
         },
       });
-
-      console.log("Found question:", question);
 
       if (!question) {
         return NextResponse.json(
@@ -58,21 +53,13 @@ export async function GET(request: NextRequest) {
         })),
       };
 
-      console.log("Sending response:", response);
       return NextResponse.json(response);
     } else {
-      // Get all questions with their choices
       const questions = await prisma.question.findMany({
         include: {
-          choices: {
-            orderBy: {
-              choice_id: "asc",
-            },
-          },
+          choices: { orderBy: { choice_id: "asc" } },
         },
-        orderBy: {
-          question_id: "asc",
-        },
+        orderBy: { question_id: "asc" },
       });
 
       const response: QuestionData[] = questions.map((question) => ({
@@ -87,22 +74,10 @@ export async function GET(request: NextRequest) {
 
       return NextResponse.json(response);
     }
-  } catch (error) {
-    console.error("Database error:", error);
-
-    // More detailed error response
-    const errorMessage =
-      error instanceof Error ? error.message : "Unknown error";
-    const errorDetails = {
-      error: "Failed to fetch questions",
-      details: errorMessage,
-      timestamp: new Date().toISOString(),
-    };
-
-    console.error("Full error details:", errorDetails);
-
-    return NextResponse.json(errorDetails, { status: 500 });
-  } finally {
-    await prisma.$disconnect();
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to fetch questions" },
+      { status: 500 }
+    );
   }
 }

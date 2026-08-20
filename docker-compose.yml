@@ -1,85 +1,29 @@
 services:
-  # MySQL Database Service
+  # PostgreSQL Database Service (Local Development)
   database:
-    image: mysql:latest
+    image: postgres:16-alpine
     container_name: chulawebsite-db
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-mydatabase}
-      MYSQL_USER: ${MYSQL_USER:-admin}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-stinSG2025}
+      POSTGRES_DB: ${POSTGRES_DB:-mydatabase}
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdevpassword}
     ports:
-      - "${DB_PORT:-3306}:3306"
+      - "${DB_PORT:-5432}:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./mydatabase.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+      - ./prisma/seed.sql:/docker-entrypoint-initdb.d/seed.sql
     networks:
       - chula-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-mydatabase}"]
+      interval: 10s
       timeout: 3s
       retries: 10
-      start_period: 30s
-    restart: unless-stopped
-
-  # Next.js Application Service
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        DATABASE_URL: mysql://${MYSQL_USER:-admin}:${MYSQL_PASSWORD:-stinSG2025}@database:3306/${MYSQL_DATABASE:-mydatabase}
-    image: ${DOCKER_REGISTRY:-localhost:5000}/${IMAGE_NAME:-chulawebsite}:${IMAGE_TAG:-latest}
-    container_name: chulawebsite-app
-    depends_on:
-      database:
-        condition: service_healthy
-    environment:
-      # NODE_ENV: production
-      DATABASE_URL: mysql://${MYSQL_USER:-admin}:${MYSQL_PASSWORD:-stinSG2025}@database:3306/${MYSQL_DATABASE:-mydatabase}
-    ports:
-      - "${APP_PORT:-3000}:3000"
-    volumes:
-      - ./public:/app/public
-    networks:
-      - chula-network
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "wget",
-          "--quiet",
-          "--tries=1",
-          "--spider",
-          "http://localhost:3000/api/health",
-        ]
-      timeout: 3s
-      retries: 10
-      start_period: 30s
-    restart: unless-stopped
-
-  # phpMyAdmin Service
-  phpmyadmin:
-    image: phpmyadmin:latest
-    container_name: chulawebsite-phpmyadmin
-    depends_on:
-      database:
-        condition: service_healthy
-    environment:
-      PMA_HOST: database
-      PMA_USER: ${MYSQL_USER:-admin}
-      PMA_PASSWORD: ${MYSQL_PASSWORD:-stinSG2025}
-      PMA_PORT: 3306
-    ports:
-      - "${PHPMYADMIN_PORT:-8080}:80"
-    networks:
-      - chula-network
+      start_period: 10s
     restart: unless-stopped
 
 volumes:
-  registry_data:
-    driver: local
-  mysql_data:
+  postgres_data:
     driver: local
 
 networks:

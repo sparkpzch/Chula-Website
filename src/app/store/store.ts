@@ -1,6 +1,3 @@
-// Import polyfill first to prevent Node.js localStorage issues
-import "@/lib/polyfill";
-
 import { configureStore } from "@reduxjs/toolkit";
 import userReducer from "./userSlice";
 

@@ -1,10 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
-// Import polyfill first to prevent Node.js localStorage issues
-import "@/lib/polyfill";
-
 import { useState } from "react";
+import Image from "next/image";
 import Login from "./Login/login";
 import Preintroduction from "./preintroduction";
 
@@ -51,10 +48,13 @@ export default function Home() {
             <div className="text-center" style={{ color: "#1F6761FF" }}>
               {/* Logo Section */}
               <div className="mb-2">
-                <img
+                <Image
                   src="/picture/Logo_STIN.png"
                   alt="STIN Logo"
-                  className="mx-auto mb-1 max-h-48 w-auto"
+                  width={200}
+                  height={192}
+                  priority
+                  className="mx-auto mb-1 max-h-48 w-auto h-auto"
                 />
               </div>
 
@@ -209,17 +209,21 @@ export default function Home() {
                         className="sr-only"
                       />
                       <div className="w-4 h-4 relative">
-                        <img
-                          src={"/picture/CheckBox.png"}
+                        <Image
+                          src="/picture/CheckBox.png"
                           alt="Checkbox"
-                          className="w-full h-full object-contain"
+                          fill
+                          sizes="16px"
+                          className="object-contain"
                         />
                         {tosAccepted && (
                           <div className="absolute inset-0 flex items-center justify-center">
-                            <img
-                              src={"/picture/CheckMark.png"}
+                            <Image
+                              src="/picture/CheckMark.png"
                               alt="Checkmark"
-                              className="w-3 h-3 object-contain"
+                              width={12}
+                              height={12}
+                              className="object-contain"
                             />
                           </div>
                         )}
@@ -453,22 +457,24 @@ export default function Home() {
                         className="sr-only"
                       />
                       <div className="w-4 h-4 relative">
-                        <div className="w-4 h-4 relative">
-                          <img
-                            src={"/picture/CheckBox.png"}
-                            alt="Checkbox"
-                            className="w-full h-full object-contain"
-                          />
-                          {privacyAccepted && (
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <img
-                                src={"/picture/CheckMark.png"}
-                                alt="Checkmark"
-                                className="w-3 h-3 object-contain"
-                              />
-                            </div>
-                          )}
-                        </div>
+                        <Image
+                          src="/picture/CheckBox.png"
+                          alt="Checkbox"
+                          fill
+                          sizes="16px"
+                          className="object-contain"
+                        />
+                        {privacyAccepted && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <Image
+                              src="/picture/CheckMark.png"
+                              alt="Checkmark"
+                              width={12}
+                              height={12}
+                              className="object-contain"
+                            />
+                          </div>
+                        )}
                       </div>
                     </div>
                     <span

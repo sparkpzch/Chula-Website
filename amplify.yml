@@ -3,22 +3,13 @@ frontend:
   phases:
     preBuild:
       commands:
-        - echo "Setting up Node.js 20..."
         - nvm install 20
         - nvm use 20
-        - echo "Installing Yarn..."
         - npm install -g yarn
-        - echo "Installing dependencies..."
         - yarn install --frozen-lockfile
-        - echo "Generating Prisma client..."
         - yarn prisma generate
-        - echo "Testing database connection..."
-        - yarn prisma db pull --print
     build:
       commands:
-        - echo "Pushing database schema..."
-        - yarn prisma db push --accept-data-loss
-        - echo "Building application..."
         - yarn build
   artifacts:
     baseDirectory: .next

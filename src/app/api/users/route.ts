@@ -1,21 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// Configure route for static export compatibility
-export const dynamic = "force-static";
-export const revalidate = false;
+export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    const {
-      email,
-      studentId,
-      firstName,
-      lastName,
-      profileImageUrl,
-    } = await request.json();
+    const { email, studentId, firstName, lastName, profileImageUrl } =
+      await request.json();
 
-    // Validation - Do ALL validation before touching the database
     if (!email || !studentId || !firstName || !lastName) {
       return NextResponse.json(
         { error: "All required fields must be filled" },
@@ -23,7 +15,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return NextResponse.json(
@@ -53,12 +44,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check for existing profile picture URL if provided
+    // Sanitize text inputs
+    const sanitize = (str: string) =>
+      str.replace(/[<>"'&]/g, (c) =>
+        ({ "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "&": "&amp;" }[
+          c
+        ] ?? c)
+      );
+
+    const sanitizedFirstName = sanitize(firstName.trim());
+    const sanitizedLastName = sanitize(lastName.trim());
+    const sanitizedEmail = email.trim().toLowerCase();
+    const sanitizedStudentId = studentId.trim();
+
     if (profileImageUrl) {
       const existingProfilePic = await prisma.user.findFirst({
         where: { profile_pic_url: profileImageUrl },
       });
-
       if (existingProfilePic) {
         return NextResponse.json(
           { error: "Profile picture URL already exists" },
@@ -67,13 +69,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Only create user if all validations pass and no duplicates exist
     const user = await prisma.user.create({
       data: {
-        email,
-        student_id: studentId,
-        firstname: firstName,
-        lastname: lastName,
+        email: sanitizedEmail,
+        student_id: sanitizedStudentId,
+        firstname: sanitizedFirstName,
+        lastname: sanitizedLastName,
         profile_pic_url: profileImageUrl || null,
         score: 0,
       },
@@ -88,9 +89,6 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Database error:", error);
-
-    // Handle any remaining Prisma errors (race conditions, etc.)
     if (
       error &&
       typeof error === "object" &&
@@ -103,10 +101,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // For any other database errors, return a generic 500 error
     return NextResponse.json({ error: "Registration failed" }, { status: 500 });
-  } finally {
-    await prisma.$disconnect();
   }
 }
 
@@ -128,18 +123,14 @@ export async function GET() {
     });
 
     return NextResponse.json(users);
-  } catch (error) {
-    console.error("Error fetching users:", error);
+  } catch {
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
     );
-  } finally {
-    await prisma.$disconnect();
   }
 }
 
-// Add PATCH method to update user score
 export async function PATCH(request: NextRequest) {
   try {
     const { email, score } = await request.json();
@@ -151,10 +142,16 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    // Find the most recent user with this email and update their score
+    if (typeof score !== "number" || !Number.isFinite(score)) {
+      return NextResponse.json(
+        { error: "Score must be a valid number" },
+        { status: 400 }
+      );
+    }
+
     const user = await prisma.user.findFirst({
-      where: { email: email },
-      orderBy: { user_id: "desc" }, // Get the most recent user with this email
+      where: { email: email.trim().toLowerCase() },
+      orderBy: { user_id: "desc" },
     });
 
     if (!user) {
@@ -163,7 +160,7 @@ export async function PATCH(request: NextRequest) {
 
     const updatedUser = await prisma.user.update({
       where: { user_id: user.user_id },
-      data: { score: score },
+      data: { score },
       select: {
         user_id: true,
         email: true,
@@ -179,8 +176,6 @@ export async function PATCH(request: NextRequest) {
       user: updatedUser,
     });
   } catch (error) {
-    console.error("Error updating score:", error);
-
     if (
       error &&
       typeof error === "object" &&
@@ -194,7 +189,5 @@ export async function PATCH(request: NextRequest) {
       { error: "Failed to update score" },
       { status: 500 }
     );
-  } finally {
-    await prisma.$disconnect();
   }
 }

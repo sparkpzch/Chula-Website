@@ -1,14 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { useState, useEffect } from "react";
-import IntroductionGame2 from "../Introduction/introductiongame2";
 import Mapping from "../ScoreMapping/mapping";
 import Image from "next/image";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-// TODO: Uncomment if production
-// import Mapping from "../ScoreMapping/mapping";
 import { useAppDispatch } from "../store/hooks";
 import { setUser, loadUserFromStorage } from "../store/userSlice";
 import { safeLocalStorage } from "@/lib/storage";
@@ -38,7 +34,6 @@ export default function Login() {
   const [isUploading, setIsUploading] = useState(false);
   // Show Mapping after login
   const [showMapping, setShowMapping] = useState(false);
-  const [showIntroGame2, setShowIntroGame2] = useState(false);
   // Add state for top users
   const [topUsers, setTopUsers] = useState<User[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
@@ -233,7 +228,6 @@ export default function Login() {
               toast.error("รหัสนักศึกษาต้องมีความยาวไม่เกิน 10 ตัวอักษร");
               break;
             case "Name fields must be 255 characters or less":
-              toast.error("ชื่อและนามสกุลต้องมีความยาวไม่เกิน 255 ตัวอักษร");
               toast.error("ชื่อและนามสกุลต้องมีความยาวไม่เกิน 255 ตัวอักษร");
               break;
             case "Registration failed":

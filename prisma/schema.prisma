@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -34,6 +34,6 @@ model Choice {
   score       Int
   question    Question? @relation(fields: [question_id], references: [question_id])
 
-  @@index([question_id], map: "choices_question_id_fkey")
+  @@index([question_id])
   @@map("choices")
 }

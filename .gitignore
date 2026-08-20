@@ -79,3 +79,4 @@ public/video/Game1/คลิปที่ 8.mp4
 .env.production
 .env.production
 .env.production
+docker-compose.prod.yml
