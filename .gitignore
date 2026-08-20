@@ -1,217 +1,68 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-/src/generated/prisma
-
 # Dependencies
 node_modules/
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Environment & Sensitive Files
+.env
+.env.production
+.env*
+!.env.example
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+credentials.json
+service-account*.json
+aws-exports.js
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Debug & Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
-.pnpm-debug.log*
-
-# Next.js
-.next/
-out/
-build/
-dist/
-
-# Environment variables
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-
-# Logs
-logs
 *.log
 
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
+# Misc / OS
+.DS_Store
+*.DS_Store
+Thumbs.db
 
-# Coverage directory used by tools like istanbul
-coverage/
-*.lcov
-
-# nyc test coverage
-.nyc_output
-
-# Dependency directories
-jspm_packages/
-
-# Optional npm cache directory
-.npm
-
-# Optional eslint cache
-.eslintcache
-
-# Microbundle cache
-.rpt2_cache/
-.rts2_cache_cjs/
-.rts2_cache_es/
-.rts2_cache_umd/
-
-# Optional REPL history
-.node_repl_history
-
-# Output of 'npm pack'
-*.tgz
-
-# Yarn Integrity file
-.yarn-integrity
-
-# parcel-bundler cache (https://parceljs.org/)
-.cache
-.parcel-cache
-
-# Next.js build output
-.next
-
-# Nuxt.js build / generate output
-.nuxt
-
-# Storybook build outputs
-.out
-.storybook-out
-
-# Temporary folders
-tmp/
-temp/
-
-# Editor directories and files
+# IDE & Editors
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
-
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Vercel
-.vercel
 
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
-# Prisma (since you're using Prisma)
-migrations/
+# Prisma & Database
+src/generated/
+prisma/migrations/
+postgres_data/
+mysql_data/
+registry_data/
+*.dump
+UserData/
 
-# Uploaded files (based on your upload API)
-uploads/
-public/uploads/
-Database-Psychiartist/docker-compose.yml
-Database-Psychiartist/dockerfile
-Database-Psychiartist/mydatabase.sql
-Database-Psychiartist/docker-compose.yml
-Database-Psychiartist/dockerfile
-Database-Psychiartist/mydatabase.sql
-Database-Psychiartist/docker-compose.yml
-Database-Psychiartist/dockerfile
-Database-Psychiartist/mydatabase.sql
+# AWS Amplify
+.amplify/
+amplify/
 
-# amplify
-.amplify
-amplify_outputs*
-amplifyconfiguration*
-Database-Psychiartist/docker-compose.phpmyadmin.yml
-
-#amplify-do-not-edit-begin
-amplify/\#current-cloud-backend
-amplify/.config/local-*
-amplify/logs
-amplify/mock-data
-amplify/mock-api-resources
-amplify/backend/amplify-meta.json
-amplify/backend/.temp
-build/
-dist/
-node_modules/
-aws-exports.js
-awsconfiguration.json
-amplifyconfiguration.json
-amplifyconfiguration.dart
-amplify-build-config.json
-amplify-gradle-config.json
-amplifytools.xcconfig
-.secret-*
-**.sample
-#amplify-do-not-edit-end
-
-mydatabase.sql
-src/app/test/page.tsx
-src/app/test/page.tsx
-.env
-public/video/Game1/Introduction Game.mp4
-public/video/Game2/LargeClipFiles.zip
-public/video/Game2/คลิปที่ 10.mp4
-public/video/Game2/คลิปที่ 11.mp4
-public/video/Game2/คลิปที่ 15.mp4
-public/video/Game2/คลิปที่ 17.mp4
-public/video/Game2/คลิปที่ 18.mp4
-public/video/Game2/คลิปที่ 19.mp4
-public/video/Game2/คลิปที่ 20.mp4
-public/video/Game2/คลิปที่ 7.mp4
-public/video/Game2/คลิปที่ 8.mp4
+# Large media files
 public/video/Game1/Introduction+Game.mp4
-.env.example
-UserData/ข้อมูลผู้ใช้.csv
-public/video/Game1/Clip game 1.9.mp4
-public/video/Game1/Clip game1.8.mp4
 public/video/Game1/คลิปที่ 10.mp4
 public/video/Game1/คลิปที่ 11.mp4
 public/video/Game1/คลิปที่ 12.mp4
@@ -225,27 +76,6 @@ public/video/Game1/คลิปที่ 19.mp4
 public/video/Game1/คลิปที่ 20.mp4
 public/video/Game1/คลิปที่ 7.mp4
 public/video/Game1/คลิปที่ 8.mp4
-public/video/Game2/Clip game 1.6.mp4
-public/video/Game2/FB Game 2.1 (Answer 2).mp4
-public/video/Game2/FB Game 2.1 (Answer 3).mp4
-public/video/Game2/FB Game 2.2 (Answer 3).mp4
-public/video/Game2/FB Game 2.3 (Answer 3).mp4
-public/video/Game2/FB Game 2.4 (Answer 1).mp4
-public/video/Game2/FB Game 2.5 (Answer 2).mp4
-public/video/Game2/FB Game 2.6 (Answer 1).mp4
-public/video/Game2/FB Game 2.7 (Answer 2).mp4
-public/video/Game2/FB Game 2.8 (Answer 2).mp4
-public/video/Game2/Introduction Game 2.mp4
-public/video/Game2/Question 2.1.mp4
-public/video/Game2/Teacher 1.mp4
-public/video/Game2/Teacher 2.mp4
-public/video/Game2/Teacher 3.mp4
-public/video/Game2/Teacher 4.mp4
-public/video/Game2/Teacher 5.mp4
-public/video/Game2/Teacher 6.mp4
-public/video/Game2/Teacher 7.mp4
-public/video/Game2/Teacher 8.mp4
-public/video/Game2/คลิปที่ 12.mp4
-public/video/Game2/คลิปที่ 13.mp4
-public/video/Game2/คลิปที่ 14.mp4
-public/video/Game2/คลิปที่ 16.mp4
+.env.production
+.env.production
+.env.production
