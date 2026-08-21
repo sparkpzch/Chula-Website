@@ -83,6 +83,7 @@ const Question: React.FC<QuestionProps> = ({
   const correctAudioRef = useRef<HTMLAudioElement | null>(null);
   const incorrectAudioRef = useRef<HTMLAudioElement | null>(null);
   const countdownAudioRef = useRef<HTMLAudioElement | null>(null);
+  const questionVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const stopCountdownAudio = useCallback(() => {
     const countdownAudio = countdownAudioRef.current;
@@ -226,6 +227,25 @@ const Question: React.FC<QuestionProps> = ({
       countdownAudio.currentTime = 0;
     }
   }, [timeLeft, sfxEnabled]);
+
+  // Autoplay the question video whenever this question is reached
+  useEffect(() => {
+    const video = questionVideoRef.current;
+    if (!video) return;
+
+    video.currentTime = 0;
+    video.muted = false;
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Browser blocked audible autoplay — fall back to muted
+        // autoplay so the clip still starts; controls let the
+        // viewer unmute manually.
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    }
+  }, [questionNumber]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -570,9 +590,12 @@ const Question: React.FC<QuestionProps> = ({
               <div className="mb-6 sm:mb-8">
                 <div className="w-full aspect-video bg-teal-500 rounded-lg flex items-center justify-center">
                   <video
+                    ref={questionVideoRef}
                     className="w-full h-full rounded-lg"
                     controls
-                    preload="metadata"
+                    autoPlay
+                    playsInline
+                    preload="auto"
                     style={{ backgroundColor: "#4a9b8e" }}
                     onEnded={() => {
                       if (onComplete) onComplete();
