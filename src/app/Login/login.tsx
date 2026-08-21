@@ -149,7 +149,7 @@ export default function Login() {
         const formData = new FormData();
         formData.append("file", selectedFile);
 
-        const uploadRes = await fetch("/api/s3-upload", {
+        const uploadRes = await fetch("/api/r2-upload", {
           method: "POST",
           body: formData,
         });

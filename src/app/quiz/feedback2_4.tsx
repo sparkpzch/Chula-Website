@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
 import VideoControls from "../components/VideoControls";
+import { VIDEOS } from "@/lib/video-config";
 
 interface Feedback2_4Props {
   onComplete?: () => void;
@@ -100,9 +101,10 @@ const Feedback2_4: React.FC<Feedback2_4Props> = ({ onComplete, onRetry }) => {
         }`}
       >
         <video
+          preload="metadata"
           ref={videoRef}
           className="w-full h-full object-cover"
-          src="/video/Game2/FB Game 2.4 (Answer 1).mp4"
+          src={VIDEOS.game2.fbGame2_4Answer1}
           autoPlay
           playsInline
           muted={isMuted}

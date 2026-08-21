@@ -39,6 +39,7 @@ import Question from "../components/question";
 import QuestionGame2 from "../components/questiongame2";
 import VideoQuestion from "../components/videoquestion";
 import type { Choice } from "../components/types/videoquestion.types";
+import { VIDEOS } from "@/lib/video-config";
 
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
@@ -493,6 +494,7 @@ const IntroductionGame2 = () => {
             `}</style>
             {/* Background Video */}
             <video
+          preload="metadata"
               ref={introVideoRef}
               className="absolute top-0 left-0 w-full h-full object-cover"
               autoPlay
@@ -503,7 +505,7 @@ const IntroductionGame2 = () => {
               onEnded={handleStart}
             >
               <source
-                src="/video/Game2/Introduction Game 2.mp4"
+                src={VIDEOS.game2.introductionGame2}
                 type="video/mp4"
               />
               Your browser does not support the video tag.

@@ -5,6 +5,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAppSelector } from "../store/hooks";
 import { useBackgroundMusic } from "./BackgroundMusicContext";
 import { safeLocalStorage, safeSessionStorage } from "@/lib/storage";
+import { VIDEOS } from "@/lib/video-config";
 
 interface Choice {
   choice_id: number;
@@ -33,19 +34,14 @@ interface QuestionProps {
 // Function to get video URL based on question number
 // Use local public assets so they work offline/without S3
 const getVideoUrl = (questionNum: number): string => {
-  const videoFiles: Record<number, string> = {
-    2: "Clip game 1.2.mp4",
-    6: "Clip game 1.6.mp4",
-    8: "Clip game1.8.mp4",
-    9: "Clip game 1.9.mp4",
-    10: "Clip game 1.10.mp4",
+  const videoMap: Record<number, string> = {
+    2: VIDEOS.game1.clipGame1_2,
+    6: VIDEOS.game1.clipGame1_6,
+    8: VIDEOS.game1.clipGame1_8,
+    9: VIDEOS.game1.clipGame1_9,
+    10: VIDEOS.game1.clipGame1_10,
   };
-
-  const fileName = videoFiles[questionNum];
-  if (!fileName) return "";
-
-  // Encode only the filename to preserve the folder path
-  return `/video/Game1/${encodeURIComponent(fileName)}`;
+  return videoMap[questionNum] || "";
 };
 
 const getTimeLimitForQuestion = (questionNum: number): number => {

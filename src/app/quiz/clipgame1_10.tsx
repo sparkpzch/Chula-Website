@@ -4,6 +4,7 @@ import React, { useState, useRef } from "react";
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
+import { VIDEOS } from "@/lib/video-config";
 
 interface ClipGame1_10Props {
   onComplete?: () => void;
@@ -123,6 +124,7 @@ const ClipGame1_10: React.FC<ClipGame1_10Props> = ({
         `}</style>
 
         <video
+          preload="metadata"
           ref={videoRef}
           className="absolute top-0 left-0 w-full h-full object-cover"
           autoPlay
@@ -131,7 +133,7 @@ const ClipGame1_10: React.FC<ClipGame1_10Props> = ({
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source src="/video/Game1/Clip game 1.10.mp4" type="video/mp4" />
+          <source src={VIDEOS.game1.clipGame1_10} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
 

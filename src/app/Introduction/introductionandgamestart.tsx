@@ -26,6 +26,7 @@ import ClipGame1_9 from "../quiz/clipgame1_9";
 import ClipGame1_10 from "../quiz/clipgame1_10";
 import { useOrientation } from "../hooks/useOrientation";
 import { useAppSelector } from "../store/hooks";
+import { VIDEOS } from "@/lib/video-config";
 
 // Define flow states for better flow management
 type FlowState =
@@ -715,6 +716,7 @@ const IntroductionAndGameStart: React.FC = () => {
 
             {/* Background Video */}
             <video
+          preload="metadata"
               ref={videoRef}
               className="absolute top-0 left-0 w-full h-full object-cover"
               autoPlay
@@ -724,7 +726,7 @@ const IntroductionAndGameStart: React.FC = () => {
               onEnded={handleVideoEnd}
             >
               <source
-                src="/video/Game1/Introduction+Game.mp4"
+                src={VIDEOS.game1.introductionGame}
                 type="video/mp4"
               />
               Your browser does not support the video tag.

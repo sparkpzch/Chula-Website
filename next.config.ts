@@ -1,14 +1,20 @@
 import type { NextConfig } from "next";
 
+const r2Hostname = process.env.NEXT_PUBLIC_R2_URL
+  ? new URL(process.env.NEXT_PUBLIC_R2_URL).hostname
+  : undefined;
+
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'stinsgprofile.s3.ap-southeast-1.amazonaws.com',
-        pathname: '/**',
-      },
-    ],
+    remotePatterns: r2Hostname
+      ? [
+          {
+            protocol: "https",
+            hostname: r2Hostname,
+            pathname: "/**",
+          },
+        ]
+      : [],
   },
   experimental: {
     serverActions: {
