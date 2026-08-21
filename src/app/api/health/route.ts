@@ -8,10 +8,13 @@ export async function GET() {
   const databaseUrlHost = process.env.DATABASE_URL
     ? process.env.DATABASE_URL.split("@")[1]?.split("/")[0]
     : null;
+  // Key names only — never values — so nothing sensitive leaks through this
+  // temporary diagnostic endpoint.
+  const envKeys = Object.keys(process.env).sort();
 
   try {
     await prisma.$queryRaw`SELECT 1`;
-    return NextResponse.json({ status: "ok", hasDatabaseUrl, databaseUrlHost });
+    return NextResponse.json({ status: "ok", hasDatabaseUrl, databaseUrlHost, envKeys });
   } catch (error) {
     return NextResponse.json(
       {
@@ -19,6 +22,7 @@ export async function GET() {
         hasDatabaseUrl,
         databaseUrlHost,
         message: error instanceof Error ? error.message : String(error),
+        envKeys,
       },
       { status: 500 }
     );
