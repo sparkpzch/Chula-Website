@@ -99,6 +99,24 @@ Restart `yarn dev` (or redeploy on Amplify) — every video and the profile-pict
 1. Amplify Console → New app → connect this GitHub repo.
 2. Amplify auto-detects `amplify.yml` (already configured: installs deps, runs `prisma generate`, builds).
 3. Set all environment variables from steps 5 and 6 above in Amplify Console → Environment Variables (never commit real credentials — `.env.production` in this repo is comments-only by design).
+
+   > **⚠️ Two gotchas that will cost you hours — read this.**
+   >
+   > **(a) Secrets ≠ Environment variables.** Amplify's console has both. Values stored under **Secrets** do NOT appear in `environmentVariables` and are NOT picked up by the build. Put `DATABASE_URL` under **Environment variables**. Verify from the terminal — the console can display a value that isn't actually stored:
+   > ```bash
+   > aws amplify get-app --app-id <APP_ID> --query 'app.environmentVariables | keys(@)'
+   > ```
+   > An empty `[]` means Amplify has nothing, no matter what the console shows. Set it properly with:
+   > ```bash
+   > aws amplify update-app --app-id <APP_ID> --environment-variables "DATABASE_URL=<url>"
+   > ```
+   >
+   > **(b) Console env vars never reach the SSR runtime.** By AWS design, they exist only in the build container, so `process.env` is empty of user variables inside the Lambda. This repo handles that two ways: `amplify.yml` writes them into `.env.production` during the build, and `next.config.ts` inlines them into the server bundle. Prisma additionally receives the URL explicitly via `datasourceUrl` in `src/lib/prisma.ts`, since Prisma reads `process.env` from inside `node_modules` where Next.js cannot inline.
+   >
+   > Saving an environment variable does **not** rebuild the app, and "Redeploy this version" reuses the old artifact. Force a genuine fresh build:
+   > ```bash
+   > aws amplify start-job --app-id <APP_ID> --branch-name main --job-type RELEASE
+   > ```
 4. Set `NEXT_PUBLIC_SITE_URL` to your Amplify app URL (used nowhere critical yet, but keep it accurate for future use).
 5. Deploy. First build takes longer (installs deps); subsequent builds use the `node_modules`/`.next/cache` cache defined in `amplify.yml`.
 
