@@ -10,6 +10,12 @@ frontend:
         - yarn prisma generate
     build:
       commands:
+        # Amplify console env vars reach the build container but NOT the SSR
+        # runtime Lambda. Writing them into .env.production is the documented
+        # way to expose them to Next.js server code at request time.
+        # `|| true` keeps the build green when a group has no matches yet.
+        - env | grep -e DATABASE_URL -e R2_ >> .env.production || true
+        - env | grep -e NEXT_PUBLIC_ >> .env.production || true
         - yarn build
   artifacts:
     baseDirectory: .next
