@@ -4,6 +4,7 @@ import React, { useState, useRef } from "react";
 import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
+import { VIDEOS } from "@/lib/video-config";
 
 interface Feedback1_5Props {
   onComplete?: () => void;
@@ -121,6 +122,7 @@ const Feedback1_5: React.FC<Feedback1_5Props> = ({
 
         {/* Background Video */}
         <video
+          preload="metadata"
           ref={videoRef}
           className="absolute top-0 left-0 w-full h-full object-cover"
           autoPlay
@@ -129,7 +131,7 @@ const Feedback1_5: React.FC<Feedback1_5Props> = ({
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source src="/video/Game1/Feed back 1.5.mp4" type="video/mp4" />
+          <source src={VIDEOS.game1.feedback1_5} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
 

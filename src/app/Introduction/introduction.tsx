@@ -5,6 +5,7 @@ import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import { useOrientation } from "../hooks/useOrientation";
 import IntroductionAndGameStart from "./introductionandgamestart";
+import { VIDEOS } from "@/lib/video-config";
 
 const Introduction: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(0);
@@ -112,6 +113,7 @@ const Introduction: React.FC = () => {
 
         {/* Background Video */}
         <video
+          preload="metadata"
           ref={videoRef}
           className="absolute top-0 left-0 w-full h-full object-cover"
           autoPlay
@@ -120,7 +122,7 @@ const Introduction: React.FC = () => {
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={handleVideoEnd}
         >
-          <source src="/video/Game1/Introduction.mp4" type="video/mp4" />
+          <source src={VIDEOS.game1.introduction} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
 

@@ -10,6 +10,7 @@ import type {
   VideoQuestionProps 
 } from "./types/videoquestion.types";
 import { safeLocalStorage, safeSessionStorage } from "@/lib/storage";
+import { VIDEOS } from "@/lib/video-config";
 
 // Cache to store fetched question data
 const questionCache = new Map<number, QuestionData>();
@@ -90,9 +91,9 @@ const VideoQuestion: React.FC<VideoQuestionProps> = ({
 
   const getLocalVideoPath = (choiceId: number, fallback: string): string => {
     const localMap: { [key: number]: string } = {
-      31: "/video/Game2/Answer 1.1.mp4",
-      32: "/video/Game2/Answer 1.2.mp4",
-      33: "/video/Game2/Answer 1.3.mp4",
+      31: VIDEOS.game2.answer1_1,
+      32: VIDEOS.game2.answer1_2,
+      33: VIDEOS.game2.answer1_3,
     };
     return localMap[choiceId] || fallback;
   };
