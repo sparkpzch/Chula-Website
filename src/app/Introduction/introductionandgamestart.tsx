@@ -8,7 +8,7 @@ import VideoControls from "../components/VideoControls";
 import PortraitWarningOverlay from "../components/PortraitWarningOverlay";
 import Question from "../components/question";
 import QuestionVideo from "../components/questionvideo";
-import { safeLocalStorage } from "@/lib/storage";
+import { safeLocalStorage, safeSessionStorage } from "@/lib/storage";
 import Feedback1_1 from "../quiz/feedback1_1";
 import Feedback1_2 from "../quiz/feedback1_2";
 import Feedback1_3 from "../quiz/feedback1_3";
@@ -59,6 +59,26 @@ interface User {
   score: number;
 }
 
+// Persist how far the user got so a refresh resumes instead of restarting.
+// Session-scoped: clears when the tab closes, same lifetime as the score.
+const PROGRESS_KEY = "gameFlowProgress";
+
+interface StoredProgress {
+  flowState: FlowState;
+  currentQuestion: number;
+  showGame2: boolean;
+}
+
+const loadStoredProgress = (): StoredProgress | null => {
+  const raw = safeSessionStorage.getItem(PROGRESS_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as StoredProgress;
+  } catch {
+    return null;
+  }
+};
+
 const IntroductionAndGameStart: React.FC = () => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -68,12 +88,18 @@ const IntroductionAndGameStart: React.FC = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const { firstName, lastName } = useAppSelector((state) => state.user);
-  const [showGame2, setShowGame2] = useState(false);
+  const [showGame2, setShowGame2] = useState(
+    () => loadStoredProgress()?.showGame2 ?? false
+  );
   const [showStart, setShowStart] = useState(false);
 
-  // Flow management using state machine
-  const [flowState, setFlowState] = useState<FlowState>("intro");
-  const [currentQuestion, setCurrentQuestion] = useState(1);
+  // Flow management using state machine — resume from sessionStorage on refresh
+  const [flowState, setFlowState] = useState<FlowState>(
+    () => loadStoredProgress()?.flowState ?? "intro"
+  );
+  const [currentQuestion, setCurrentQuestion] = useState(
+    () => loadStoredProgress()?.currentQuestion ?? 1
+  );
   const totalQuestions = 10;
 
   // Add state for current user data
@@ -109,6 +135,28 @@ const IntroductionAndGameStart: React.FC = () => {
 
     fetchUsersData();
   }, [email]);
+
+  // Persist flow position so a refresh resumes here instead of restarting
+  useEffect(() => {
+    safeSessionStorage.setItem(
+      PROGRESS_KEY,
+      JSON.stringify({ flowState, currentQuestion, showGame2 })
+    );
+  }, [flowState, currentQuestion, showGame2]);
+
+  // Warn before an accidental refresh/close while an exam is in progress
+  useEffect(() => {
+    const isMidExam = flowState !== "intro" && flowState !== "completed";
+    if (!isMidExam) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [flowState]);
 
   const handleStart = () => {
     // Hide start and move to question state when user clicks Start
@@ -289,6 +337,9 @@ const IntroductionAndGameStart: React.FC = () => {
 
     // Clear localStorage score
     safeLocalStorage.removeItem("userScore");
+    safeSessionStorage.removeItem(PROGRESS_KEY);
+    safeSessionStorage.removeItem("gameSessionStarted");
+    safeSessionStorage.removeItem("failedQuestions");
 
     // Reset video state
     setCurrentTime(0);

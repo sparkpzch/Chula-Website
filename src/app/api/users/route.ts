@@ -131,6 +131,17 @@ export async function GET() {
   }
 }
 
+// Game rules award at most 10 points for a correct first-try answer, so a
+// single PATCH should never raise the stored score by more than that in one
+// call. This stops a forged request (e.g. a direct fetch from devtools with
+// an arbitrarily large `score`) from setting an implausible value in a
+// single shot. We do NOT cap decreases: the client legitimately deducts
+// points for wrong answers and resets score to 0 when a user replays the
+// game ("play again"), and lowering one's own score has no cheating value.
+// MAX_ABS_SCORE is a coarse sanity ceiling against repeated-call abuse.
+const MAX_SCORE_INCREASE_PER_CALL = 10;
+const MAX_ABS_SCORE = 1000;
+
 export async function PATCH(request: NextRequest) {
   try {
     const { email, score } = await request.json();
@@ -142,9 +153,16 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    if (typeof score !== "number" || !Number.isFinite(score)) {
+    if (typeof score !== "number" || !Number.isFinite(score) || !Number.isInteger(score)) {
       return NextResponse.json(
-        { error: "Score must be a valid number" },
+        { error: "Score must be a valid integer" },
+        { status: 400 }
+      );
+    }
+
+    if (score < -MAX_ABS_SCORE || score > MAX_ABS_SCORE) {
+      return NextResponse.json(
+        { error: "Score is out of the allowed range" },
         { status: 400 }
       );
     }
@@ -156,6 +174,14 @@ export async function PATCH(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const delta = score - (user.score ?? 0);
+    if (delta > MAX_SCORE_INCREASE_PER_CALL) {
+      return NextResponse.json(
+        { error: "Score increase exceeds what a single update may apply" },
+        { status: 400 }
+      );
     }
 
     const updatedUser = await prisma.user.update({

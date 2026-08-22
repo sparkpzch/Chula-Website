@@ -29,9 +29,6 @@ export const VIDEOS = {
     clip18: videoUrl("Game1/18.mp4"),
     clip19: videoUrl("Game1/19.mp4"),
     clip20: videoUrl("Game1/20.mp4"),
-    // NOTE: clipGame1_8 and clipGame1_9 point at files that do not exist in
-    // public/video/Game1 (never delivered) — clipgame1_8.tsx, clipgame1_9.tsx,
-    // and questionvideo.tsx's question-8 lookup will 404 until these are supplied.
     clipGame1_2: videoUrl("Game1/clipgame-1-2.mp4"),
     clipGame1_6: videoUrl("Game1/clipgame-1-6.mp4"),
     clipGame1_8: videoUrl("Game1/clipgame-1-8.mp4"),

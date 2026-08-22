@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAppSelector } from "../store/hooks";
 import { useBackgroundMusic } from "./BackgroundMusicContext";
 import { safeLocalStorage, safeSessionStorage } from "@/lib/storage";
+import { saveScoreToDatabase } from "@/lib/saveScore";
 
 interface Choice {
   choice_id: number;
@@ -33,7 +34,7 @@ const Question: React.FC<QuestionProps> = ({
   totalQuestions = 20,
   onNext,
 }) => {
-  const { firstName, lastName } = useAppSelector((state) => state.user);
+  const { firstName, lastName, email } = useAppSelector((state) => state.user);
   const { sfxVolume, sfxEnabled } = useBackgroundMusic();
 
   // Helper function to render text with line breaks
@@ -231,6 +232,7 @@ const Question: React.FC<QuestionProps> = ({
     const newScore = totalScore + scoreChange;
     setTotalScore(newScore);
     safeLocalStorage.setItem("userScore", newScore.toString());
+    saveScoreToDatabase(email, newScore);
   };
 
   const playSound = (audio: HTMLAudioElement | null) => {
