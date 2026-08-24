@@ -44,6 +44,9 @@ const Clip20: React.FC<Clip20Props> = ({ onComplete }) => {
   const handleTimeUpdate = () => {
     if (videoRef.current && !isDragging) {
       setCurrentTime(videoRef.current.currentTime);
+      if (videoRef.current.currentTime >= 30) {
+        setShowNext(true);
+      }
     }
   };
 

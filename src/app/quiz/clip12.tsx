@@ -43,6 +43,9 @@ const Clip12: React.FC<Clip12Props> = ({ onComplete }) => {
   const handleTimeUpdate = () => {
     if (videoRef.current) {
       setCurrentTime(videoRef.current.currentTime);
+      if (videoRef.current.currentTime >= 30) {
+        setShowNext(true);
+      }
     }
   };
 

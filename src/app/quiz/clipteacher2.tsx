@@ -42,6 +42,9 @@ const ClipTeacher2: React.FC<ClipTeacher2Props> = ({ onComplete }) => {
   const handleTimeUpdate = () => {
     if (videoRef.current && !isDragging) {
       setCurrentTime(videoRef.current.currentTime);
+      if (videoRef.current.currentTime >= 30) {
+        setShowNext(true);
+      }
     }
   };
   const handleLoadedMetadata = () => {

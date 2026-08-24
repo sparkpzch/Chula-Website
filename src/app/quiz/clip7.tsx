@@ -44,6 +44,9 @@ const Clip7: React.FC<Clip7Props> = ({ onComplete }) => {
   const handleTimeUpdate = () => {
     if (videoRef.current) {
       setCurrentTime(videoRef.current.currentTime);
+      if (videoRef.current.currentTime >= 30) {
+        setShowNext(true);
+      }
     }
   };
 
